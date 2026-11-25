@@ -15,7 +15,7 @@
 Where the statements are: Theorem 1 p. 328; Remarks p. 328; finite-area example pp. 328–329; infinite-area example
 p. 329; Proposition 2 p. 329; Theorem 3 and its Remarks (Amar's example) pp. 330–331; §2 "Proof of Theorem 1" p. 331;
 Lemma 1 pp. 331–332; Lemma 2 pp. 332–333; Theorem 1′ p. 334; §2.1 and Lemma 3 pp. 334–340; §2.2 and Lemma 4
-pp. 341–344; §2.3 "End of the proof of Theorem 1′" p. 344; §3 Proposition 2 and Theorem 3 pp. 344–345.
+pp. 341–344; §2.3 "End of the proof of Theorem 1′" p. 345; §3 Proposition 2 and Theorem 3 pp. 345–346.
 
 **Lean project.** Library `CharpentierOrtegaCerda`, namespace `COC`, Lean/Mathlib **v4.36.0** (latest stable release;
 `.lake/packages` is a symlink to the shared prebuilt Mathlib `~/.lean-packages/v4.36.0-mathlib-fc4f59e5`).
@@ -210,9 +210,9 @@ with a proposed fix — do not silently change it.
 | M06 | `M06_Lemma2.md` | `Lemma2.lean` | Lemma 2: identity (C), torus-mean bounds | pp. 332–333 |
 | M07 | `M07_Lemma3.md` | `Lemma3.lean` | Lemma 3 (divisor form, (★)) | pp. 334–340 |
 | M08 | `M08_Lemma4.md` | `Lemma4.lean` | Lemma 4 (divisor form) | pp. 341–344 |
-| M09 | `M09_Theorem1Prime.md` | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 | p. 334, p. 344 |
+| M09 | `M09_Theorem1Prime.md` | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 | p. 334, p. 345 |
 | M10 | `M10_Theorem1.md` | `Theorem1.lean` | Theorem 1, Remarks (Rudin, Chee for `n = 2`) | pp. 328, 334 |
-| M11 | `M11_SectionIII.md` | `SectionIII.lean` | `rudin` (lower bound), `prop2_core`, `theorem3_core` | pp. 329–330, 344–345 |
+| M11 | `M11_SectionIII.md` | `SectionIII.lean` | `rudin` (lower bound), `prop2_core`, `theorem3_core` | pp. 329–330, 345–346 |
 | M12 | `M12_Examples.md` | `Examples.lean` | finite-area example, Amar's example | pp. 328–331 |
 
 (The numbering of §3 above follows an earlier draft: §3.1 = M05, §3.2 = M06, §3.3 = M07 with the tools of M04,

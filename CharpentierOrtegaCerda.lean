@@ -1,4 +1,5 @@
 import CharpentierOrtegaCerda.Defs
+import CharpentierOrtegaCerda.Basic
 import CharpentierOrtegaCerda.Osgood
 import CharpentierOrtegaCerda.OneVar
 import CharpentierOrtegaCerda.Polydisc

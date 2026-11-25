@@ -28,7 +28,7 @@ namespace COC
 the closed polydisc `{|z₁| ≤ r₁, |z₂| ≤ r₂}` and `|f| ≤ C` on the torus `T_{r₁} × T_{r₂}`, then
 `|f| ≤ C` on the closed polydisc. -/
 theorem norm_le_of_forall_mem_torus {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hf : DifferentiableOn ℂ f U) {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
+    (hf : DifferentiableOn ℂ f U) {r₁ r₂ : ℝ}
     (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁ → ‖z.2‖ ≤ r₂ → z ∈ U) {C : ℝ}
     (hC : ∀ z ∈ torus r₁ r₂, ‖f z‖ ≤ C) {z : ℂ × ℂ} (hz₁ : ‖z.1‖ ≤ r₁) (hz₂ : ‖z.2‖ ≤ r₂) :
     ‖f z‖ ≤ C := by
@@ -37,13 +37,14 @@ theorem norm_le_of_forall_mem_torus {f : ℂ × ℂ → ℂ} {U : Set (ℂ × �
 /-- A holomorphic function on the bidisc which is bounded on a corner `corner r` is bounded on the
 bidisc (by the same bound). -/
 theorem norm_le_of_forall_mem_corner {f : ℂ × ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
-    {r C : ℝ} (hC : ∀ z ∈ corner r, ‖f z‖ ≤ C) {z : ℂ × ℂ} (hz : z ∈ ball (0 : ℂ × ℂ) 1) :
+    {r C : ℝ} (hr : r < 1) (hC : ∀ z ∈ corner r, ‖f z‖ ≤ C) {z : ℂ × ℂ}
+    (hz : z ∈ ball (0 : ℂ × ℂ) 1) :
     ‖f z‖ ≤ C := by
   sorry
 
 /-- A locally uniform limit of holomorphic functions on an open subset of `ℂ × ℂ` is
 holomorphic. -/
-theorem TendstoLocallyUniformlyOn.differentiableOn_prod {ι : Type*} {l : Filter ι} [l.NeBot]
+theorem differentiableOn_of_tendstoLocallyUniformlyOn {ι : Type*} {l : Filter ι} [l.NeBot]
     {F : ι → ℂ × ℂ → ℂ} {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hF : ∀ᶠ i in l, DifferentiableOn ℂ (F i) U) (hlim : TendstoLocallyUniformlyOn F f l U) :
     DifferentiableOn ℂ f U := by
