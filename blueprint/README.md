@@ -46,7 +46,9 @@ provenance line ("copied from `../MR1682065/...`, namespace `OCS` → `COC`").
 6. `comparator` check of the main results against the self-contained `COCChallenge.lean`.
 7. `formalization.yaml`, `NOTEBOOK.md`, corrected TeX in `fixed/` (only the clean PDF is committed).
 
-**Status:** blueprint phase.
+**Status (2026-11-26):** blueprint and scaffold written (M00–M12, 13 docs, about 280 declarations, all compiling);
+independent review next. The module docs are authoritative where they differ from §3 below; the differences are
+listed in §3.9.
 
 ## 1. Scope (decided with the author, 2026-11-25)
 
@@ -187,6 +189,38 @@ zero set exactly `⋃_i {z₁ + z₂ = 2a_i}` (restrict to the diagonal; Blaschk
 from Mathlib's Jensen formula). Optionally the area estimate `|D ∩ D(2a, 1)| ≍ (1 − |a|)^{3/2}`. (b) Amar's example
 (pp. 330–331): the Bergman estimate `|f(z)| ≤ 4‖f‖_{L²(D)}(1 − |z|²)⁻¹`, `|k| ≤ 16‖f‖_{L²(D)}`, and the non-existence of
 a bounded `h` with zero set `Z(g)` when the zeros of `f` are not Blaschke; the existence of such an `f` is a hypothesis.
+
+
+**3.9 Corrections made during the blueprint phase** (the module docs give the details).
+- *Contract changes.* `Polydisc.lean`: `norm_le_of_forall_mem_torus` has no hypotheses `0 ≤ r_i`;
+  `norm_le_of_forall_mem_corner` needs `r < 1` (for `r ≥ 1` the corner is empty and the statement is false); the
+  limit lemma is `differentiableOn_of_tendstoLocallyUniformlyOn`. `OneVar.lean`: `exists_eq_polynomial_mul` as first
+  drafted was **false** (multiplicity clause for zeros outside `D_R`, e.g. `g w = w − 5`, `R = 1`); it is now stated
+  for `a ∈ ball 0 R` and without `0 ≤ s`; `log_norm_eval_eq_finsum` likewise; `eventually_zeroCount_eq` lost an
+  unused hypothesis; `zeroCount_eq_circleIntegral` allows `ρ = 0`; `norm_eval_le_two_pow` allows roots on the circle.
+  `lemma2_jensen` lost its four positivity hypotheses (a radius `0` on the curve forces the corresponding count to
+  be `0`).
+- *M03.* `eventually_zeroCount_eq` is proved through Jensen's formula and the continuity of circle means of `log |h|`,
+  not the argument principle (no Osgood needed in M03).
+- *M05/M06 (§3.1–3.2).* Lemma 1: local constancy plus preconnectedness of the image of `[0,1) × ℝ`; no compactness.
+  Lemma 2: the "Jensen defect" `I(t) − M log η₁(t) − N log η₂(t)` is locally constant (one staircase step across a
+  zero-free rectangle around a single torus), hence constant; no global partition. The count at the corner radii
+  comes from the hypothesis at `t_{i+1}` and the zero-free rectangle (no neighbourhood version of Lemma 1 needed).
+  The `T_r × T_r` bound of `lemma2` is proved directly (Tonelli integrability of `log |h|` on tori).
+- *M04/M07 (§3.3).* Verified on five examples (`z₁ − a`, `z₁z₂ − 1/2`, the irreducible `z₁z₂ − (z₁+z₂)/4` with
+  `M = N = 1`, `z₁e^{z₂}`, `(z₁ − z₂/2)(z₂ − z₁/3)`). Replace `s` by `max s (1/2)`; iterate the projections with
+  variable 1 outside, variable 2 inside (the order of `torusAverage`): the operator identity then needs only three
+  one-variable Cauchy splittings (**no Fubini**); the reflected term is defined directly as a torus integral
+  (`reflectMinus`); `Re G(0)` is forced (the `T²`-mean of the right side of (★) is `0`), only `Im G(0)` is chosen.
+- *M09 (§3.5).* Extending `e_n` by `1` is wrong (Montel needs holomorphy on `U`); Montel is applied on fixed balls and
+  the limits glued along one ultrafilter. The limit of `1/e_n` is not needed: the Harnack lower bound passes to the
+  pointwise limit.
+- *M11 (§3.7).* The "four boundary tori" step fails (`lemma4_strong` bounds `|HE|` below only on `T²`). The lower bound
+  near `T²` (`lemma4_corner`) factors each slice `H(·, z₂) = P · e`, applies the minimum principle to the unit and
+  `|P(w)| ≥ (|w| − s)^{deg P}`, once per variable.
+- *M12.* The finite-area example's claim taken literally ("no bounded `f` vanishes on `E`") is false
+  (`f((z₁+z₂)/2)(z₁ − z₂)²` with `f` a Bergman function with non-Blaschke zeros); formalized: `E` is not the zero set
+  of a bounded function (with the `a_i` distinct).
 
 ## 4. Main statements (binding; verbatim in the scaffold and in `comparator/statements.lean`)
 
