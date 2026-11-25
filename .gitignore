@@ -1,0 +1,14 @@
+.lake/
+*.olean
+/build
+
+# Source papers are kept locally only (copyright).
+literature/
+*.pdf
+
+# Corrected paper: only its PDF is committed; TeX sources, red-marked version and audits stay local.
+fixed/*
+!fixed/charpentier_ortega_fixed.pdf
+
+# Scratch files
+scratch/
