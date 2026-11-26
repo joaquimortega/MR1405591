@@ -13,34 +13,41 @@ warning: COCChallenge.lean:201:8: declaration uses `sorry`
 Build completed successfully (18252 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.theorem1', COC.theorem1, COC.chee, COC.rudin, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCChallenge
 Building COCSolution
-⚠ [18292/18312] Replayed CharpentierOrtegaCerda.Examples
-warning: CharpentierOrtegaCerda/Examples.lean:42:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:50:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:62:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:71:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:82:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:93:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:98:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:104:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:114:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:123:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:130:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:137:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:144:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:150:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:157:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:165:8: declaration uses `sorry`
-warning: CharpentierOrtegaCerda/Examples.lean:176:8: declaration uses `sorry`
-✔ [18294/18312] Built CharpentierOrtegaCerda.Laurent (3.6s)
-✔ [18296/18312] Built CharpentierOrtegaCerda.Lemma3.Slice (4.5s)
-✔ [18298/18312] Built CharpentierOrtegaCerda.Lemma3 (5.5s)
-✔ [18300/18312] Built CharpentierOrtegaCerda.Lemma4 (4.6s)
-✔ [18302/18312] Built CharpentierOrtegaCerda.Theorem1Prime (5.3s)
-✔ [18304/18312] Built CharpentierOrtegaCerda.Theorem1 (4.5s)
-✔ [18306/18312] Built CharpentierOrtegaCerda.SectionIII (6.3s)
-✔ [18308/18312] Built CharpentierOrtegaCerda (3.7s)
-✔ [18310/18312] Built COCSolution (3.7s)
-Build completed successfully (18312 jobs).
+✔ [18252/18320] Built CharpentierOrtegaCerda.Examples.Amar (4.2s)
+✔ [18254/18320] Built CharpentierOrtegaCerda.Polydisc.Harnack (4.3s)
+✔ [18256/18320] Built CharpentierOrtegaCerda.Examples.LocalL2 (4.6s)
+✔ [18258/18320] Built CharpentierOrtegaCerda.Basic (4.6s)
+✔ [18260/18320] Built CharpentierOrtegaCerda.Polydisc.Slices (4.7s)
+✔ [18262/18320] Built CharpentierOrtegaCerda.Osgood.Multilinear (5.0s)
+✔ [18264/18320] Built CharpentierOrtegaCerda.Examples.Blaschke (3.8s)
+✔ [18266/18320] Built CharpentierOrtegaCerda.Examples.Bergman (4.6s)
+✔ [18268/18320] Built CharpentierOrtegaCerda.Examples.Lens (4.7s)
+✔ [18270/18320] Built CharpentierOrtegaCerda.OneVar.Factorization (5.2s)
+✔ [18272/18320] Built CharpentierOrtegaCerda.Osgood.Cauchy2 (6.4s)
+✔ [18274/18320] Built CharpentierOrtegaCerda.OneVar.Jensen (4.2s)
+✔ [18276/18320] Built CharpentierOrtegaCerda.Osgood (3.5s)
+✔ [18278/18320] Built CharpentierOrtegaCerda.OneVar.LocalConstancy (4.4s)
+✔ [18280/18320] Built CharpentierOrtegaCerda.Laurent.Parametric (4.2s)
+✔ [18282/18320] Built CharpentierOrtegaCerda.Polydisc (4.6s)
+✔ [18284/18320] Built CharpentierOrtegaCerda.OneVar (2.9s)
+✔ [18286/18320] Built CharpentierOrtegaCerda.Laurent.Projection (4.0s)
+✔ [18288/18320] Built CharpentierOrtegaCerda.Lemma1 (3.5s)
+✔ [18290/18320] Built CharpentierOrtegaCerda.Lemma2.Jensen (3.8s)
+✔ [18292/18320] Built CharpentierOrtegaCerda.Examples (4.8s)
+✔ [18294/18320] Built CharpentierOrtegaCerda.Laurent.TwoVar (4.3s)
+✔ [18296/18320] Built CharpentierOrtegaCerda.Laurent.Log (5.0s)
+✔ [18298/18320] Built CharpentierOrtegaCerda.Lemma2.Torus (4.8s)
+✔ [18300/18320] Built CharpentierOrtegaCerda.Laurent (2.8s)
+✔ [18302/18320] Built CharpentierOrtegaCerda.Lemma3.Slice (3.5s)
+✔ [18304/18320] Built CharpentierOrtegaCerda.Lemma3 (4.4s)
+✔ [18306/18320] Built CharpentierOrtegaCerda.Lemma2 (9.9s)
+✔ [18308/18320] Built CharpentierOrtegaCerda.Lemma4 (3.6s)
+✔ [18310/18320] Built CharpentierOrtegaCerda.Theorem1Prime (4.2s)
+✔ [18312/18320] Built CharpentierOrtegaCerda.Theorem1 (3.4s)
+✔ [18314/18320] Built CharpentierOrtegaCerda.SectionIII (4.0s)
+✔ [18316/18320] Built CharpentierOrtegaCerda (2.0s)
+✔ [18318/18320] Built COCSolution (2.0s)
+Build completed successfully (18320 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.theorem1', COC.theorem1, COC.chee, COC.rudin, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCSolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
