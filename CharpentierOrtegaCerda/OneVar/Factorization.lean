@@ -74,15 +74,6 @@ theorem finprod_sub_zpow_eq_eval {d : ℂ → ℤ} (hd : d.support.Finite) (hd0 
     intro h
     simp [h] at hu
 
-/-- The divisor of an analytic function of finite order is its order of vanishing. -/
-theorem divisor_apply_eq_analyticOrderNatAt {g : ℂ → ℂ} {U : Set ℂ} (hg : AnalyticOnNhd ℂ g U)
-    {a : ℂ} (ha : a ∈ U) (hfin : analyticOrderAt g a ≠ ⊤) :
-    MeromorphicOn.divisor g U a = (analyticOrderNatAt g a : ℤ) := by
-  rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hg ha]
-  lift analyticOrderAt g a to ℕ using hfin with n hn
-  rw [analyticOrderNatAt, ← hn]
-  simp
-
 /-- Orders of a function holomorphic on `D_R`, zero-free on the annulus `s < |w| < R` and not
 identically zero (`hgw₀`): all orders are finite, and the divisor on `D_R` has finite support in
 the closed disc `|a| ≤ s`. -/
@@ -111,7 +102,7 @@ theorem divisor_support_of_annulus {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R) (
       (by rw [(gan _ hw₀U).analyticOrderAt_eq_zero.2 hgw₀]; exact ENat.zero_ne_top)
   set D := MeromorphicOn.divisor g U
   have hD : ∀ a ∈ U, D a = (analyticOrderNatAt g a : ℤ) := fun a ha ↦
-    divisor_apply_eq_analyticOrderNatAt gan ha (hfin a ha)
+    divisor_apply_eq_analyticOrderNatAt gan ha
   have hDsupp : ∀ a ∈ D.support, a ∈ U ∧ ‖a‖ ≤ s := by
     intro a ha
     have haU : a ∈ U := D.supportWithinDomain ha
@@ -129,8 +120,8 @@ theorem divisor_support_of_annulus {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R) (
   obtain ⟨haU, has⟩ := hDsupp a ha
   have hac : a ∈ closedBall (0 : ℂ) s' := by
     rw [mem_closedBall, dist_zero_right]; have := le_max_left s 0; linarith
-  rw [Function.mem_support, divisor_apply_eq_analyticOrderNatAt (gan.mono hsub) hac
-    (hfin a haU), ← hD a haU]
+  rw [Function.mem_support, divisor_apply_eq_analyticOrderNatAt (gan.mono hsub) hac,
+    ← hD a haU]
   exact ha
 
 /-- The zero count of `g` on `D_ρ` is the degree of a polynomial `P` whose roots lie in `|a| ≤ s`

@@ -231,6 +231,14 @@ theorem analyticOrderNatAt_eq_zero_of_ne_zero {g : ℂ → ℂ} {a : ℂ} (ha : 
     analyticOrderNatAt g a = 0 := by
   simp [analyticOrderNatAt, analyticOrderAt_eq_zero.2 (Or.inr ha)]
 
+/-- The divisor of an analytic function is its order of vanishing. -/
+theorem divisor_apply_eq_analyticOrderNatAt {g : ℂ → ℂ} {U : Set ℂ} (hg : AnalyticOnNhd ℂ g U)
+    {a : ℂ} (ha : a ∈ U) :
+    MeromorphicOn.divisor g U a = (analyticOrderNatAt g a : ℤ) := by
+  rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hg ha]
+  unfold analyticOrderNatAt
+  cases h : analyticOrderAt g a using ENat.recTopCoe <;> simp
+
 /-- **Change of radius.**  If `g` has no zeros in the annulus `ρ ≤ |w| < ρ'`, the discs of radii
 `ρ` and `ρ'` contain the same zeros.  (No analyticity is needed: `analyticOrderNatAt` vanishes at
 points where `g ≠ 0`.) -/
@@ -399,26 +407,6 @@ theorem torusAverage_sub {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0
   refine Real.circleAverage_congr_sphere fun w₁ hw₁ ↦ ?_
   exact Real.circleAverage_sub (circleIntegrable_slice_snd hr₁ hr₂ hu hw₁)
     (circleIntegrable_slice_snd hr₁ hr₂ hv hw₁)
-
-/-- **Fubini on a torus** (continuous integrands): the order of the two circle means can be
-exchanged. -/
-theorem torusAverage_swap {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
-    (hu : ContinuousOn u (torus r₁ r₂)) :
-    torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁ := by
-  have hFc : Continuous (fun p : ℝ × ℝ ↦ u (circleMap 0 r₁ p.1, circleMap 0 r₂ p.2)) := by
-    refine hu.comp_continuous (by fun_prop) fun p ↦ ?_
-    simp [mem_torus, abs_of_nonneg hr₁, abs_of_nonneg hr₂]
-  have hint : MeasureTheory.Integrable
-      (Function.uncurry fun x y : ℝ ↦ u (circleMap 0 r₁ x, circleMap 0 r₂ y))
-      ((MeasureTheory.volume.restrict (Ioc 0 (2 * Real.pi))).prod
-      (MeasureTheory.volume.restrict (Ioc 0 (2 * Real.pi)))) := by
-    rw [MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
-    exact (hFc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
-  have key := MeasureTheory.integral_integral_swap hint
-  simp only [torusAverage, Real.circleAverage_def, intervalIntegral.integral_of_le
-    Real.two_pi_pos.le, Prod.swap_prod_mk, smul_eq_mul, MeasureTheory.integral_const_mul]
-  rw [key]
 
 /-- **Mean value property of `log |g|`** for `g` holomorphic and zero-free on a neighbourhood of a
 closed polydisc (`log |g|` is pluriharmonic). -/

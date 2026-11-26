@@ -17,14 +17,6 @@ open Metric Set Filter Topology MeasureTheory MeromorphicOn
 
 namespace COC
 
-/-- The divisor of an analytic function is its (natural-number valued) analytic order. -/
-theorem divisor_eq_orderNat_aux {g : ℂ → ℂ} {U : Set ℂ}
-    (hg : AnalyticOnNhd ℂ g U) {z : ℂ} (hz : z ∈ U) :
-    (divisor g U z : ℝ) = (analyticOrderNatAt g z : ℝ) := by
-  rw [hg.divisor_apply hz]
-  unfold analyticOrderNatAt
-  cases h : analyticOrderAt g z using ENat.recTopCoe <;> simp
-
 /-- Jensen's inequality for a bounded analytic function, in terms of the divisor. -/
 theorem jensen_bound {g : ℂ → ℂ} {C R : ℝ} (hg : AnalyticOnNhd ℂ g (ball 0 1))
     (hC : ∀ w ∈ ball (0 : ℂ) 1, ‖g w‖ ≤ C) (hC1 : 1 ≤ C) (hR0 : 0 < R) (hR1 : R < 1) :
@@ -77,7 +69,7 @@ theorem sum_le_of_finset {g : ℂ → ℂ} {C R : ℝ} (hg : AnalyticOnNhd ℂ g
     rw [abs_of_pos hR0]; exact closedBall_subset_ball hR1
   have hga : AnalyticOnNhd ℂ g (closedBall 0 |R|) := hg.mono hcb
   have hJ := jensen_bound hg hC hC1 hR0 hR1
-  rw [divisor_eq_orderNat_aux hga (by simp)] at hJ
+  rw [divisor_apply_eq_analyticOrderNatAt hga (by simp), Int.cast_natCast] at hJ
   set h : ℂ → ℝ := fun u ↦ (divisor g (closedBall 0 |R|) u : ℝ) *
     Real.log (R * ‖(0 : ℂ) - u‖⁻¹) with hh
   have hfin : (Function.support h).Finite := by
@@ -101,7 +93,7 @@ theorem sum_le_of_finset {g : ℂ → ℂ} {C R : ℝ} (hg : AnalyticOnNhd ℂ g
     have hum : u ∈ closedBall (0 : ℂ) |R| := by
       rw [mem_closedBall_zero_iff, abs_of_pos hR0]; exact (hS u hu).le
     simp only [hh]
-    rw [divisor_eq_orderNat_aux hga hum]
+    rw [divisor_apply_eq_analyticOrderNatAt hga hum, Int.cast_natCast]
   linarith
 
 /-- Limit `R → 1` of `sum_le_of_finset`. -/
