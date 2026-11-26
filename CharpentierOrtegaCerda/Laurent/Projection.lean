@@ -48,6 +48,31 @@ theorem isOpen_annulus (r₁ r₂ : ℝ) : IsOpen (annulus r₁ r₂) := by
 theorem mem_annulus {r₁ r₂ : ℝ} {w : ℂ} : w ∈ annulus r₁ r₂ ↔ r₁ < ‖w‖ ∧ ‖w‖ < r₂ :=
   Iff.rfl
 
+/-- An open annulus is preconnected (for `r₁ < 0` it is the disc `D_{r₂}`; for `0 ≤ r₁` it is the
+image of `(r₁, r₂) × ℝ` under polar coordinates). -/
+theorem isPreconnected_annulus (r₁ r₂ : ℝ) : IsPreconnected (annulus r₁ r₂) := by
+  rcases lt_or_ge r₁ 0 with h | h
+  · have : annulus r₁ r₂ = ball (0 : ℂ) r₂ := by
+      ext w
+      simp only [annulus, mem_ofPred_eq, mem_ball, dist_zero_right]
+      exact ⟨fun hw ↦ hw.2, fun hw ↦ ⟨h.trans_le (norm_nonneg w), hw⟩⟩
+    rw [this]
+    exact (convex_ball 0 r₂).isPreconnected
+  · have : annulus r₁ r₂ =
+        (fun p : ℝ × ℝ ↦ (p.1 : ℂ) * exp (p.2 * I)) '' (Ioo r₁ r₂ ×ˢ univ) := by
+      ext w
+      simp only [annulus, mem_ofPred_eq, mem_image, mem_prod, mem_Ioo, mem_univ, and_true,
+        Prod.exists]
+      constructor
+      · rintro ⟨h1, h2⟩
+        exact ⟨‖w‖, arg w, ⟨h1, h2⟩, norm_mul_exp_arg_mul_I w⟩
+      · rintro ⟨r, θ, ⟨h1, h2⟩, rfl⟩
+        rw [norm_mul, norm_exp_ofReal_mul_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (h.trans h1.le)]
+        exact ⟨h1, h2⟩
+    rw [this]
+    exact (isPreconnected_Ioo.prod isPreconnected_univ).image _ (by fun_prop)
+
 /-- The circle `|ξ| = ρ` lies in the annulus `{r₁ < |ξ| < r₂}` when `r₁ < ρ < r₂`. -/
 theorem sphere_subset_annulus {r₁ r₂ ρ : ℝ} (h₁ : r₁ < ρ) (h₂ : ρ < r₂) :
     sphere (0 : ℂ) ρ ⊆ annulus r₁ r₂ := by

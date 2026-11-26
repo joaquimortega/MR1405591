@@ -18,3 +18,10 @@ name = "CharpentierOrtegaCerda"
 weak.linter.mathlibStandardSet = true
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 1500
+
+# Self-contained statements file and its solution, checked by `comparator` (see comparator/).
+[[lean_lib]]
+name = "COCChallenge"
+
+[[lean_lib]]
+name = "COCSolution"

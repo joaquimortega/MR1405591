@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 import CharpentierOrtegaCerda.OneVar.Jensen
 
 /-!
-# M03 — Local constancy of the zero counts of slices (helpers)
+# M03 — Local constancy of the zero counts of slices
 
 Blueprint `M03_OneVar.md`, §3.6.  The number of zeros of the slice `h(·, c)` in `D_ρ` is locally
 constant in `(c, ρ)` near a point `(c₀, ρ₀)` such that `h(·, c₀)` has no zeros on `|w| = ρ₀`.
@@ -30,9 +30,11 @@ theorem exists_tube {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen
       ∀ w c : ℂ, ρ₀ - δ ≤ ‖w‖ → ‖w‖ ≤ ρ₀ + δ → ‖c - c₀‖ ≤ δ → h (w, c) ≠ 0 := by
   sorry
 
-/-- **Local constancy of the zero count of a slice** (helper version of the contract
-`eventually_zeroCount_eq`, without the unneeded hypothesis `0 ≤ ρ₀`). -/
-theorem eventually_zeroCount_eq' {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
+/-- **Local constancy of the zero count of a slice.**  Let `h` be holomorphic on an open set
+`U ⊆ ℂ × ℂ`, `ρ₀ : ℝ`, and suppose the closed disc `{|w| ≤ ρ₀} × {c₀}` lies in `U` and `h` has
+no zeros on the circle `{|w| = ρ₀} × {c₀}`.  Then for `(c, ρ)` close to `(c₀, ρ₀)`
+the slice `h(·, c)` has as many zeros in `D_ρ` as `h(·, c₀)` in `D_{ρ₀}`. -/
+theorem eventually_zeroCount_eq {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hh : DifferentiableOn ℂ h U) {c₀ : ℂ} {ρ₀ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (w, c₀) ∈ U) (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (w, c₀) ≠ 0) :
     ∀ᶠ p in 𝓝 (c₀, ρ₀),
@@ -45,7 +47,7 @@ theorem eventually_zeroCount_eq_snd {h : ℂ × ℂ → ℂ} {U : Set (ℂ × �
     (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (c₀, w) ∈ U) (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (c₀, w) ≠ 0) :
     ∀ᶠ p in 𝓝 (c₀, ρ₀),
       zeroCount (fun w ↦ h (p.1, w)) p.2 = zeroCount (fun w ↦ h (c₀, w)) ρ₀ :=
-  eventually_zeroCount_eq' (h := fun z ↦ h z.swap) (hU.preimage continuous_swap)
+  eventually_zeroCount_eq (h := fun z ↦ h z.swap) (hU.preimage continuous_swap)
     (differentiableOn_comp_swap hh) hsub hne
 
 end COC

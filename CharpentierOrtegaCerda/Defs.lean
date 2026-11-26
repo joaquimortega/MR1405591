@@ -59,7 +59,9 @@ def SameDivisorOn (f h : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
   ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ (∀ z ∈ U, g z ≠ 0) ∧ ∀ z ∈ U, f z = g z * h z
 
 /-- The divisor of `h` is contained in the divisor of `f` on `U` (with multiplicities):
-`f = g * h` on `U` for a holomorphic function `g`. -/
+`f = g * h` on `U` for a holomorphic function `g`.  The relation is meaningful only for `f ≢ 0`:
+`DivisorLEOn h 0 U` holds for every `h` (take `g = 0`), so a statement of the form
+`∃ f, … ∧ DivisorLEOn F f U` is trivial unless it also excludes `f = 0`. -/
 def DivisorLEOn (h f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
   ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ ∀ z ∈ U, f z = g z * h z
 

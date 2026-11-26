@@ -13,7 +13,8 @@ Tools on the torus means `torusAverage u r₁ r₂` (iterated circle averages) u
 Lemma 2 (blueprint `M06_Lemma2.md`, §4):
 
 * the parametrization `torusParam r₁ r₂ : ℝ × ℝ → ℂ × ℂ` and Fubini
-  (`torusAverage_swap_of_integrableOn`);
+  (`torusAverage_swap_of_integrableOn`; for `u` continuous on the torus use `torusAverage_swap`
+  of `Basic.lean`);
 * continuity of `log |h|` on a torus without zeros, hence integrability of the inner means;
 * the two moves of the staircase: moving the second radius (`torusAverage_log_norm_sub_snd`,
   Jensen in the second variable for each fixed first variable) and the first radius
@@ -54,12 +55,6 @@ iterated means agree. -/
 theorem torusAverage_swap_of_integrableOn {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ}
     (hu : IntegrableOn (fun θ : ℝ × ℝ ↦ u (torusParam r₁ r₂ θ))
       (Ioc 0 (2 * π) ×ˢ Ioc 0 (2 * π))) :
-    torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁ := by
-  sorry
-
-/-- Fubini for torus means of a function continuous on the torus. -/
-theorem torusAverage_swap_of_continuous {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ}
-    (hu : Continuous (fun θ : ℝ × ℝ ↦ u (torusParam r₁ r₂ θ))) :
     torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁ := by
   sorry
 

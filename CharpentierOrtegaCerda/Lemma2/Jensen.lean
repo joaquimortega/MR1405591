@@ -22,8 +22,8 @@ One-variable facts used in the proof of Lemma 2 (blueprint `M06_Lemma2.md`, §4)
 Also used: `zeroCount_of_nonpos`, `analyticOrderNatAt_eq_zero_of_ne_zero`,
 `zeroCount_eq_of_forall_ne_zero` (`Basic.lean`, M00) and the monotonicity of circle means
 `circleAverage_log_norm_mono` (`OneVar/Jensen.lean`, M03; a proof is in `M06_Lemma2.md`,
-Appendix).  These are variants of the contract lemmas of `OneVar.lean`; they can be moved there
-later.
+Appendix).  These are variants of contract lemmas of M00 and M03; they can be moved to
+`OneVar/` later.
 -/
 
 open Metric Set Filter Topology

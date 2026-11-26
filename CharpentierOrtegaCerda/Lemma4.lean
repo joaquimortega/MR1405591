@@ -22,11 +22,12 @@ open scoped Real
 namespace COC
 
 /-- Lower bound for a monic polynomial with roots in `|a| ≤ s ≤ 1` on the unit circle:
-`(1 - s)^{deg P} ≤ |P(w)|`.  (A one-variable fact; it could move to `OneVar.lean`.) -/
+`(1 - s)^{deg P} ≤ |P(w)|`.  (The case `|w| = 1` of `pow_sub_le_norm_eval`.) -/
 theorem one_sub_pow_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ} (hs : s ≤ 1)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : ‖w‖ = 1) :
     (1 - s) ^ P.natDegree ≤ ‖P.eval w‖ := by
-  sorry
+  have := pow_sub_le_norm_eval hP hroots (hw ▸ hs : s ≤ ‖w‖)
+  rwa [hw] at this
 
 /-- The two-sided bound on `T²` for `H · exp G` when `G` satisfies the boundary identity of
 `lemma3`: with `d = zeroCount (H(·, z₂)) 1 + zeroCount (H(z₁, ·)) 1`,

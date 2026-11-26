@@ -3,7 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
+import CharpentierOrtegaCerda.Basic
 import CharpentierOrtegaCerda.Osgood
+import CharpentierOrtegaCerda.Polydisc.Harnack
+import CharpentierOrtegaCerda.Polydisc.Slices
 
 /-!
 # M02 — Holomorphic functions on polydiscs (interface)

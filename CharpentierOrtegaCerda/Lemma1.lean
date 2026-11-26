@@ -14,7 +14,7 @@ Constancy of the slice counts along the curve of tori (blueprint `M05_Lemma1.md`
 Let `h` be holomorphic on the bidisc and suppose that `h` has no zeros on the tori
 `T_t = T_{η₁(t)} × T_{η₂(t)}`, `t ∈ [0, 1)`.  The number of zeros of the slice `h(·, c)` in the
 disc `D_{η₁(t)}` is locally constant in `(t, c)` near `{(t, c) : t ∈ [0,1), |c| = η₂(t)}`
-(argument principle, `COC.eventually_zeroCount_eq`), and this parameter set is preconnected
+(local constancy, `COC.eventually_zeroCount_eq`), and this parameter set is preconnected
 (image of `[0, 1) × ℝ` under `(t, θ) ↦ (t, η₂(t) e^{iθ})`), so the count is a constant `M`.
 The second count `N` is obtained by applying the same result to `h ∘ Prod.swap`.  The
 neighbourhood `U` of the torus is the product of the interiors of the two sets where the counts

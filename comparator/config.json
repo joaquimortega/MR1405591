@@ -1,0 +1,20 @@
+{
+  "challenge_module": "COCChallenge",
+  "solution_module": "COCSolution",
+  "theorem_names": [
+    "COC.lemma1",
+    "COC.lemma2_jensen",
+    "COC.lemma2",
+    "COC.lemma3",
+    "COC.lemma4",
+    "COC.theorem1'",
+    "COC.theorem1",
+    "COC.chee",
+    "COC.rudin"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

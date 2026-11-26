@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import CharpentierOrtegaCerda.Laurent
+import CharpentierOrtegaCerda.OneVar
 
 /-!
 # M07 (part 1) — The negative Laurent part of a slice
@@ -31,7 +32,7 @@ at `∞`. -/
 noncomputable def polyLog (P : Polynomial ℂ) (w : ℂ) : ℂ :=
   (P.roots.map fun a ↦ log (1 - a / w)).sum
 
-theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ} (hs : 0 ≤ s)
+theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ}
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) :
     DifferentiableOn ℂ (polyLog P) {w | s < ‖w‖} := by
   sorry

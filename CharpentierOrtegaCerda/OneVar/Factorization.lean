@@ -6,16 +6,16 @@ Authors: Joaquim Ortega-Cerdà
 import CharpentierOrtegaCerda.Basic
 
 /-!
-# M03 — Factorization of a holomorphic function on a disc (helpers)
+# M03 — Factorization of a holomorphic function on a disc
 
 Blueprint `M03_OneVar.md`, §3.1–§3.3 and §3.7.  A holomorphic function `g` on the disc `D_R`
 without zeros in the annulus `s < |w| < R` is `P · e`, with `P` a monic polynomial whose roots are
 the zeros of `g` (with multiplicity) and `e` holomorphic without zeros
-(`exists_eq_polynomial_mul'`, from Mathlib's `MeromorphicOn.extract_zeros_poles`).
+(`exists_eq_polynomial_mul`, from Mathlib's `MeromorphicOn.extract_zeros_poles`).
 
-The corrected versions `exists_eq_polynomial_mul'`, `log_norm_eval_eq_finsum'` of the contract
-statements of `CharpentierOrtegaCerda/OneVar.lean` restrict the multiplicity clause to
-`a ∈ ball 0 R` (outside the disc `g` is arbitrary).  `exists_annulus_ne_zero` widens a zero-free
+Contract statements (M03): `exists_eq_polynomial_mul`, `log_norm_eval_eq_finsum`,
+`norm_eval_le_two_pow`.  Also: the lower bound `pow_sub_le_norm_eval` for a monic polynomial
+outside the disc containing its roots, and `exists_annulus_ne_zero`, which widens a zero-free
 closed annulus inside an open set to a zero-free open annulus.
 -/
 
@@ -83,9 +83,13 @@ theorem divisor_apply_eq_analyticOrderNatAt {g : ℂ → ℂ} {U : Set ℂ} (hg 
   rw [analyticOrderNatAt, ← hn]
   simp
 
-/-- **Factorization on a disc** (corrected form of the contract `exists_eq_polynomial_mul`: the
-multiplicity clause is restricted to the disc, and `0 ≤ s` is not needed). -/
-theorem exists_eq_polynomial_mul' {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
+/-- **Factorization on a disc.**  If `g` is holomorphic on the disc `D_R` and has no zeros in the
+annulus `s < |w| < R` (with `s < R`), then `g = P · e` on `D_R` where `P` is a monic polynomial
+whose roots lie in the closed disc `|a| ≤ s`, with multiplicities the orders of vanishing of `g`
+in `D_R`,
+and `e` is holomorphic and zero-free on `D_R`.  In particular `zeroCount g ρ = deg P` for every
+`ρ ∈ (s, R)`.  (`g` is assumed not identically zero through the existence of a zero-free point.) -/
+theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     (hg : DifferentiableOn ℂ g (ball 0 R)) (hne : ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0) :
     ∃ P : Polynomial ℂ, P.Monic ∧ (∀ a ∈ P.roots, ‖a‖ ≤ s) ∧
       (∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a) ∧
@@ -99,7 +103,7 @@ theorem exists_eq_polynomial_mul' {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     refine ⟨1, Polynomial.monic_one, by simp, by simp [hb], fun ρ _ hρR ↦ ?_, fun _ ↦ 1,
       by simp [hb], by simp [hb], by simp [hb]⟩
     simp [zeroCount, ball_eq_empty.2 (hρR.le.trans hR)]
-  set U := ball (0 : ℂ) R with hUdef
+  set U := ball (0 : ℂ) R
   have hUo : IsOpen U := isOpen_ball
   have gan : AnalyticOnNhd ℂ g U := hg.analyticOnNhd hUo
   -- a zero-free point
@@ -202,9 +206,8 @@ theorem eval_eq_prod_toFinset {P : Polynomial ℂ} (hP : P.Monic) (w : ℂ) :
   rw [(IsAlgClosed.splits P).eval_eq_prod_roots_of_monic hP, Finset.prod_multiset_map_count]
   exact Finset.prod_congr rfl fun a _ ↦ by rw [Polynomial.count_roots]
 
-/-- `log |P(w)|` as a sum over the zeros of `g` (corrected form of the contract
-`log_norm_eval_eq_finsum`: the multiplicity hypothesis is restricted to the disc `D_R`). -/
-theorem log_norm_eval_eq_finsum' {g : ℂ → ℂ} {s R : ℝ} {P : Polynomial ℂ} (hP : P.Monic)
+/-- `log |P(w)|` as a sum over the zeros of `g`, in the setting of `exists_eq_polynomial_mul`. -/
+theorem log_norm_eval_eq_finsum {g : ℂ → ℂ} {s R : ℝ} {P : Polynomial ℂ} (hP : P.Monic)
     (hPg : ∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : s < ‖w‖) {ρ : ℝ} (hsρ : s < ρ)
     (hρR : ρ ≤ R) :
@@ -234,10 +237,9 @@ theorem log_norm_eval_eq_finsum' {g : ℂ → ℂ} {s R : ℝ} {P : Polynomial �
       ((Polynomial.rootMultiplicity_pos hP.ne_zero).1 (Nat.pos_of_ne_zero h1))
   · exact fun a ha ↦ hball a ha
 
-/-- `|P(w)| ≤ 2^{deg P}` on the unit circle for a monic `P` with roots in the closed unit disc
-(the contract `norm_eval_le_two_pow` assumes `‖a‖ < 1`). -/
-theorem norm_eval_le_two_pow' {P : Polynomial ℂ} (hP : P.Monic)
-    (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ 1) {w : ℂ} (hw : ‖w‖ = 1) : ‖P.eval w‖ ≤ 2 ^ P.natDegree := by
+/-- For `|w| = 1` and roots in the closed unit disc, `|P(w)| ≤ 2^{deg P}` for a monic `P`. -/
+theorem norm_eval_le_two_pow {P : Polynomial ℂ} (hP : P.Monic) (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ 1)
+    {w : ℂ} (hw : ‖w‖ = 1) : ‖P.eval w‖ ≤ 2 ^ P.natDegree := by
   classical
   rw [eval_eq_prod_toFinset hP, norm_prod, (IsAlgClosed.splits P).natDegree_eq_card_roots,
     ← Multiset.toFinset_sum_count_eq, ← Finset.prod_pow_eq_pow_sum]
@@ -246,6 +248,20 @@ theorem norm_eval_le_two_pow' {P : Polynomial ℂ} (hP : P.Monic)
   refine pow_le_pow_left₀ (norm_nonneg _) ?_ _
   calc ‖w - a‖ ≤ ‖w‖ + ‖a‖ := norm_sub_le _ _
     _ ≤ 2 := by rw [hw]; linarith [hroots a (Multiset.mem_toFinset.1 ha)]
+
+/-- For a monic polynomial whose roots lie in `|α| ≤ s`, `(|w| - s)^{deg P} ≤ |P(w)|` when
+`s ≤ |w|`. -/
+theorem pow_sub_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
+    (hroots : ∀ α ∈ P.roots, ‖α‖ ≤ s) {w : ℂ} (hw : s ≤ ‖w‖) :
+    (‖w‖ - s) ^ P.natDegree ≤ ‖P.eval w‖ := by
+  classical
+  rw [eval_eq_prod_toFinset hP, norm_prod, (IsAlgClosed.splits P).natDegree_eq_card_roots,
+    ← Multiset.toFinset_sum_count_eq, ← Finset.prod_pow_eq_pow_sum]
+  refine Finset.prod_le_prod₀ (fun a _ ↦ pow_nonneg (sub_nonneg.2 hw) _) fun a ha ↦ ?_
+  rw [norm_pow, Polynomial.count_roots]
+  refine pow_le_pow_left₀ (sub_nonneg.2 hw) ?_ _
+  calc ‖w‖ - s ≤ ‖w‖ - ‖a‖ := by linarith [hroots a (Multiset.mem_toFinset.1 ha)]
+    _ ≤ ‖w - a‖ := norm_sub_norm_le _ _
 
 /-- **Widening a zero-free annulus.**  If `g` is continuous on an open set `U` containing the closed
 disc `|w| ≤ ρ'` and has no zeros in the closed annulus `ρ ≤ |w| ≤ ρ'` (`0 < ρ ≤ ρ'`), then it has
