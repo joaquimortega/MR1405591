@@ -20,8 +20,13 @@ is the current of a divisor `E` with defining function `h`, `θ = i∂∂̄ log|
 `zeroCount (fun w ↦ h (w, z₂)) r`, and torus means are `torusAverage`. "Formalizes" means that the Lean declaration
 states the corrected form; it does not mean that its proof is complete (see the status line).
 
-**Status (2026-11-26):** implementation in progress; the Lean status of each entry will be updated when the
-implementation is complete.
+**Status (2026-11-26): the formalization is complete** at the divisor level (D-01). The library
+`CharpentierOrtegaCerda` has no `sorry`, and every statement named in a *Lean* field below is proved. The nine main
+results (`theorem1`, `theorem1'`, `lemma1`, `lemma2_jensen`, `lemma2`, `lemma3`, `lemma4`, `chee`, `rudin`) depend only
+on `propext`, `Classical.choice`, `Quot.sound` and are accepted by `lake comparator` against the self-contained
+`COCChallenge.lean`; so are `prop2_core`, `theorem3_core`, `theorem3_core'`. The formal proofs therefore confirm the
+corrected forms of the entries that have a Lean counterpart; the suggested *TeX* changes were checked by hand and by an
+independent audit of the corrected version (`fixed/`, local).
 
 **Verification.** Every claim about what the paper prints was checked against renders of the printed PDF. All 20
 pages were rendered with the Read tool, and the glyph-level items N-27, N-35 and N-37 were re-rendered at 400 dpi.
@@ -1045,5 +1050,24 @@ rv1.
 
 ## Log of issues found during the Lean implementation
 
-*(Empty: the implementation is in progress. Issues will be numbered I-01, I-02, … and each will say whether it
-affects an entry above.)*
+None of the issues below affects an entry above: they concern the formal statements, not the paper.
+
+**I-01 (blueprint phase, false contract statement).** The first draft of the one-variable factorization
+`exists_eq_polynomial_mul` asserted that the polynomial factor has the multiplicity of `g` at every point of `ℂ`; it is
+false for zeros outside the disc (`g w = w − 5`, `R = 1`). Corrected before the freeze (multiplicities on `D_R` only).
+
+**I-02 (blueprint phase, false contract statement).** `norm_le_of_forall_mem_corner` (a holomorphic function on `D²`
+bounded on a corner is bounded) was stated without `r < 1`; for `r ≥ 1` the corner is empty. Corrected before the freeze.
+
+**I-03 (review, vacuous statement).** The first `theorem3_core` concluded `∃ f ∈ H^∞(D²), DivisorLEOn F f`, which
+`f = 0` satisfies (rv5). It now states the exact divisor of `f` (`SameDivisorOn f (F · h″)`), and `theorem3_core'`
+gives the paper's wording with `f ≢ 0` under `h ≢ 0`. The docstring of `DivisorLEOn` warns about this.
+
+**I-04 (review, strengthening).** `lemma2_jensen` was first stated with `η_i(t), η_i(t₀) > 0`; these hypotheses were
+dropped (a radius `0` on the curve forces the corresponding count to be `0`). `theorem1'` was first stated with radii in
+`(0, 1)`; it now has the printed `[0, 1)`.
+
+**I-05 (quality pass, approved helper changes).** `zeroCount_snd_eq_of_annulus` lost the unneeded hypothesis `0 ≤ s`
+(it was kept alive by a `have _ := h` workaround, now removed); `divisor_apply_eq_analyticOrderNatAt` lost an unneeded
+hypothesis; the unused `torusAverage_swap`, `one_sub_pow_le_norm_eval` and the Mathlib restatement `mem_sphere_closed`
+were removed. Listed in `scripts/check_statements.py` (`APPROVED`). No main statement changed after the freeze.
