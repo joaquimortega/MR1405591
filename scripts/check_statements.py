@@ -57,6 +57,7 @@ def files_at_ref():
 # Coordinator-approved removals/changes of non-main helper statements found false during
 # implementation (each recorded in NOTEBOOK.md, implementation log).
 APPROVED = {
+    "zeroCount_snd_eq_of_annulus": "dropped unneeded hypothesis 0 ≤ s (isPreconnected_annulus has none)",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for
