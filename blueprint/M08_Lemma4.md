@@ -215,3 +215,13 @@ A single file, `Lemma4.lean`, of 150–220 lines. Risky steps:
   `h(r¹_n z₁, r²_n z₂)`, which are zero-free on a product of annuli by compactness.
 - **E7** (p. 345, T 1126; in §2.3, M09): `∂∂̄u^n = θ^n` should be `i∂∂̄u^n = θ^n`.
 - **E10, E11, E12** (pp. 342–343): cosmetic (`ξ ∈ D` for `ξ₁ ∈ D`, `L¹_{T²}`, `u` for `u^ε`).
+
+## Implementation notes
+
+- `pow_sub_le_norm_eval` is now public in `OneVar/Factorization.lean`; `one_sub_pow_le_norm_eval`
+  is its two-line corollary (as in step 6).
+- New helper `slice_bounds` (Lemma4.lean): for one slice, a positive `x` with
+  `(1 - s)^d ≤ x ≤ 2^d` and `log x = Σ_a ord_a g · log |w - a|`; `norm_mul_exp_bounds` multiplies the
+  two slice bounds, using `|H e^G| = x · y` on `T²`.
+- `lemma4_strong` follows the referee's compiled assembly (`scratch/rv2/Assembly.lean`).
+
