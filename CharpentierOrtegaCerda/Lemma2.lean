@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma1
-import CharpentierOrtegaCerda.Lemma2.Torus
+module
+
+public import CharpentierOrtegaCerda.Lemma1
+public import CharpentierOrtegaCerda.Lemma2.Torus
 
 /-!
 # M06 — Lemma 2
@@ -28,6 +30,8 @@ the monotonicity of torus means in each radius (`torusAverage_log_norm_le`).
 * `COC.lemma2_jensen`: identity (6) (p. 333).
 * `COC.lemma2`: Lemma 2 (p. 332), torus-mean form.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

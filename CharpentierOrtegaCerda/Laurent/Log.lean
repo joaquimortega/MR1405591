@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Laurent.Projection
+module
+
+public import CharpentierOrtegaCerda.Laurent.Projection
 
 /-!
 # M04 (part 4) — Holomorphic logarithms on convex sets and on products of annuli
@@ -22,6 +24,8 @@ import CharpentierOrtegaCerda.Laurent.Projection
 
 Blueprint `M04_Laurent.md`, §3.4.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 open scoped Real

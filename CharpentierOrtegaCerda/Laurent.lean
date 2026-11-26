@@ -3,10 +3,12 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Laurent.Parametric
-import CharpentierOrtegaCerda.Laurent.Projection
-import CharpentierOrtegaCerda.Laurent.TwoVar
-import CharpentierOrtegaCerda.Laurent.Log
+module
+
+public import CharpentierOrtegaCerda.Laurent.Parametric
+public import CharpentierOrtegaCerda.Laurent.Projection
+public import CharpentierOrtegaCerda.Laurent.TwoVar
+public import CharpentierOrtegaCerda.Laurent.Log
 
 /-!
 # M04 — Laurent projections and logarithms on products of annuli
@@ -22,3 +24,5 @@ formula on `Δ = {|ξ₁| = |ξ₂|}`:
   `I - P₁⁺P₂⁺ + P₁⁻P₂⁻ = P₁⁻ + P₂⁻`, the reflected term `reflectMinus`;
 * `Laurent/Log.lean`: holomorphic logarithms on convex sets and on products of annuli.
 -/
+
+@[expose] public section

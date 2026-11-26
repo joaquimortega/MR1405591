@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
+module
+
+public import CharpentierOrtegaCerda.Basic
 
 /-!
 # M03 — Factorization of a holomorphic function on a disc
@@ -18,6 +20,8 @@ Contract statements (M03): `exists_eq_polynomial_mul`, `log_norm_eval_eq_finsum`
 outside the disc containing its roots, and `exists_annulus_ne_zero`, which widens a zero-free
 closed annulus inside an open set to a zero-free open annulus.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 

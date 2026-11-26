@@ -3,10 +3,12 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
-import CharpentierOrtegaCerda.Osgood
-import CharpentierOrtegaCerda.Polydisc.Harnack
-import CharpentierOrtegaCerda.Polydisc.Slices
+module
+
+public import CharpentierOrtegaCerda.Basic
+public import CharpentierOrtegaCerda.Osgood
+public import CharpentierOrtegaCerda.Polydisc.Harnack
+public import CharpentierOrtegaCerda.Polydisc.Slices
 
 /-!
 # M02 — Holomorphic functions on polydiscs (interface)
@@ -22,6 +24,8 @@ Two-variable facts obtained from one-variable ones (blueprint `M02_Polydisc.md`)
 Recall that the norm of `ℂ × ℂ` is the sup norm: `ball (0 : ℂ × ℂ) R` is the polydisc
 `D_R × D_R` and `closedBall (0 : ℂ × ℂ) R` its closure.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.OneVar.Jensen
+module
+
+public import CharpentierOrtegaCerda.OneVar.Jensen
 
 /-!
 # M03 — Local constancy of the zero counts of slices
@@ -17,6 +19,8 @@ The proof does not use the argument principle (which would need the joint contin
 `(A₂(c) - A₁(c)) / log (ρ₂/ρ₁)` (Jensen on the annulus), where `A_i(c)` is the circle mean of
 `log |h(·, c)|` over `|w| = ρ_i`, a continuous function of `c`.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

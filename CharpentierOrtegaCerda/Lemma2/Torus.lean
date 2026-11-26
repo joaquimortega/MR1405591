@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma1
-import CharpentierOrtegaCerda.Lemma2.Jensen
+module
+
+public import CharpentierOrtegaCerda.Lemma1
+public import CharpentierOrtegaCerda.Lemma2.Jensen
 
 /-!
 # M06 — Lemma 2, torus means of `log |h|`
@@ -24,6 +26,8 @@ Lemma 2 (blueprint `M06_Lemma2.md`, §4):
   also for tori through zeros of `h`, through a Tonelli argument
   (`integrableOn_log_norm_torusParam`).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology MeasureTheory Interval
 open scoped Real

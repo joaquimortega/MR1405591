@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.OneVar.Factorization
-import CharpentierOrtegaCerda.OneVar.Jensen
-import CharpentierOrtegaCerda.OneVar.LocalConstancy
+module
+
+public import CharpentierOrtegaCerda.OneVar.Factorization
+public import CharpentierOrtegaCerda.OneVar.Jensen
+public import CharpentierOrtegaCerda.OneVar.LocalConstancy
 
 /-!
 # M03 — One-variable tools: zero counts, factorization, Jensen on annuli
@@ -29,3 +31,5 @@ contract statements live in the files below (namespace `COC`).
   - `eventually_zeroCount_eq`, `eventually_zeroCount_eq_snd`: local constancy of the zero count
     of a slice under perturbation of the slice and of the radius.
 -/
+
+@[expose] public section

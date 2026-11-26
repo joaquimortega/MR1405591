@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Osgood
+module
+
+public import CharpentierOrtegaCerda.Osgood
 
 /-!
 # M04 (part 1) — Circle averages depending on a parameter
@@ -20,6 +22,8 @@ integral sign" facts used by the Laurent projections of `Laurent/Projection.lean
 * `differentiableOn_circleAverage_circleAverage`: iterated circle averages (torus integrals) with a
   parameter in `ℂ × ℂ`.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex MeasureTheory
 open scoped Real Interval

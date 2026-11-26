@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma3
+module
+
+public import CharpentierOrtegaCerda.Lemma3
 
 /-!
 # M08 — Lemma 4 (divisor form)
@@ -15,6 +17,8 @@ With `G` from `lemma3` and `E = exp G`: on `T²`, `log |H E| = Σ_a log |z₁ - 
 principle on the closed bidisc (`norm_le_of_forall_mem_torus`) gives `|H E| ≤ 2^M` on `D̄²`, and
 `E(0) = exp(-∫_{T²} log |H| dσ)`.  The paper's `L¹` bound (ii) is replaced by this normalization.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 open scoped Real

@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Laurent
-import CharpentierOrtegaCerda.OneVar
+module
+
+public import CharpentierOrtegaCerda.Laurent
+public import CharpentierOrtegaCerda.OneVar
 
 /-!
 # M07 (part 1) — The negative Laurent part of a slice
@@ -20,6 +22,8 @@ zero-free on `D_R`; `P(w) = w ^ (deg P) · exp (polyLog P w)` with
 
 This is step 3 of the proof of Lemma 3 in the blueprint (`M07_Lemma3.md`, §3, step S).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 open scoped Real

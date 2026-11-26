@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # M12 (auxiliary) — Polar coordinates and the local `L²` estimate in one variable
@@ -19,6 +21,8 @@ Used for the Bergman estimate of Amar's example (blueprint `M12_Examples.md`).
 `OCS` → `COC.LocalL2`, imports (only Mathlib, through `Defs`, is needed).  Those files were
 copied in turn from `../MR1949832` and `../MR1340337`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal Topology

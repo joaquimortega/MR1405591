@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
+module
+
+public import CharpentierOrtegaCerda.Basic
 
 /-!
 # Blaschke condition from Jensen's formula
@@ -12,6 +14,8 @@ Helper lemmas for `summable_blaschke` (blueprint `M12_Examples.md`, §3.1): for 
 and bounded by `C ≥ 1` on the unit disc, with `g` not locally zero at `0`, every finite set of
 zeros satisfies `Σ ord u · (1 - |u|) ≤ log C - log |t| + ord 0`, `t` the trailing coefficient.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology MeasureTheory MeromorphicOn
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
-import CharpentierOrtegaCerda.Laurent
-import CharpentierOrtegaCerda.Lemma3.Slice
-import CharpentierOrtegaCerda.Polydisc
+module
+
+public import CharpentierOrtegaCerda.Basic
+public import CharpentierOrtegaCerda.Laurent
+public import CharpentierOrtegaCerda.Lemma3.Slice
+public import CharpentierOrtegaCerda.Polydisc
 
 /-!
 # M07 — Lemma 3 (divisor form)
@@ -21,6 +23,8 @@ product of annuli `A × A` around `T²` (`A = {s₀ < |w| < R}`), `H = z₁ ^ m 
 `I - P₁⁺P₂⁺ + P₁⁻P₂⁻ = P₁⁻ + P₂⁻` gives `log |H| + Re G = Re P₁⁻Φ + Re P₂⁻Φ`, and
 `Re P₁⁻Φ(·, z₂) = Σ_a log |z₁ - a|` over the zeros of `H(·, z₂)` (`re_lminus_eq_finsum`).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex ComplexConjugate
 open scoped Real

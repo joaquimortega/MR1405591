@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # M02 helpers — slices, the one-variable maximum principle, Lipschitz bounds on polydiscs
@@ -17,6 +19,8 @@ Helper statements for `CharpentierOrtegaCerda/Polydisc.lean` (blueprint `M02_Pol
 * the Lipschitz bound `C / r` on `D(c, r)` for a function bounded by `C` on `D̄(c, 2r)` (Cauchy
   estimate), and its two-variable version `2 C / r` on a polydisc (one variable at a time).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

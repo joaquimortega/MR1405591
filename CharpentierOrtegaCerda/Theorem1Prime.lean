@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma4
+module
+
+public import CharpentierOrtegaCerda.Lemma4
 
 /-!
 # M09 — Theorem 1′ (divisor form)
@@ -33,6 +35,8 @@ gives a holomorphic limit `g`, zero-free by the lower bound, with `|h g| ≤ 2^M
 The helpers live in the namespace `COC.Theorem1Prime` to avoid name clashes with helpers of
 other modules written in parallel; they can be moved (e.g. to `Polydisc.lean`) later.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

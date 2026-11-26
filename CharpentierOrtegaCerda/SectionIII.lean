@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Theorem1
+module
+
+public import CharpentierOrtegaCerda.Theorem1
 
 /-!
 # M11 — Section 3: Rudin's theorem with lower bound, Proposition 2 and Theorem 3 (analytic core)
@@ -31,6 +33,8 @@ Uses from other modules: `lemma1`, `lemma2` (M05, M06), `Theorem1.rudinRadius` a
 `norm_le_of_forall_mem_corner` (M02), `analyticOnNhd_of_differentiableOn` (M01) and the API of
 `Basic.lean` (M00).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

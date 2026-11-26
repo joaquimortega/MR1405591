@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # M00 — Basic API for the statement-level definitions
@@ -23,6 +25,8 @@ need (blueprint `M00_Defs.md`, §4):
 The one-variable analytic results (factorization, Jensen, argument principle, local constancy of
 zero counts, monotonicity of circle means) are in `CharpentierOrtegaCerda/OneVar/`.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

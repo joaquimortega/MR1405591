@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.OneVar.Factorization
+module
+
+public import CharpentierOrtegaCerda.OneVar.Factorization
 
 /-!
 # M03 — Circle means of `log |g|` and the argument principle
@@ -19,6 +21,8 @@ Blueprint `M03_OneVar.md`, §3.4, §3.5 and §3.8:
   (for radii `> 0`; the radius `0` is excluded because `Real.log 0 = 0`);
 * `zeroCount_eq_circleIntegral`: the argument principle (contract).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 open scoped Real

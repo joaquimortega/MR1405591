@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
+module
+
+public import CharpentierOrtegaCerda.Basic
 
 /-!
 # Area of the lens `D ∩ D(2a, 1)`
@@ -11,6 +13,8 @@ import CharpentierOrtegaCerda.Basic
 Helpers for the optional area bounds of the finite-area example (blueprint `M12_Examples.md`,
 §3.8): rectangles in `ℂ`, reduction to `a ≥ 0` by a rotation, and two-sided bounds for real `a`.
 -/
+
+@[expose] public section
 
 open Metric Set MeasureTheory
 

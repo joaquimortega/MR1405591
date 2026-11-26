@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # Helpers for Amar's example
@@ -11,6 +13,8 @@ import CharpentierOrtegaCerda.Defs
 The restriction `ξ ↦ h (ξ², ξ)` to the curve `{z₁ = z₂²}` and a square root on the disc
 (blueprint `M12_Examples.md`, §3.6–§3.7).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 
@@ -69,7 +73,8 @@ theorem analyticOrderAt_le_of_eq_mul {f Hf U : ℂ → ℂ} (hf : AnalyticOnNhd 
     filter_upwards [isOpen_ball.mem_nhds hζ] with ξ hξ
     exact hHf ξ hξ
   rw [analyticOrderAt_congr hev, analyticOrderAt_mul (hU ζ hζ) hcomp,
-    (hU ζ hζ).analyticOrderAt_eq_zero.2 (hU0 ζ hζ), zero_add, hfa.analyticOrderAt_comp hg]
+    (hU ζ hζ).analyticOrderAt_eq_zero.2 (hU0 ζ hζ), zero_add,
+    AnalyticAt.analyticOrderAt_comp (g := fun ξ : ℂ ↦ ξ ^ 2) (z₀ := ζ) hfa hg]
   have hk : analyticOrderAt (fun ξ : ℂ ↦ ξ ^ 2 - (fun ξ : ℂ ↦ ξ ^ 2) ζ) ζ ≠ 0 :=
     (by fun_prop : AnalyticAt ℂ (fun ξ : ℂ ↦ ξ ^ 2 - (fun ξ : ℂ ↦ ξ ^ 2) ζ) ζ
       ).analyticOrderAt_ne_zero.2 (by simp)
