@@ -70,12 +70,12 @@ theorem circleAverage_const_mul (a : ℂ) (f : ℂ → ℂ) (c : ℂ) (R : ℝ) 
     (c := c) (R := R)
 
 /-- For `η ∈ A`, `ξ ↦ Φ(ξ, η)` is holomorphic on `A`. -/
-theorem differentiableOn_slice_fst {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
+theorem differentiableOn_laurentSlice_fst {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
     {η : ℂ} (hη : η ∈ A) : DifferentiableOn ℂ (fun ξ ↦ Φ (ξ, η)) A :=
   hΦ.comp (differentiableOn_id.prodMk (differentiableOn_const _)) fun _ hξ ↦ ⟨hξ, hη⟩
 
 /-- For `η ∈ A`, `ξ ↦ Φ(η, ξ)` is holomorphic on `A`. -/
-theorem differentiableOn_slice_snd {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
+theorem differentiableOn_laurentSlice_snd {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
     {η : ℂ} (hη : η ∈ A) : DifferentiableOn ℂ (fun ξ ↦ Φ (η, ξ)) A :=
   hΦ.comp ((differentiableOn_const _).prodMk differentiableOn_id) fun _ hξ ↦ ⟨hη, hξ⟩
 
@@ -116,7 +116,7 @@ theorem differentiableOn_lplus₂_left {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ :
       (g := fun p : ℂ × ℂ ↦ p.2 - z₂) (by fun_prop) (by fun_prop) fun p hp ↦
         sub_ne_zero_of_mem_sphere hz₂ hp.2) ?_
     exact hΦ.continuousOn.mono (prod_mono subset_rfl hsph)
-  · exact (differentiableOn_const _).mul (differentiableOn_slice_fst hΦ (hsph hη))
+  · exact (differentiableOn_const _).mul (differentiableOn_laurentSlice_fst hΦ (hsph hη))
 
 /-- Holomorphy in the first variable of `ξ ↦ P₂⁻Φ(ξ, z₂)` on the annulus. -/
 theorem differentiableOn_lminus₂_left {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ : ℝ} (hr₁ : 0 ≤ r₁)
@@ -130,7 +130,7 @@ theorem differentiableOn_lminus₂_left {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ 
       (g := fun p : ℂ × ℂ ↦ z₂ - p.2) (by fun_prop) (by fun_prop) fun p hp h ↦
         sub_ne_zero_of_mem_sphere hz₂ hp.2 (neg_eq_zero.mp (by rw [← h]; ring))) ?_
     exact hΦ.continuousOn.mono (prod_mono subset_rfl hsph)
-  · exact (differentiableOn_const _).mul (differentiableOn_slice_fst hΦ (hsph hη))
+  · exact (differentiableOn_const _).mul (differentiableOn_laurentSlice_fst hΦ (hsph hη))
 
 /-- **The operator identity** `I - P₁⁺P₂⁺ + P₁⁻P₂⁻ = P₁⁻ + P₂⁻`, at points of the product of the
 annuli `ρ < |z_i| < ρ'`. -/
@@ -147,7 +147,7 @@ theorem sub_lminus₁_sub_lminus₂ {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ ρ' 
   have hsρ' := sphere_subset_annulus (h₁.trans hρρ') h₂
   -- (a) splitting in the first variable
   have ha : lplus₁ ρ' Φ z + lminus₁ ρ Φ z = Φ z :=
-    lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_slice_fst hΦ hz₂A) hz₁ hz₁'
+    lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_laurentSlice_fst hΦ hz₂A) hz₁ hz₁'
   -- (b) splitting in the second variable, on the circle `|ξ₁| = ρ'`
   have hb : lplus₁ ρ' Φ z = lplus₁ ρ' (lplus₂ ρ' Φ) z + lplus₁ ρ' (lminus₂ ρ Φ) z := by
     have hcp : ContinuousOn (fun ξ ↦ lplus₂ ρ' Φ (ξ, z.2)) (sphere 0 ρ') :=
@@ -158,7 +158,7 @@ theorem sub_lminus₁_sub_lminus₂ {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ ρ' 
         (fun ξ ↦ lplus₂ ρ' Φ (ξ, z.2) + lminus₂ ρ Φ (ξ, z.2)) (sphere 0 |ρ'|) := by
       intro ξ hξ
       rw [abs_of_pos hρ'0] at hξ
-      exact (lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_slice_snd hΦ (hsρ' hξ)) hz₂ hz₂').symm
+      exact (lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_laurentSlice_snd hΦ (hsρ' hξ)) hz₂ hz₂').symm
     exact (lplus_congr hsplit z.1).trans (lplus_add hρ'0.le hcp hcm hz₁'.ne)
   -- (c) splitting of `P₂⁻Φ` in the first variable
   have hc : lplus₁ ρ' (lminus₂ ρ Φ) z + lminus₁ ρ (lminus₂ ρ Φ) z = lminus₂ ρ Φ z :=
@@ -309,12 +309,12 @@ theorem lplus₁_lplus₂_zero {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ' : ℝ} (
     refine Real.circleAverage_congr_sphere fun ξ hξ ↦ ?_
     rw [abs_of_pos hρ'0] at hξ
     exact circleAverage_eq_of_annulus (F := fun η ↦ Φ (ξ, η)) hr₁ hρ' hρ'' h1 h1'
-      (differentiableOn_slice_snd hΦ (hsph hξ))
+      (differentiableOn_laurentSlice_snd hΦ (hsph hξ))
   have hsph1 := sphere_subset_annulus (r₁ := r₁) (r₂ := r₂) (ρ := 1) h1 h1'
   have hG : DifferentiableOn ℂ (fun ξ₁ ↦ Real.circleAverage (fun ξ₂ ↦ Φ (ξ₁, ξ₂)) 0 1)
       (annulus r₁ r₂) := by
     refine differentiableOn_circleAverage (f := fun ξ₁ ξ₂ ↦ Φ (ξ₁, ξ₂)) (isOpen_annulus _ _)
-      zero_le_one ?_ fun ξ hξ ↦ differentiableOn_slice_fst hΦ (hsph1 hξ)
+      zero_le_one ?_ fun ξ hξ ↦ differentiableOn_laurentSlice_fst hΦ (hsph1 hξ)
     exact hΦ.continuousOn.mono (prod_mono subset_rfl hsph1)
   rw [e1, e2]
   exact circleAverage_eq_of_annulus hr₁ hρ' hρ'' h1 h1' hG

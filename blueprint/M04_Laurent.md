@@ -609,7 +609,7 @@ Deviations from §3.2/§3.3 and tips for the next reader:
   extracted from `hlim` via `mem_cocompact` and `IsCompact.isBounded.subset_closedBall`, not through
   `Metric.cobounded_eq_cocompact`.
 - **Step 15** (`sub_lminus₁_sub_lminus₂`): exactly as in the doc: three splittings, then
-  `linear_combination -ha + hb + hc`. Slice holomorphy is `differentiableOn_slice_fst/snd`.
+  `linear_combination -ha + hb + hc`. Slice holomorphy is `differentiableOn_laurentSlice_fst/snd`.
 - **Step 16/17**: the identity `lplus₁ ρ' (lplus₂ ρ' Φ) = fun z ↦ ∮∮ ξ₁/(ξ₁-z₁)·(ξ₂/(ξ₂-z₂)·Φ)` is
   proved by `simp only [lplus₁, lplus₂, lplus, circleAverage_const_mul]`
   (`circleAverage_const_mul` is a new `ℂ`-linear form of `Real.circleAverage_fun_smul`; using
