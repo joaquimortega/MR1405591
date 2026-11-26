@@ -661,6 +661,10 @@ rv1.
      singular at `ξ₁ = z₁`; only the latter singularity is excised, and the passage to `T²` is by "`C^∞` up to the
      boundary".
   4. The existence of a solution `u ∈ C^∞(D̄²)` of (1), needed to define `M(θ)` by (7), is used tacitly.
+  5. (Found by the audit of the corrected version, numerically; not referee-checked.) With the orientation
+     conventions of the paper, the Cauchy–Green formula (14) (l. 653–655) gives the opposite sign. No stated result is
+     affected: the boundary formula on `T²` was checked independently (and its divisor form is proved in Lean). Not
+     changed in the corrected version, since the kernel `m₀` would have to be re-derived.
 - **Status:** M07 §5 (G 1, 2, 3, 5); rv2 §1.8 (the divisor form re-derived independently).
 - **Lean:** none (Lemma 3 for currents is not formalized, D-02; the divisor form `lemma3` is formalized by another route,
   D-03, N-31).
@@ -988,11 +992,13 @@ rv1.
   the axes, so its restriction to (the normalization of) `A_k` is harmonic, and a non-constant harmonic function has no
   isolated zeros; so `A_k ∩ Δ_r` has no isolated points. If `φ ≡ 0` on `A_k`, then `A_k ⊂ Δ` (e.g.
   `A_k = {z₁ = z₂}`) and the intersection is `A_k` itself. This needs `Δ_r` to avoid the axes, i.e. `r ≥ 0` (N-47).
-  "Pseudoconvex" is a loose name for the Levi-flatness of `Δ` that makes this work (cf. N-08).
+  "Pseudoconvex" is a loose name for the Levi-flatness of `Δ` that makes this work (cf. N-08). The statement must
+  be about `Δ_r`, not `Δ`: `{z₁ = 2z₂²}` meets `Δ` in a curve and the isolated point `0`.
 - **Status:** M11 G6; rv5 (confirmed: the correct argument is the minimum principle for the harmonic function
-  `log|z₁/z₂|` on `A_k`).
+  `log|z₁/z₂|` on `A_k`); `Δ` → `Δ_r` added after the audit of the corrected version (`fixed/AUDIT.md`, P2).
 - **Lean:** none (replaced by the hypothesis `SameDivisorOn F' h'`, D-07).
 - **TeX:**
+  - l. 1170: `the intersection with $\Delta$ must` → `the intersection with $\Delta_r$ must`
   - l. 1171: `be a curve $\gamma_k$. It can not be a point because $\{1>|z_1|>|z_2|\}$` → `be a curve $\gamma_k$ (or
     $A_k$ itself). It can not be a point because $\log|z_1/z_2|$ is pluriharmonic near $\Delta_r$, hence harmonic on
     (the normalization of) $A_k$,`
@@ -1008,10 +1014,14 @@ rv1.
   `A_k`; then `Y_k ∩ A_k` is not discrete in `A_k`, and the identity theorem for irreducible curves gives
   `A_k = Y_k`. With multiplicities (N-07 (ii)), `m_k` is the multiplicity of `Y_k` in `Y`, so `X ⊂ Z(f₂h)` with
   multiplicities.
-- **Status:** M11 G7; rv5 (confirmed).
+- **Status:** M11 G7; rv5 (confirmed); the last sentence ("determinant set in `A_k`") adjusted after the audit of
+  the corrected version (`fixed/AUDIT.md`, P1).
 - **Lean:** none (replaced by the hypothesis `SameDivisorOn F' h'`, D-07).
-- **TeX:** l. 1174: `that the intersection of $Y_k$ with $\Delta$ is $\gamma_k$ by the` → `that $Y_k$ contains
-  infinitely many points of $\gamma_k$ accumulating at a regular point of $A_k$, by the`
+- **TeX:**
+  - l. 1174: `that the intersection of $Y_k$ with $\Delta$ is $\gamma_k$ by the` → `that $Y_k$ contains
+    infinitely many points of $\gamma_k$ accumulating at a regular point of $A_k$, by the`
+  - l. 1175: `But $\gamma_k$ is a determinant set in` → `These points form a determinant set in`
+  - l. 1176: `$Y_k$, so $A_k=Y_k$.` → `$A_k$, so $A_k=Y_k$.`
 
 ## Throughout
 
