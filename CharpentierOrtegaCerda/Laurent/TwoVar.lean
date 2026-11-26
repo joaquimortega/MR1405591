@@ -70,12 +70,14 @@ theorem circleAverage_const_mul (a : ℂ) (f : ℂ → ℂ) (c : ℂ) (R : ℝ) 
     (c := c) (R := R)
 
 /-- For `η ∈ A`, `ξ ↦ Φ(ξ, η)` is holomorphic on `A`. -/
-theorem differentiableOn_laurentSlice_fst {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
+theorem differentiableOn_laurentSlice_fst {Φ : ℂ × ℂ → ℂ} {A : Set ℂ}
+    (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
     {η : ℂ} (hη : η ∈ A) : DifferentiableOn ℂ (fun ξ ↦ Φ (ξ, η)) A :=
   hΦ.comp (differentiableOn_id.prodMk (differentiableOn_const _)) fun _ hξ ↦ ⟨hξ, hη⟩
 
 /-- For `η ∈ A`, `ξ ↦ Φ(η, ξ)` is holomorphic on `A`. -/
-theorem differentiableOn_laurentSlice_snd {Φ : ℂ × ℂ → ℂ} {A : Set ℂ} (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
+theorem differentiableOn_laurentSlice_snd {Φ : ℂ × ℂ → ℂ} {A : Set ℂ}
+    (hΦ : DifferentiableOn ℂ Φ (A ×ˢ A))
     {η : ℂ} (hη : η ∈ A) : DifferentiableOn ℂ (fun ξ ↦ Φ (η, ξ)) A :=
   hΦ.comp ((differentiableOn_const _).prodMk differentiableOn_id) fun _ hξ ↦ ⟨hη, hξ⟩
 
@@ -158,7 +160,8 @@ theorem sub_lminus₁_sub_lminus₂ {Φ : ℂ × ℂ → ℂ} {r₁ r₂ ρ ρ' 
         (fun ξ ↦ lplus₂ ρ' Φ (ξ, z.2) + lminus₂ ρ Φ (ξ, z.2)) (sphere 0 |ρ'|) := by
       intro ξ hξ
       rw [abs_of_pos hρ'0] at hξ
-      exact (lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_laurentSlice_snd hΦ (hsρ' hξ)) hz₂ hz₂').symm
+      exact (lplus_add_lminus hr₁ h₁ h₂ (differentiableOn_laurentSlice_snd hΦ (hsρ' hξ)) hz₂
+        hz₂').symm
     exact (lplus_congr hsplit z.1).trans (lplus_add hρ'0.le hcp hcm hz₁'.ne)
   -- (c) splitting of `P₂⁻Φ` in the first variable
   have hc : lplus₁ ρ' (lminus₂ ρ Φ) z + lminus₁ ρ (lminus₂ ρ Φ) z = lminus₂ ρ Φ z :=
