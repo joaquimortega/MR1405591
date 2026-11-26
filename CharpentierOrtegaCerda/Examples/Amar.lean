@@ -53,4 +53,26 @@ theorem restrict_curve {h : ℂ × ℂ → ℂ} (hh : IsBoundedHolomorphicOn h (
   obtain ⟨hd, C, hC⟩ := hh
   exact ⟨hd.comp (by fun_prop) mapsTo_sq_id, C, fun ξ hξ ↦ hC _ (mapsTo_sq_id hξ)⟩
 
+/-- Orders along the curve: if `Hf = U · f(ξ²)` on the disc with `U` a unit, then
+`ord_{ζ²} f ≤ ord_ζ Hf`. -/
+theorem analyticOrderAt_le_of_eq_mul {f Hf U : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (ball 0 1))
+    (hU : AnalyticOnNhd ℂ U (ball 0 1)) (hU0 : ∀ ξ ∈ ball (0 : ℂ) 1, U ξ ≠ 0)
+    (hHf : ∀ ξ ∈ ball (0 : ℂ) 1, Hf ξ = U ξ * f (ξ ^ 2)) {ζ : ℂ} (hζ : ζ ∈ ball (0 : ℂ) 1) :
+    analyticOrderAt f (ζ ^ 2) ≤ analyticOrderAt Hf ζ := by
+  have hζ2 : ζ ^ 2 ∈ ball (0 : ℂ) 1 := by
+    have h : ‖ζ‖ < 1 := mem_ball_zero_iff.1 hζ
+    rw [mem_ball_zero_iff, norm_pow]; exact pow_lt_one₀ (norm_nonneg _) h two_ne_zero
+  have hg : AnalyticAt ℂ (fun ξ : ℂ ↦ ξ ^ 2) ζ := by fun_prop
+  have hfa : AnalyticAt ℂ f ((fun ξ : ℂ ↦ ξ ^ 2) ζ) := hf _ hζ2
+  have hcomp : AnalyticAt ℂ (f ∘ fun ξ : ℂ ↦ ξ ^ 2) ζ := AnalyticAt.comp_of_eq hfa hg rfl
+  have hev : Hf =ᶠ[𝓝 ζ] U * (f ∘ fun ξ : ℂ ↦ ξ ^ 2) := by
+    filter_upwards [isOpen_ball.mem_nhds hζ] with ξ hξ
+    exact hHf ξ hξ
+  rw [analyticOrderAt_congr hev, analyticOrderAt_mul (hU ζ hζ) hcomp,
+    (hU ζ hζ).analyticOrderAt_eq_zero.2 (hU0 ζ hζ), zero_add, hfa.analyticOrderAt_comp hg]
+  have hk : analyticOrderAt (fun ξ : ℂ ↦ ξ ^ 2 - (fun ξ : ℂ ↦ ξ ^ 2) ζ) ζ ≠ 0 :=
+    (by fun_prop : AnalyticAt ℂ (fun ξ : ℂ ↦ ξ ^ 2 - (fun ξ : ℂ ↦ ξ ^ 2) ζ) ζ
+      ).analyticOrderAt_ne_zero.2 (by simp)
+  exact le_mul_of_one_le_right zero_le (Order.one_le_iff_ne_zero.2 hk)
+
 end COC

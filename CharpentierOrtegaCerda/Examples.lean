@@ -286,6 +286,57 @@ theorem amar_not_divisor {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 
       (analyticOrderNatAt f a : ℝ) * (1 - ‖(a : ℂ)‖))) :
     ¬ ∃ h : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn h (ball 0 1) ∧
       SameDivisorOn h (fun z : ℂ × ℂ ↦ f ((z.1 + z.2 ^ 2) / 2)) (ball 0 1) := by
-  sorry
+  rintro ⟨h, hh, u, hud, hu0, hhu⟩
+  obtain ⟨hHd, C, hHC⟩ := restrict_curve hh
+  have hUd : DifferentiableOn ℂ (fun ξ : ℂ ↦ u (ξ ^ 2, ξ)) (ball 0 1) :=
+    hud.comp (by fun_prop) mapsTo_sq_id
+  have hHf : ∀ ξ ∈ ball (0 : ℂ) 1, h (ξ ^ 2, ξ) = u (ξ ^ 2, ξ) * f (ξ ^ 2) := fun ξ hξ ↦ by
+    have := hhu (ξ ^ 2, ξ) (mapsTo_sq_id hξ)
+    dsimp only at this
+    rw [show (ξ ^ 2 + ξ ^ 2) / 2 = ξ ^ 2 by ring] at this
+    exact this
+  have hfa := hf.analyticOnNhd isOpen_ball
+  have hUa := hUd.analyticOnNhd isOpen_ball
+  have hHa := hHd.analyticOnNhd isOpen_ball
+  have hcsq : ∀ a ∈ ball (0 : ℂ) 1, csq a ∈ ball (0 : ℂ) 1 := fun a ha ↦
+    mem_ball_zero_iff.2 (norm_csq_lt_one (mem_ball_zero_iff.1 ha))
+  by_cases hz : ∀ ζ ∈ ball (0 : ℂ) 1, h (ζ ^ 2, ζ) = 0
+  · refine hB ?_
+    have hf0 : ∀ a ∈ ball (0 : ℂ) 1, f a = 0 := fun a ha ↦ by
+      have h1 := hz _ (hcsq a ha)
+      rw [hHf _ (hcsq a ha)] at h1
+      have := (mul_eq_zero.1 h1).resolve_left (hu0 _ (mapsTo_sq_id (hcsq a ha)))
+      rwa [csq_sq] at this
+    have : ∀ a : ball (0 : ℂ) 1, (analyticOrderNatAt f a : ℝ) * (1 - ‖(a : ℂ)‖) = 0 := fun a ↦ by
+      have : analyticOrderAt f a = ⊤ := analyticOrderAt_eq_top.2
+        (by filter_upwards [isOpen_ball.mem_nhds a.2] with w hw using hf0 w hw)
+      simp [analyticOrderNatAt, this]
+    simp only [this]
+    exact summable_zero
+  · push Not at hz
+    obtain ⟨ζ₀, hζ₀, hne⟩ := hz
+    have hfin : ∀ ζ ∈ ball (0 : ℂ) 1, analyticOrderAt (fun ξ : ℂ ↦ h (ξ ^ 2, ξ)) ζ ≠ ⊤ :=
+      fun ζ hζ ↦ hHa.analyticOrderAt_ne_top_of_isPreconnected
+        (convex_ball (0 : ℂ) 1).isPreconnected hζ₀ hζ
+        ((hHa ζ₀ hζ₀).analyticOrderAt_eq_zero.2 hne ▸ ENat.zero_ne_top)
+    let ι : ball (0 : ℂ) 1 → ball (0 : ℂ) 1 := fun a ↦ ⟨csq a, hcsq a a.2⟩
+    have hι : Function.Injective ι := fun a b hab ↦
+      Subtype.ext (csq_injective (congrArg Subtype.val hab))
+    have hsum := ((summable_blaschke hHd hHC).comp_injective hι).mul_left 2
+    refine hB (Summable.of_nonneg_of_le (fun a ↦ ?_) (fun a ↦ ?_) hsum)
+    · exact mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (mem_ball_zero_iff.1 a.2).le)
+    · have hle := analyticOrderAt_le_of_eq_mul hfa hUa (fun ξ hξ ↦ hu0 _ (mapsTo_sq_id hξ))
+        hHf (hcsq a a.2)
+      rw [csq_sq] at hle
+      have hn : analyticOrderNatAt f a ≤ analyticOrderNatAt (fun ξ : ℂ ↦ h (ξ ^ 2, ξ)) (csq a) :=
+        ENat.toNat_le_toNat hle (hfin _ (hcsq a a.2))
+      have h1 := one_sub_norm_le_two_mul_csq a (mem_ball_zero_iff.1 a.2)
+      have h2 : 0 ≤ 1 - ‖(a : ℂ)‖ := sub_nonneg.2 (mem_ball_zero_iff.1 a.2).le
+      simp only [Function.comp_apply, ι]
+      calc (analyticOrderNatAt f a : ℝ) * (1 - ‖(a : ℂ)‖)
+          ≤ (analyticOrderNatAt (fun ξ : ℂ ↦ h (ξ ^ 2, ξ)) (csq a) : ℝ) *
+              (2 * (1 - ‖csq a‖)) :=
+            mul_le_mul (by exact_mod_cast hn) h1 h2 (Nat.cast_nonneg _)
+        _ = _ := by ring
 
 end COC
