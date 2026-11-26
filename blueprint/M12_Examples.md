@@ -9,7 +9,7 @@ Lean files: `CharpentierOrtegaCerda/Examples.lean` (statements); `CharpentierOrt
 
 Depends on:
 - Mathlib: Jensen's formula `MeromorphicOn.circleAverage_log_norm` (`Analysis/Complex/JensenFormula.lean`), divisors
-  (`AnalyticOnNhd.divisor_apply`, `AnalyticOnNhd.divisor_nonneg`), analytic order of compositions
+  (`MeromorphicOn.AnalyticOnNhd.divisor_apply`, `MeromorphicOn.AnalyticOnNhd.divisor_nonneg`), analytic order of compositions
   (`analyticOrderAt_comp_of_deriv_ne_zero`, `AnalyticAt.analyticOrderAt_comp`), the maximum modulus principle.
 - `LocalL2.norm_sq_le_lintegral_ball`.
 - M00 `Defs.lean` (`IsBoundedHolomorphicOn`, `SameDivisorOn`, `DivisorLEOn`). `OneVar.lean` is imported but not
@@ -211,13 +211,13 @@ Write `ord a := analyticOrderNatAt g a` and `T a := ord a * (1 − ‖a‖)` for
    with `d_R := divisor g (closedBall 0 |R|)`. The left side is `≤ log C'`
    (`Real.circleAverage_mono_on_of_le_circle`, integrability from `MeromorphicOn.circleIntegrable_log_norm`,
    pointwise `log ‖g w‖ ≤ log C'`; the case `g w = 0` uses `log 0 = 0 ≤ log C'`). Also `d_R 0 = n₀`
-   (`AnalyticOnNhd.divisor_apply`, finite order).
+   (`MeromorphicOn.AnalyticOnNhd.divisor_apply`, finite order).
 4. *Finite sums.* Let `S` be a finite set of points of `D ∖ {0}` and `R ∈ (max_{u ∈ S} ‖u‖, 1)`.
    - Every summand of `Σᶠ u, d_R u log(R/‖u‖)` is `≥ 0`. If `u ∉ closedBall 0 R`, then `d_R u = 0`. If `u = 0`, the
-     term is `log (R * 0⁻¹) = log 0 = 0`. If `0 < ‖u‖ ≤ R`, both factors are `≥ 0` (`AnalyticOnNhd.divisor_nonneg`,
+     term is `log (R * 0⁻¹) = log 0 = 0`. If `0 < ‖u‖ ≤ R`, both factors are `≥ 0` (`MeromorphicOn.AnalyticOnNhd.divisor_nonneg`,
      `Real.log_nonneg`).
    - The support is finite (`Function.locallyFinsuppWithin.finiteSupport` on the compact `closedBall`).
-   - So `Σ_{u ∈ S} ord u · log (R/‖u‖) ≤ log C' − n₀ log R − log ‖t‖` (`finsum_mem_le_finsum`-type comparison,
+   - So `Σ_{u ∈ S} ord u · log (R/‖u‖) ≤ log C' − n₀ log R − log ‖t‖` (`Finset.sum_le_sum_of_subset_of_nonneg` on a finset containing the support,
      `d_R u = ord u` on `S`).
 5. *Let `R → 1⁻`.* Both sides are continuous in `R`; the left side is a finite sum. Hence
    `Σ_{u ∈ S} ord u · log (1/‖u‖) ≤ K := log C' − log ‖t‖` (`le_of_tendsto` along `𝓝[<] 1`, or
@@ -259,7 +259,7 @@ Write `ord a := analyticOrderNatAt g a` and `T a := ord a * (1 − ‖a‖)` for
    `ofReal (π δ² ‖f z‖²) ≤ ∫⁻_{ball z δ} ≤ ∫⁻_{ball 0 1} ≤ ofReal (L²)` (`lintegral_mono_set`). By
    `ENNReal.ofReal_le_ofReal_iff (sq_nonneg L)`, `π δ² ‖f z‖² ≤ L²`.
 3. `1 − ‖z‖² = δ (1 + ‖z‖) ≤ 2δ`. It suffices to show `‖f z‖ ≤ 2L/δ`, i.e. `δ² ‖f z‖² ≤ 4 L²`. This holds because
-   `π ≥ 1/4` (`Real.pi_gt_three`) and step 2. Conclude with `abs_le_of_sq_le_sq`/`pow_le_pow_left` and `div_le_div`.
+   `π ≥ 1/4` (`Real.pi_gt_three`) and step 2. Conclude with `nlinarith` and `le_div_iff₀`.
    (The sharp constant is `π^{-1/2}`.)
 
 `amar_norm_le`.
@@ -417,3 +417,26 @@ Risky steps.
   count both square roots `±√a_i` of each zero. One root suffices, since `1 − |√a| ≥ (1 − |a|)/2`.
 * **D1.** The existence of a Bergman-space function with non-Blaschke zeros (Horowitz) is a hypothesis of the
   formal statements, as in the paper.
+
+---
+
+## Implementation notes
+
+All declarations of `Examples.lean` are proved (no `sorry`), statements unchanged. Helper files in
+`Examples/`: `Blaschke.lean`, `Bergman.lean`, `Amar.lean`, `Lens.lean` (and `LocalL2.lean`).
+- `summable_blaschke`: no case split on `analyticOrderAt g 0 = ⊤` and no `t ≠ 0`; the Jensen bound
+  holds with `log ‖t‖` for any value of the trailing coefficient, and `toNat` agrees with the
+  divisor also at `⊤`. The limit `R → 1⁻` uses `le_of_tendsto_of_tendsto` along `𝓝[<] 1`; the
+  point `0` is added by hand (`sum_order_mul_le`). Helper renamed `divisor_eq_orderNat_aux`
+  (name clash with M03).
+- `bergman_estimate`, the common bound `norm_mul_sq_sub_le` (`|f((a+b)/2)(a-b)²| ≤ 16L`) live in
+  `Bergman.lean` (`bergman_bound`), since `finiteArea_vanishing` precedes `bergman_estimate`.
+  `amar_norm_le` and `finiteArea_vanishing` are both instances of `norm_mul_sq_sub_le`.
+- `amar_not_zeroSet` / `amar_not_divisor`: square root `csq a = a ^ (2⁻¹ : ℂ)`
+  (`Complex.cpow_nat_inv_pow`). In `amar_not_divisor` the case `Hf ≡ 0` on `D` is handled
+  separately (then `f ≡ 0` and all orders are `0`); otherwise `Hf` has finite order everywhere
+  (`analyticOrderAt_ne_top_of_isPreconnected`), and `ord_{ζ²} f ≤ ord_ζ Hf` follows from
+  `AnalyticAt.analyticOrderAt_comp` and `ord (ξ² - ζ²) ≥ 1`.
+- Lens bounds: reduction to real `a` by `z ↦ c z`, `c = conj a / |a|`
+  (`rotation`, measure preserving); rectangles via `Complex.volume_preserving_equiv_real_prod`.
+  `Λ ⊆ (2t-1,1) × (-2√ε, 2√ε)` and `(1-3ε/2, 1-ε/2) × (-√(3ε)/2, √(3ε)/2) ⊆ Λ`, `t = |a|`.
