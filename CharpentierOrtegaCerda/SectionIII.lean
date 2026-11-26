@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Theorem1
+module
+
+public import CharpentierOrtegaCerda.Theorem1
 
 /-!
 # M11 — Section 3: Rudin's theorem with lower bound, Proposition 2 and Theorem 3 (analytic core)
@@ -31,6 +33,8 @@ Uses from other modules: `lemma1`, `lemma2` (M05, M06), `Theorem1.rudinRadius` a
 `norm_le_of_forall_mem_corner` (M02), `analyticOnNhd_of_differentiableOn` (M01) and the API of
 `Basic.lean` (M00).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 
@@ -113,12 +117,11 @@ theorem le_norm_mul_of_sphere {g φ : ℂ → ℂ} {R R' s : ℝ} (hR : 1 < R) (
 /-- The number of zeros in `D` of the slice `H(c, ·)` does not depend on `c` in the annulus
 `s < |c| < R` (local constancy, `eventually_zeroCount_eq_snd`, and connectedness of the annulus,
 `isPreconnected_annulus`). -/
-theorem zeroCount_snd_eq_of_annulus {H : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R) (hs0 : 0 ≤ s)
+theorem zeroCount_snd_eq_of_annulus {H : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R)
     (hs : s < 1) (hH : DifferentiableOn ℂ H (ball 0 R))
     (hne : ∀ z : ℂ × ℂ, s < ‖z.1‖ → ‖z.1‖ < R → s < ‖z.2‖ → ‖z.2‖ < R → H z ≠ 0) {c c' : ℂ}
     (hc : s < ‖c‖) (hcR : ‖c‖ < R) (hc' : s < ‖c'‖) (hc'R : ‖c'‖ < R) :
     zeroCount (fun w ↦ H (c, w)) 1 = zeroCount (fun w ↦ H (c', w)) 1 := by
-  have _ := hs0
   set N : ℂ → ℕ := fun c ↦ zeroCount (fun w ↦ H (c, w)) 1
   have hloc : ∀ c₀ ∈ annulus s R, ∀ᶠ c in 𝓝 c₀, N c = N c₀ := by
     intro c₀ hc₀
@@ -186,7 +189,7 @@ theorem lemma4_corner {H E : ℂ × ℂ → ℂ} {R R' s : ℝ} (hR : 1 < R) (hR
   have hcount : zeroCount (fun w ↦ H (z.1, w)) 1 ≤ M := by
     have hunit : ‖z.1 / (‖z.1‖ : ℂ)‖ = 1 := by
       rw [norm_div, Complex.norm_real, norm_norm, div_self hz₁ne]
-    rw [zeroCount_snd_eq_of_annulus hR hs0 hs1 hH hne (c' := z.1 / (‖z.1‖ : ℂ))
+    rw [zeroCount_snd_eq_of_annulus hR hs1 hH hne (c' := z.1 / (‖z.1‖ : ℂ))
       (ha.trans_le hz₁) (hz₁'.trans_lt hR) (by rw [hunit]; exact hs1) (by rw [hunit]; exact hR)]
     exact Nat.le_of_add_left_le (hM (z.1 / (‖z.1‖ : ℂ), 1) ⟨hunit, by simp⟩)
   have hz₁R : ‖z.1‖ < R := hz₁'.trans_lt hR

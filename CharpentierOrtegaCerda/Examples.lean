@@ -3,12 +3,14 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.OneVar
-import CharpentierOrtegaCerda.Examples.LocalL2
-import CharpentierOrtegaCerda.Examples.Blaschke
-import CharpentierOrtegaCerda.Examples.Bergman
-import CharpentierOrtegaCerda.Examples.Amar
-import CharpentierOrtegaCerda.Examples.Lens
+module
+
+public import CharpentierOrtegaCerda.OneVar
+public import CharpentierOrtegaCerda.Examples.LocalL2
+public import CharpentierOrtegaCerda.Examples.Blaschke
+public import CharpentierOrtegaCerda.Examples.Bergman
+public import CharpentierOrtegaCerda.Examples.Amar
+public import CharpentierOrtegaCerda.Examples.Lens
 
 /-!
 # M12 — Examples of the introduction
@@ -33,6 +35,8 @@ blueprint `M12_Examples.md`.
 The `L²(D)` norm is that of Lebesgue measure on `ℂ`: `‖f‖²_{L²(D)} = ∫⁻_{D} |f|²`; statements
 take an upper bound `L ≥ 0` of `‖f‖_{L²(D)}` (no junk values).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology MeasureTheory
 

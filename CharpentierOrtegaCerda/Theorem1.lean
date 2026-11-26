@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma2
-import CharpentierOrtegaCerda.Theorem1Prime
+module
+
+public import CharpentierOrtegaCerda.Lemma2
+public import CharpentierOrtegaCerda.Theorem1Prime
 
 /-!
 # M10 — Theorem 1
@@ -21,6 +23,8 @@ Theorem 1 from Lemmas 1, 2 and Theorem 1′; Remark 1 (blueprint `M10_Theorem1.m
 
 The helpers live in the namespace `COC.Theorem1` to avoid name clashes with other modules.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

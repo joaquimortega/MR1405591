@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Laurent.Projection
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Laurent.Projection
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # M04 (part 3) — Laurent projections in two variables
@@ -29,6 +31,8 @@ Main facts, for `Φ` holomorphic on a product of annuli `A × A`, `A = {r₁ < |
 
 Blueprint `M04_Laurent.md`, §3.3.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex ComplexConjugate
 open scoped Real

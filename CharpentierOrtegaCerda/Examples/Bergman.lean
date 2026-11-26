@@ -3,14 +3,18 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
-import CharpentierOrtegaCerda.Examples.LocalL2
+module
+
+public import CharpentierOrtegaCerda.Basic
+public import CharpentierOrtegaCerda.Examples.LocalL2
 
 /-!
 # Bergman's estimate and the bound `|f((a + b)/2) (a - b)²| ≤ 16 L`
 
 Helpers for the finite-area example and Amar's example (blueprint `M12_Examples.md`, §3.4).
 -/
+
+@[expose] public section
 
 open Metric Set MeasureTheory
 

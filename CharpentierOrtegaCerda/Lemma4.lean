@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma3
+module
+
+public import CharpentierOrtegaCerda.Lemma3
 
 /-!
 # M08 — Lemma 4 (divisor form)
@@ -16,18 +18,12 @@ principle on the closed bidisc (`norm_le_of_forall_mem_torus`) gives `|H E| ≤ 
 `E(0) = exp(-∫_{T²} log |H| dσ)`.  The paper's `L¹` bound (ii) is replaced by this normalization.
 -/
 
+@[expose] public section
+
 open Metric Set Filter Topology Complex
 open scoped Real
 
 namespace COC
-
-/-- Lower bound for a monic polynomial with roots in `|a| ≤ s ≤ 1` on the unit circle:
-`(1 - s)^{deg P} ≤ |P(w)|`.  (The case `|w| = 1` of `pow_sub_le_norm_eval`.) -/
-theorem one_sub_pow_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ} (hs : s ≤ 1)
-    (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : ‖w‖ = 1) :
-    (1 - s) ^ P.natDegree ≤ ‖P.eval w‖ := by
-  have := pow_sub_le_norm_eval hP hroots (hw ▸ hs : s ≤ ‖w‖)
-  rwa [hw] at this
 
 /-- Slice factorization data used in `norm_mul_exp_bounds`: the monic polynomial of a slice, with
 the bounds on the unit circle and the identity `log |P(w)| = Σ_a ord_a g · log |w - a|`. -/

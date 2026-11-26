@@ -3,7 +3,9 @@ Copyright (c) Geoffrey Irving. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Geoffrey Irving
 -/
-import CharpentierOrtegaCerda.Osgood.Multilinear
+module
+
+public import CharpentierOrtegaCerda.Osgood.Multilinear
 
 /-!
 # Osgood's lemma: the two-dimensional Cauchy series (vendored from `ray`)
@@ -11,6 +13,8 @@ import CharpentierOrtegaCerda.Osgood.Multilinear
 Vendored from github.com/girving/ray (file `Ray/Hartogs/Osgood.lean`, commit 53f1708),
 pruned and ported to Lean/Mathlib v4.36.0 for the MR1405591 project.
 -/
+
+@[expose] public section
 
 namespace COC.Osgood
 
@@ -55,9 +59,6 @@ theorem spheres_subset_closedBall {c0 c1 : ℂ} {r : ℝ} :
 
 theorem Separate.rs' (h : Separate f c0 c1 r b s) : sphere c0 r ×ˢ sphere c1 r ⊆ s :=
   le_trans spheres_subset_closedBall h.rs
-
-theorem mem_sphere_closed {z c : ℂ} {r : ℝ} : z ∈ sphere c r → z ∈ closedBall c r := fun h ↦
-  Metric.mem_closedBall.mpr (le_of_eq (Metric.mem_sphere.mp h))
 
 /-- Spheres don't contain their center -/
 theorem center_not_in_sphere {c z : ℂ} {r : ℝ} (rp : r > 0) (zs : z ∈ sphere c r) : z - c ≠ 0 := by
@@ -298,7 +299,8 @@ theorem cauchy2_hasSum_n1n0_bound (h : Separate f c0 c1 r b s) (w0m : w0 ∈ bal
       ∮ z1 in C(c1, r), (z1 - c1)⁻¹ ^ n • (z1 - c1)⁻¹ • f (z0, z1)‖ ≤
       (r - ‖w0‖)⁻¹ * b * (‖w1‖ / r) ^ n := by
   have isb := cauchy1_bound h.rp
-    (ContinuousOn.mono (h.fc1 (mem_sphere_closed z0s)) Metric.sphere_subset_closedBall)
+    (ContinuousOn.mono (h.fc1 (Metric.sphere_subset_closedBall z0s))
+      Metric.sphere_subset_closedBall)
     (fun z1 z1s ↦ h.fb z0s z1s) n
   simp only [mem_sphere_iff_norm, Metric.mem_ball, dist_zero_right] at z0s w0m
   have zcw : ‖z0 - (c0 + w0)‖ ≥ r - ‖w0‖ := by
@@ -331,7 +333,8 @@ theorem series2Coeff_bound (h : Separate f c0 c1 r b s) (n0 n1 : ℕ) :
   have inner_b : ∀ z0 _, ‖(2*π*I : ℂ)⁻¹ • ∮ z1 in C(c1, r),
       (z1 - c1)⁻¹ ^ n1 • (z1 - c1)⁻¹ • f (z0,z1)‖ ≤ b * r⁻¹ ^ n1 :=
     fun z0 z0s ↦ cauchy1_bound' h.rp b
-      (ContinuousOn.mono (h.fc1 (mem_sphere_closed z0s)) Metric.sphere_subset_closedBall)
+      (ContinuousOn.mono (h.fc1 (Metric.sphere_subset_closedBall z0s))
+      Metric.sphere_subset_closedBall)
       (fun z1 ↦ h.fb z0s) n1
   have outer := cauchy1_bound' h.rp _ inner_c inner_b n0
   have e : b * r⁻¹ ^ n1 * r⁻¹ ^ n0 = b * r⁻¹ ^ (n0 + n1) := by

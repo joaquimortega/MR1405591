@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
-import CharpentierOrtegaCerda.OneVar
-import CharpentierOrtegaCerda.OneVar.Jensen
+module
+
+public import CharpentierOrtegaCerda.Basic
+public import CharpentierOrtegaCerda.OneVar
+public import CharpentierOrtegaCerda.OneVar.Jensen
 
 /-!
 # M06 — Lemma 2, one-variable tools
@@ -25,6 +27,8 @@ Also used: `zeroCount_of_nonpos`, `analyticOrderNatAt_eq_zero_of_ne_zero`,
 Appendix).  These are variants of contract lemmas of M00 and M03; they can be moved to
 `OneVar/` later.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

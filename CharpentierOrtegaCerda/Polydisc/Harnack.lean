@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
+module
+
+public import CharpentierOrtegaCerda.Defs
 
 /-!
 # M02 helpers — Harnack's inequality in one variable
@@ -18,6 +20,8 @@ Helper statements for `COC.harnack_log_norm` (blueprint `M02_Polydisc.md`, §4):
   `re_herglotzRieszKernel_le` and the limit `s → R⁻`;
 * the same with the uniform constant `(R + ρ)/(R - ρ)` on `|w| ≤ ρ`.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

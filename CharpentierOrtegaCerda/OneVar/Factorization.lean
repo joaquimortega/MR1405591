@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
+module
+
+public import CharpentierOrtegaCerda.Basic
 
 /-!
 # M03 — Factorization of a holomorphic function on a disc
@@ -18,6 +20,8 @@ Contract statements (M03): `exists_eq_polynomial_mul`, `log_norm_eval_eq_finsum`
 outside the disc containing its roots, and `exists_annulus_ne_zero`, which widens a zero-free
 closed annulus inside an open set to a zero-free open annulus.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology Complex
 
@@ -74,14 +78,80 @@ theorem finprod_sub_zpow_eq_eval {d : ℂ → ℤ} (hd : d.support.Finite) (hd0 
     intro h
     simp [h] at hu
 
-/-- The divisor of an analytic function of finite order is its order of vanishing. -/
-theorem divisor_apply_eq_analyticOrderNatAt {g : ℂ → ℂ} {U : Set ℂ} (hg : AnalyticOnNhd ℂ g U)
-    {a : ℂ} (ha : a ∈ U) (hfin : analyticOrderAt g a ≠ ⊤) :
-    MeromorphicOn.divisor g U a = (analyticOrderNatAt g a : ℤ) := by
-  rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hg ha]
-  lift analyticOrderAt g a to ℕ using hfin with n hn
-  rw [analyticOrderNatAt, ← hn]
-  simp
+/-- Orders of a function holomorphic on `D_R`, zero-free on the annulus `s < |w| < R` and not
+identically zero (`hgw₀`): all orders are finite, and the divisor on `D_R` has finite support in
+the closed disc `|a| ≤ s`. -/
+theorem divisor_support_of_annulus {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R) (hR : 0 < R)
+    (gan : AnalyticOnNhd ℂ g (ball 0 R)) (hne : ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0) :
+    (∀ a ∈ ball (0 : ℂ) R, analyticOrderAt g a ≠ ⊤) ∧
+      (∀ a ∈ (MeromorphicOn.divisor g (ball 0 R)).support, ‖a‖ ≤ s) ∧
+      (MeromorphicOn.divisor g (ball 0 R)).support.Finite := by
+  set U := ball (0 : ℂ) R
+  -- a zero-free point
+  set m := (max s 0 + R) / 2
+  have hm0 : 0 ≤ m := by
+    have := le_max_right s 0; simp only [m]; linarith
+  have hw₀U : (m : ℂ) ∈ U := by
+    simp only [U, mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hm0, m]
+    have := max_lt hsR hR; linarith
+  have hgw₀ : g (m : ℂ) ≠ 0 := by
+    apply hne
+    · simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm0, m]
+      have := max_lt hsR hR; have := le_max_left s 0; linarith
+    · simpa [U] using hw₀U
+  have hfin : ∀ a ∈ U, analyticOrderAt g a ≠ ⊤ := fun a ha ↦
+    AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected gan (convex_ball 0 R).isPreconnected
+      hw₀U ha
+      (by rw [(gan _ hw₀U).analyticOrderAt_eq_zero.2 hgw₀]; exact ENat.zero_ne_top)
+  set D := MeromorphicOn.divisor g U
+  have hD : ∀ a ∈ U, D a = (analyticOrderNatAt g a : ℤ) := fun a ha ↦
+    divisor_apply_eq_analyticOrderNatAt gan ha
+  have hDsupp : ∀ a ∈ D.support, a ∈ U ∧ ‖a‖ ≤ s := by
+    intro a ha
+    have haU : a ∈ U := D.supportWithinDomain ha
+    refine ⟨haU, le_of_not_gt fun has ↦ ?_⟩
+    have h0 : analyticOrderNatAt g a = 0 := by
+      have : analyticOrderAt g a = 0 :=
+        (gan a haU).analyticOrderAt_eq_zero.2 (hne a has (by simpa [U] using haU))
+      simp [analyticOrderNatAt, this]
+    exact ha (by rw [hD a haU, h0]; rfl)
+  refine ⟨hfin, fun a ha ↦ (hDsupp a ha).2, ?_⟩
+  obtain ⟨s', hs's, hs'R⟩ : ∃ s', max s 0 < s' ∧ s' < R := exists_between (max_lt hsR hR)
+  have hsub : closedBall (0 : ℂ) s' ⊆ U := closedBall_subset_ball hs'R
+  refine ((MeromorphicOn.divisor g (closedBall 0 s')).finiteSupport
+    (isCompact_closedBall 0 s')).subset fun a ha ↦ ?_
+  obtain ⟨haU, has⟩ := hDsupp a ha
+  have hac : a ∈ closedBall (0 : ℂ) s' := by
+    rw [mem_closedBall, dist_zero_right]; have := le_max_left s 0; linarith
+  rw [Function.mem_support, divisor_apply_eq_analyticOrderNatAt (gan.mono hsub) hac,
+    ← hD a haU]
+  exact ha
+
+/-- The zero count of `g` on `D_ρ` is the degree of a polynomial `P` whose roots lie in `|a| ≤ s`
+and whose root multiplicities are the orders of `g` on `D_R`. -/
+theorem zeroCount_eq_natDegree_of_roots {g : ℂ → ℂ} {s R ρ : ℝ} {P : Polynomial ℂ} (hP0 : P ≠ 0)
+    (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s)
+    (hmult : ∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a)
+    (hsρ : s < ρ) (hρR : ρ < R) : zeroCount g ρ = P.natDegree := by
+  classical
+  have hrootsU : ∀ a ∈ P.roots.toFinset, a ∈ ball (0 : ℂ) ρ ∧ a ∈ ball (0 : ℂ) R := by
+    intro a ha
+    have := hroots a (Multiset.mem_toFinset.1 ha)
+    exact ⟨by rw [mem_ball, dist_zero_right]; linarith,
+      by rw [mem_ball, dist_zero_right]; linarith⟩
+  rw [zeroCount, finsum_mem_eq_sum_of_subset (t := P.roots.toFinset)]
+  · rw [Finset.sum_congr rfl fun a ha ↦ (hmult a (hrootsU a ha).2).symm,
+      (IsAlgClosed.splits P).natDegree_eq_card_roots, ← Multiset.toFinset_sum_count_eq]
+    exact Finset.sum_congr rfl fun a _ ↦ (Polynomial.count_roots P).symm
+  · rintro a ⟨haρ, ha0⟩
+    have haU : a ∈ ball (0 : ℂ) R := ball_subset_ball hρR.le haρ
+    rw [Function.mem_support, ← hmult a haU] at ha0
+    simp only [Finset.mem_coe, Multiset.mem_toFinset]
+    exact (Polynomial.mem_roots hP0).2 (Polynomial.rootMultiplicity_pos hP0 |>.1
+      (Nat.pos_of_ne_zero ha0))
+  · intro a ha
+    exact (hrootsU a ha).1
 
 /-- **Factorization on a disc.**  If `g` is holomorphic on the disc `D_R` and has no zeros in the
 annulus `s < |w| < R` (with `s < R`), then `g = P · e` on `D_R` where `P` is a monic polynomial
@@ -106,47 +176,10 @@ theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
   set U := ball (0 : ℂ) R
   have hUo : IsOpen U := isOpen_ball
   have gan : AnalyticOnNhd ℂ g U := hg.analyticOnNhd hUo
-  -- a zero-free point
-  set m := (max s 0 + R) / 2
-  have hm0 : 0 ≤ m := by
-    have := le_max_right s 0; simp only [m]; linarith
-  have hw₀U : (m : ℂ) ∈ U := by
-    simp only [U, mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg hm0, m]
-    have := max_lt hsR hR; linarith
-  have hgw₀ : g (m : ℂ) ≠ 0 := by
-    apply hne
-    · simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm0, m]
-      have := max_lt hsR hR; have := le_max_left s 0; linarith
-    · simpa [U] using hw₀U
-  have hfin : ∀ a ∈ U, analyticOrderAt g a ≠ ⊤ := fun a ha ↦
-    AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected gan (convex_ball 0 R).isPreconnected
-      hw₀U ha
-      (by rw [(gan _ hw₀U).analyticOrderAt_eq_zero.2 hgw₀]; exact ENat.zero_ne_top)
-  -- the divisor and its support
+  obtain ⟨hfin, hDsupp', hDfin⟩ := divisor_support_of_annulus hsR hR gan hne
   set D := MeromorphicOn.divisor g U
-  have hD : ∀ a ∈ U, D a = (analyticOrderNatAt g a : ℤ) := fun a ha ↦
-    divisor_apply_eq_analyticOrderNatAt gan ha (hfin a ha)
-  have hDsupp : ∀ a ∈ D.support, a ∈ U ∧ ‖a‖ ≤ s := by
-    intro a ha
-    have haU : a ∈ U := D.supportWithinDomain ha
-    refine ⟨haU, le_of_not_gt fun has ↦ ?_⟩
-    have h0 : analyticOrderNatAt g a = 0 := by
-      have : analyticOrderAt g a = 0 :=
-        (gan a haU).analyticOrderAt_eq_zero.2 (hne a has (by simpa [U] using haU))
-      simp [analyticOrderNatAt, this]
-    exact ha (by rw [hD a haU, h0]; rfl)
-  have hDfin : D.support.Finite := by
-    obtain ⟨s', hs's, hs'R⟩ : ∃ s', max s 0 < s' ∧ s' < R := exists_between (max_lt hsR hR)
-    have hsub : closedBall (0 : ℂ) s' ⊆ U := closedBall_subset_ball hs'R
-    refine ((MeromorphicOn.divisor g (closedBall 0 s')).finiteSupport
-      (isCompact_closedBall 0 s')).subset fun a ha ↦ ?_
-    obtain ⟨haU, has⟩ := hDsupp a ha
-    have hac : a ∈ closedBall (0 : ℂ) s' := by
-      rw [mem_closedBall, dist_zero_right]; have := le_max_left s 0; linarith
-    rw [Function.mem_support, divisor_apply_eq_analyticOrderNatAt (gan.mono hsub) hac
-      (hfin a haU), ← hD a haU]
-    exact ha
+  have hDsupp : ∀ a ∈ D.support, a ∈ U ∧ ‖a‖ ≤ s := fun a ha ↦
+    ⟨D.supportWithinDomain ha, hDsupp' a ha⟩
   have hD0 : 0 ≤ D := MeromorphicOn.AnalyticOnNhd.divisor_nonneg gan
   -- extraction
   obtain ⟨e, he, he0, heq⟩ := gan.meromorphicOn.extract_zeros_poles
@@ -180,24 +213,7 @@ theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     filter_upwards [hUo.mem_nhds ha] with w hw using hgPe hw
   refine ⟨P, hPmonic, hroots, hmult, fun ρ hsρ hρR ↦ ?_, e, he.differentiableOn,
     fun w hw ↦ he0 ⟨w, hw⟩, hgPe⟩
-  -- the zero count
-  have hrootsU : ∀ a ∈ P.roots.toFinset, a ∈ ball (0 : ℂ) ρ ∧ a ∈ U := by
-    intro a ha
-    have := hroots a (Multiset.mem_toFinset.1 ha)
-    exact ⟨by rw [mem_ball, dist_zero_right]; linarith,
-      by rw [mem_ball, dist_zero_right]; linarith⟩
-  rw [zeroCount, finsum_mem_eq_sum_of_subset (t := P.roots.toFinset)]
-  · rw [Finset.sum_congr rfl fun a ha ↦ (hmult a (hrootsU a ha).2).symm,
-      (IsAlgClosed.splits P).natDegree_eq_card_roots, ← Multiset.toFinset_sum_count_eq]
-    exact Finset.sum_congr rfl fun a _ ↦ (Polynomial.count_roots P).symm
-  · rintro a ⟨haρ, ha0⟩
-    have haU : a ∈ U := ball_subset_ball hρR.le haρ
-    rw [Function.mem_support, ← hmult a haU] at ha0
-    simp only [Finset.mem_coe, Multiset.mem_toFinset]
-    exact (Polynomial.mem_roots hP0).2 (Polynomial.rootMultiplicity_pos hP0 |>.1
-      (Nat.pos_of_ne_zero ha0))
-  · intro a ha
-    exact (hrootsU a ha).1
+  exact zeroCount_eq_natDegree_of_roots hP0 hroots hmult hsρ hρR
 
 /-- A monic polynomial over `ℂ` as a finite product over its distinct roots. -/
 theorem eval_eq_prod_toFinset {P : Polynomial ℂ} (hP : P.Monic) (w : ℂ) :

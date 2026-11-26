@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Lemma1
-import CharpentierOrtegaCerda.Lemma2.Jensen
+module
+
+public import CharpentierOrtegaCerda.Lemma1
+public import CharpentierOrtegaCerda.Lemma2.Jensen
 
 /-!
 # M06 — Lemma 2, torus means of `log |h|`
@@ -13,8 +15,7 @@ Tools on the torus means `torusAverage u r₁ r₂` (iterated circle averages) u
 Lemma 2 (blueprint `M06_Lemma2.md`, §4):
 
 * the parametrization `torusParam r₁ r₂ : ℝ × ℝ → ℂ × ℂ` and Fubini
-  (`torusAverage_swap_of_integrableOn`; for `u` continuous on the torus use `torusAverage_swap`
-  of `Basic.lean`);
+  (`torusAverage_swap_of_integrableOn`, `torusAverage_swap_of_continuous_param`);
 * continuity of `log |h|` on a torus without zeros, hence integrability of the inner means;
 * the two moves of the staircase: moving the second radius (`torusAverage_log_norm_sub_snd`,
   Jensen in the second variable for each fixed first variable) and the first radius
@@ -25,6 +26,8 @@ Lemma 2 (blueprint `M06_Lemma2.md`, §4):
   also for tori through zeros of `h`, through a Tonelli argument
   (`integrableOn_log_norm_torusParam`).
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology MeasureTheory Interval
 open scoped Real
@@ -333,6 +336,22 @@ theorem integrableOn_log_norm_torusParam {h : ℂ × ℂ → ℂ} (hh : Differen
         rw [integral_sub (integrable_const _) (hslice θ₁), integral_const]
         simp [μ, h2π]; ring
 
+/-- If `θ ↦ log ‖h (torusParam a b θ)‖` is continuous, the mean over the first circle of radius `a`
+is circle-integrable in the second variable on the circle of radius `b`. -/
+theorem circleIntegrable_circleAverage_log_norm_fst {h : ℂ × ℂ → ℂ} {a b : ℝ}
+    (hcab : Continuous fun θ : ℝ × ℝ ↦ Real.log ‖h (torusParam a b θ)‖) :
+    CircleIntegrable
+      (fun w₂ ↦ Real.circleAverage (fun w₁ ↦ Real.log ‖h (w₁, w₂)‖) 0 a) 0 b := by
+  have heqf : (fun θ : ℝ × ℝ ↦ (fun z ↦ Real.log ‖h z.swap‖) (torusParam b a θ)) =
+        (fun θ ↦ Real.log ‖h (torusParam a b θ)‖) ∘ Prod.swap := by
+    funext θ; simp only [torusParam, Function.comp_apply, Prod.swap_prod_mk, Prod.fst_swap,
+      Prod.snd_swap]
+  have hc' : Continuous (fun θ : ℝ × ℝ ↦ (fun z ↦ Real.log ‖h z.swap‖) (torusParam b a θ)) := by
+    rw [heqf]; exact hcab.comp continuous_swap
+  have := circleIntegrable_circleAverage_of_continuous (u := fun z ↦ Real.log ‖h z.swap‖)
+      (r₁ := b) (r₂ := a) hc'
+  simpa only [Prod.swap_prod_mk] using this
+
 /-- **Monotonicity of torus means in each radius** ("by the subharmonicity", p. 333).  If
 `0 < r₁ ≤ a < 1`, `0 < r₂ ≤ b < 1` and `h` has no zeros on `T_a × T_b`, then
 `∫_{T_{r₁} × T_{r₂}} log |h| dσ ≤ max (∫_{T_a × T_b} log |h| dσ) 0`.  The torus `T_{r₁} × T_{r₂}`
@@ -419,17 +438,7 @@ theorem torusAverage_log_norm_le {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn
       (closedBall_subset_ball ha1)
   -- 2.7
   have hcab := continuous_log_norm_torusParam hh ha0 ha1 hb0 hb1 hne
-  have hinta : CircleIntegrable
-      (fun w₂ ↦ Real.circleAverage (fun w₁ ↦ Real.log ‖h (w₁, w₂)‖) 0 a) 0 b := by
-    have heqf : (fun θ : ℝ × ℝ ↦ (fun z ↦ Real.log ‖h z.swap‖) (torusParam b a θ)) =
-        (fun θ ↦ Real.log ‖h (torusParam a b θ)‖) ∘ Prod.swap := by
-      funext θ; simp only [torusParam, Function.comp_apply, Prod.swap_prod_mk, Prod.fst_swap,
-        Prod.snd_swap]
-    have hc' : Continuous (fun θ : ℝ × ℝ ↦ (fun z ↦ Real.log ‖h z.swap‖) (torusParam b a θ)) := by
-      rw [heqf]; exact hcab.comp continuous_swap
-    have := circleIntegrable_circleAverage_of_continuous (u := fun z ↦ Real.log ‖h z.swap‖)
-      (r₁ := b) (r₂ := a) hc'
-    simpa only [Prod.swap_prod_mk] using this
+  have hinta := circleIntegrable_circleAverage_log_norm_fst hcab
   -- 2.8
   have e28 : torusAverage (fun z ↦ Real.log ‖h z‖) a b =
       Real.circleAverage

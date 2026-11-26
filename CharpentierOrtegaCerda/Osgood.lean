@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Defs
-import CharpentierOrtegaCerda.Osgood.Cauchy2
+module
+
+public import CharpentierOrtegaCerda.Defs
+public import CharpentierOrtegaCerda.Osgood.Cauchy2
 
 /-!
 # M01 — Osgood's lemma in two variables (interface)
@@ -18,6 +20,8 @@ The proof is vendored (and ported to Lean/Mathlib v4.36.0) from Geoffrey Irving'
 library, `Ray/Hartogs/Osgood.lean` (Apache-2.0, github.com/girving/ray, commit 53f1708),
 see `blueprint/M01_Osgood.md`.
 -/
+
+@[expose] public section
 
 open Metric Set
 

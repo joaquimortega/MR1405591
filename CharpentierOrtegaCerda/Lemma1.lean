@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CharpentierOrtegaCerda.Basic
-import CharpentierOrtegaCerda.OneVar
+module
+
+public import CharpentierOrtegaCerda.Basic
+public import CharpentierOrtegaCerda.OneVar
 
 /-!
 # M05 — Lemma 1
@@ -29,6 +31,8 @@ Degenerate radii `η_i(t) = 0` need no special treatment: `eventually_zeroCount_
 * `COC.zeroCount_fst_eq_of_mem_torus`: the first count is constant on the curve of tori.
 * `COC.lemma1`: Lemma 1 (p. 331), divisor form.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 
