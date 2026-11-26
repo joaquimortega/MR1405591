@@ -623,6 +623,16 @@ Deviations from §3.2/§3.3 and tips for the next reader:
 - `isPreconnected_annulus` (rv6 D5) was already in the scaffold; the rv6 §1.10 README graph fix
   (`M04 ◄─ M00 M01`) is not touched here.
 
+## Implementation notes (logarithm, part B)
+
+- New helpers in `Laurent/Log.lean`: `add_mem_stripProd_fst`, `add_mem_stripProd_snd`, `periodic_fst_int`,
+  `periodic_snd_int`, `re_eq_log_norm_of_exp_eq`, `mem_stripProd_of_exp`, `periodic_eq_of_exp`.
+- Descent: `mem_stripProd_of_exp` puts every logarithm of a point of the product of annuli in the product of strips
+  (`Re u = log ‖ζ‖` from `exp u = ζ`, via `norm_exp` and `Real.log_exp`).
+- `isOpen_stripProd`: intersection of four `isOpen_lt`; `convex_stripProd`: `convex_halfSpace_gt`/`_lt` with
+  `IsLinearMap`.
+- The descent theorem avoids `set` for local definitions (heartbeat timeouts); `obtain ⟨ℓ, hℓ⟩` instead.
+
 ## 5. Notebook items
 
 - **D (divergence, method).** Lemma 3 is proved at the divisor level by Laurent projections on a
