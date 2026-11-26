@@ -57,6 +57,7 @@ def files_at_ref():
 # Coordinator-approved removals/changes of non-main helper statements found false during
 # implementation (each recorded in NOTEBOOK.md, implementation log).
 APPROVED = {
+    "mem_sphere_closed": "restatement of Mathlib's Metric.sphere_subset_closedBall",
     "divisor_apply_eq_analyticOrderNatAt": "dropped unneeded hypothesis (order ≠ ⊤); absorbs Blaschke's divisor_eq_orderNat_aux",
     "one_sub_pow_le_norm_eval": "unused 2-line corollary of pow_sub_le_norm_eval",
     "torusAverage_swap": "unused duplicate of torusAverage_swap_of_continuous_param (Lemma2/Torus.lean)",
