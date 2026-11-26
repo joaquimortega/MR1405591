@@ -1,0 +1,47 @@
+Resolving dependencies
+Building COCChallenge
+⚠ [18250/18252] Replayed COCChallenge
+warning: COCChallenge.lean:102:8: declaration uses `sorry`
+warning: COCChallenge.lean:112:8: declaration uses `sorry`
+warning: COCChallenge.lean:127:8: declaration uses `sorry`
+warning: COCChallenge.lean:139:8: declaration uses `sorry`
+warning: COCChallenge.lean:155:8: declaration uses `sorry`
+warning: COCChallenge.lean:171:8: declaration uses `sorry`
+warning: COCChallenge.lean:184:8: declaration uses `sorry`
+warning: COCChallenge.lean:192:8: declaration uses `sorry`
+warning: COCChallenge.lean:201:8: declaration uses `sorry`
+Build completed successfully (18252 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.theorem1', COC.theorem1, COC.chee, COC.rudin, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCChallenge
+Building COCSolution
+⚠ [18292/18312] Replayed CharpentierOrtegaCerda.Examples
+warning: CharpentierOrtegaCerda/Examples.lean:42:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:50:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:62:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:71:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:82:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:93:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:98:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:104:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:114:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:123:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:130:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:137:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:144:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:150:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:157:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:165:8: declaration uses `sorry`
+warning: CharpentierOrtegaCerda/Examples.lean:176:8: declaration uses `sorry`
+✔ [18294/18312] Built CharpentierOrtegaCerda.Laurent (3.6s)
+✔ [18296/18312] Built CharpentierOrtegaCerda.Lemma3.Slice (4.5s)
+✔ [18298/18312] Built CharpentierOrtegaCerda.Lemma3 (5.5s)
+✔ [18300/18312] Built CharpentierOrtegaCerda.Lemma4 (4.6s)
+✔ [18302/18312] Built CharpentierOrtegaCerda.Theorem1Prime (5.3s)
+✔ [18304/18312] Built CharpentierOrtegaCerda.Theorem1 (4.5s)
+✔ [18306/18312] Built CharpentierOrtegaCerda.SectionIII (6.3s)
+✔ [18308/18312] Built CharpentierOrtegaCerda (3.7s)
+✔ [18310/18312] Built COCSolution (3.7s)
+Build completed successfully (18312 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.theorem1', COC.theorem1, COC.chee, COC.rudin, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
