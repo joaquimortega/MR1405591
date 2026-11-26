@@ -8,6 +8,7 @@ import CharpentierOrtegaCerda.Examples.LocalL2
 import CharpentierOrtegaCerda.Examples.Blaschke
 import CharpentierOrtegaCerda.Examples.Bergman
 import CharpentierOrtegaCerda.Examples.Amar
+import CharpentierOrtegaCerda.Examples.Lens
 
 /-!
 # M12 — Examples of the introduction
@@ -151,19 +152,21 @@ theorem finiteArea_vanishing {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (bal
 translate of this lens by `-a`, under `v ↦ (a + v, a - v)`, which multiplies areas by `2`. -/
 theorem volume_ball_inter_ball_le {a : ℂ} (ha : ‖a‖ < 1) :
     volume.real (ball (0 : ℂ) 1 ∩ ball (2 * a) 1) ≤ 8 * (1 - ‖a‖) ^ (3 / 2 : ℝ) := by
-  sorry
+  exact volume_real_lens_le ha
 
 /-- (Optional.)  Lower bound for the planar lens `D ∩ D(2a, 1)`, `|a| < 1`. -/
 theorem le_volume_ball_inter_ball {a : ℂ} (ha : ‖a‖ < 1) :
     Real.sqrt 3 * (1 - ‖a‖) ^ (3 / 2 : ℝ) ≤ volume.real (ball (0 : ℂ) 1 ∩ ball (2 * a) 1) := by
-  sorry
+  exact le_volume_real_lens ha
 
 /-- (Optional.)  "`E` has finite area": if `Σ (1 - |aᵢ|)^{3/2} < ∞`, the areas of the lenses are
 summable. -/
 theorem summable_volume_ball_inter_ball {a : ℕ → ℂ} (ha : ∀ i, ‖a i‖ < 1)
     (hsum : Summable (fun i ↦ (1 - ‖a i‖) ^ (3 / 2 : ℝ))) :
     Summable (fun i ↦ volume.real (ball (0 : ℂ) 1 ∩ ball (2 * a i) 1)) := by
-  sorry
+  refine Summable.of_nonneg_of_le (fun i ↦ measureReal_nonneg) (fun i ↦ ?_)
+    (hsum.mul_left 8)
+  exact volume_ball_inter_ball_le (ha i)
 
 /-! ### Amar's example (Remark 2 after Theorem 3, pp. 330–331) -/
 
