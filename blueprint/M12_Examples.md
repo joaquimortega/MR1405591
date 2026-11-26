@@ -427,8 +427,8 @@ All declarations of `Examples.lean` are proved (no `sorry`), statements unchange
 - `summable_blaschke`: no case split on `analyticOrderAt g 0 = ⊤` and no `t ≠ 0`; the Jensen bound
   holds with `log ‖t‖` for any value of the trailing coefficient, and `toNat` agrees with the
   divisor also at `⊤`. The limit `R → 1⁻` uses `le_of_tendsto_of_tendsto` along `𝓝[<] 1`; the
-  point `0` is added by hand (`sum_order_mul_le`). Helper renamed `divisor_eq_orderNat_aux`
-  (name clash with M03).
+  point `0` is added by hand (`sum_order_mul_le`). The former helper `divisor_eq_orderNat_aux`
+  was removed in the quality pass (M03's `divisor_apply_eq_analyticOrderNatAt` is used instead).
 - `bergman_estimate`, the common bound `norm_mul_sq_sub_le` (`|f((a+b)/2)(a-b)²| ≤ 16L`) live in
   `Bergman.lean` (`bergman_bound`), since `finiteArea_vanishing` precedes `bergman_estimate`.
   `amar_norm_le` and `finiteArea_vanishing` are both instances of `norm_mul_sq_sub_le`.

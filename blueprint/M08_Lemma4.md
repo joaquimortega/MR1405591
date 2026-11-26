@@ -61,9 +61,11 @@ form "`θ = 0` near `T²`". The counts on `T²` stand in for (b′).
 `CharpentierOrtegaCerda/Lemma4.lean`:
 
 ```lean
-theorem one_sub_pow_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ} (hs : s ≤ 1)
-    (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : ‖w‖ = 1) :
-    (1 - s) ^ P.natDegree ≤ ‖P.eval w‖
+theorem slice_bounds {g : ℂ → ℂ} {R s : ℝ} (hR : 1 < R) (hs : s < 1)
+    (hg : DifferentiableOn ℂ g (ball 0 R)) (hne : ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0)
+    {w : ℂ} (hw : ‖w‖ = 1) :
+    ∃ x : ℝ, 0 < x ∧ x ≤ 2 ^ zeroCount g 1 ∧ (1 - s) ^ zeroCount g 1 ≤ x ∧
+      Real.log x = ∑ᶠ a ∈ ball (0 : ℂ) 1, (analyticOrderNatAt g a : ℝ) * Real.log ‖w - a‖
 
 theorem norm_mul_exp_bounds {H G : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R) (hs : s < 1)
     (hH : DifferentiableOn ℂ H (ball 0 R))
@@ -103,13 +105,17 @@ theorem lemma4 {H : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R) (hs : s < 1)
 - `lemma4`, `lemma4_strong` are the frozen statements (unchanged; docstrings reflowed).
 - `lemma4` is derived from `lemma4_strong` (**proved in the scaffold**): apply it with `max s 0`,
   restrict from `ball 0 R'` to `ball 0 1`, and from `closedBall 0 1` to `ball 0 1`.
-- `one_sub_pow_le_norm_eval` is a one-variable fact not in the M03 contract. It is stated here, with
-  a note that it could move to `OneVar.lean`.
+- `slice_bounds` (one slice: a positive `x` with `(1 − s)^d ≤ x ≤ 2^d` and
+  `log x = Σ_a ord_a g · log |w − a|`) replaces the planned standalone lemma
+  `one_sub_pow_le_norm_eval` (removed in the quality pass: the lower bound is the public
+  `pow_sub_le_norm_eval` of `OneVar/Factorization.lean`, M03, applied inside `slice_bounds`).
 - `norm_mul_exp_bounds` isolates the computation on `T²` from (★).
 
 ## 3. Detailed proof
 
-### 3.1 `one_sub_pow_le_norm_eval`
+### 3.1 The lower bound `(1 − s)^deg P ≤ |P(w)|` on `|w| = 1` (now `pow_sub_le_norm_eval`, M03)
+
+(Planned as `one_sub_pow_le_norm_eval`; removed in the quality pass, see Implementation notes.)
 
 1. `P = (P.roots.map (X − C ·)).prod`:
    `Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hP h`, with
@@ -142,7 +148,7 @@ Fix `z ∈ torus 1 1`, so `‖z.1‖ = ‖z.2‖ = 1`.
    `= ‖P₁.eval z.1‖ * ‖P₂.eval z.2‖` (same lemmas backwards, step 3).
 5. Upper bound: `norm_eval_le_two_pow` (roots have `‖a‖ ≤ s ≤ 1`) for each factor, `pow_add`, and
    `zeroCount g_i 1 = P_i.natDegree`.
-6. Lower bound: `one_sub_pow_le_norm_eval hP_i hs.le hroots_i` for each factor, then `mul_le_mul`
+6. Lower bound: `pow_sub_le_norm_eval` (with `‖w‖ = 1`) for each factor, then `mul_le_mul`
    (nonnegativity from `sub_nonneg.2 hs.le`) and `pow_add`.
 
 ### 3.3 `lemma4_strong`
@@ -177,8 +183,8 @@ Apply `lemma4_strong` with `max s 0`:
 A single file, `Lemma4.lean`, of 150–220 lines. Risky steps:
 - Step 3.2.4 (`Real.exp`/`Real.log` bookkeeping): state the identity
   `‖H z * exp (G z)‖ = ‖P₁.eval z.1‖ * ‖P₂.eval z.2‖` as a `have` first.
-- The sup-norm membership facts: prove a local `mem_ball_iff_norm_fst_snd` once, or use
-  `Prod.norm_def`, `max_lt_iff`.
+- The sup-norm membership facts: use `Prod.norm_def`, `max_lt_iff`
+  (no local helper was needed).
 
 ## 5. Notebook items (pp. 341–344)
 
@@ -218,8 +224,8 @@ A single file, `Lemma4.lean`, of 150–220 lines. Risky steps:
 
 ## Implementation notes
 
-- `pow_sub_le_norm_eval` is now public in `OneVar/Factorization.lean`; `one_sub_pow_le_norm_eval`
-  is its two-line corollary (as in step 6).
+- `pow_sub_le_norm_eval` is public in `OneVar/Factorization.lean`; the planned corollary
+  `one_sub_pow_le_norm_eval` was removed in the quality pass (its uses go through `slice_bounds`).
 - New helper `slice_bounds` (Lemma4.lean): for one slice, a positive `x` with
   `(1 - s)^d ≤ x ≤ 2^d` and `log x = Σ_a ord_a g · log |w - a|`; `norm_mul_exp_bounds` multiplies the
   two slice bounds, using `|H e^G| = x · y` on `T²`.

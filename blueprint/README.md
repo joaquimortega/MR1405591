@@ -21,9 +21,8 @@ pp. 341–344; §2.3 "End of the proof of Theorem 1′" p. 345; §3 Proposition 
 `.lake/packages` is a symlink to the shared prebuilt Mathlib `~/.lean-packages/v4.36.0-mathlib-fc4f59e5`).
 - `CharpentierOrtegaCerda/Defs.lean`: statement-level definitions (imports only Mathlib; copied into the comparator
   challenge). **Coordinator-owned; do not change** without asking.
-- `CharpentierOrtegaCerda/{Osgood,Polydisc,OneVar}.lean`: the **infrastructure contract** (statements with `sorry`),
-  written by the coordinator. Use these names. If you need a variant, add it to *your own* module file (it can be moved
-  later) and say so in your report; do not edit the contract files.
+- `CharpentierOrtegaCerda/{Osgood,Polydisc,OneVar}.lean`: the infrastructure contract (now proved; `OneVar.lean`
+  re-exports the three files of `OneVar/`).
 
 **Companion projects** (same author, same toolchain, all at `../`): `../MR1340337`, `../MR1682065`, `../MR1923965`,
 `../MR1949832`, `../MR2006561`. They are one-variable (entire functions, Fock spaces), but contain reusable material:
@@ -46,9 +45,14 @@ provenance line ("copied from `../MR1682065/...`, namespace `OCS` → `COC`").
 6. `comparator` check of the main results against the self-contained `COCChallenge.lean`.
 7. `formalization.yaml`, `NOTEBOOK.md`, corrected TeX in `fixed/` (only the clean PDF is committed).
 
-**Status (2026-11-26):** blueprint and scaffold written (M00–M12, 13 docs, about 280 declarations, all compiling);
-independent review next. The module docs are authoritative where they differ from §3 below; the differences are
-listed in §3.9.
+**Status (2026-11-26):** the formalization is **complete**: no `sorry`, no `axiom`, the library builds warning-free,
+`comparator` accepts the 9 main results against `COCChallenge.lean`, the quality pass (removal of duplicates and
+unused hypotheses, renames) is done, and every file is a Lean `module`. The module docs M00–M12 quote the current
+Lean statements verbatim in their statement sections (`python3 scripts/sync_blueprint_statements.py` rewrites them,
+`--check` verifies them). Where a formal proof deviates from the doc (different route, renamed or removed helper),
+the doc's "Implementation notes" section records it; proof appendices and "Lean proof plan" sections are a
+historical record of the drafting stage. Where the docs differ from §3 below, the module docs are authoritative; the
+differences are listed in §3.9.
 
 ## 1. Scope (decided with the author, 2026-11-25)
 
@@ -91,7 +95,7 @@ example (Garnett, Thm 6.6); the existence of the Bergman function in Amar's exam
 6. **Statement style.** Minimal hypotheses (the linter flags unused ones and they cannot be removed after the freeze
    without approval). No `axiom`, no `native_decide`, no `set_option ... in` to silence linters. External results that
    are not in Mathlib must be proved; they never enter as axioms. Main statements are frozen as in §4.
-7. **Files** are ordinary (non-`module`) Lean files, except `Defs.lean`, with a Mathlib-style copyright header
+7. **Files** are all Lean `module`s (`public import`, `@[expose] public section`), with a Mathlib-style copyright header
    (`Copyright (c) 2026 Joaquim Ortega-Cerdà`, Apache 2.0) and a module docstring; lines ≤ 100 characters; files
    ≤ 1500 lines (split into a subdirectory if needed).
 
@@ -233,42 +237,44 @@ with a proposed fix — do not silently change it.
 
 ## 5. Modules
 
-| # | Doc | Lean (under `CharpentierOrtegaCerda/`) | Content | Paper |
+| # | Doc | Lean files (under `CharpentierOrtegaCerda/`) | Content | Paper |
 |---|---|---|---|---|
-| M00 | `M00_Defs.md` | `Defs.lean` | definitions, conventions, divisor encoding | pp. 327–328 |
-| M01 | `M01_Osgood.md` | `Osgood.lean` (+ `Osgood/` vendored from `ray`) | Osgood's lemma in `ℂ × ℂ` | — |
-| M02 | `M02_Polydisc.md` | `Polydisc.lean` (+ `Polydisc/`) | max principle on polydiscs, bounded near `T²` ⇒ bounded, limits, Montel, Harnack | — |
-| M03 | `M03_OneVar.md` | `OneVar.lean` (+ `OneVar/`) | factorization, argument principle, local constancy of zero counts, Jensen on annuli | — |
-| M04 | `M04_Laurent.md` | `Laurent.lean` (+ `Laurent/`) | Laurent projections `P^±` (one variable, parameters), two-variable versions, log on a product of annuli | (replaces pp. 334–340) |
+| M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions, conventions, divisor encoding, basic API | pp. 327–328 |
+| M01 | `M01_Osgood.md` | `Osgood.lean`, `Osgood/Multilinear.lean`, `Osgood/Cauchy2.lean` (vendored from `ray`) | Osgood's lemma in `ℂ × ℂ` | — |
+| M02 | `M02_Polydisc.md` | `Polydisc.lean`, `Polydisc/Slices.lean`, `Polydisc/Harnack.lean` | max principle on polydiscs, bounded near `T²` ⇒ bounded, limits, Montel, Harnack | — |
+| M03 | `M03_OneVar.md` | `OneVar.lean`, `OneVar/Factorization.lean`, `OneVar/Jensen.lean`, `OneVar/LocalConstancy.lean` | factorization, argument principle, local constancy of zero counts, Jensen on annuli | — |
+| M04 | `M04_Laurent.md` | `Laurent.lean`, `Laurent/Parametric.lean`, `Laurent/Projection.lean`, `Laurent/TwoVar.lean`, `Laurent/Log.lean` | Laurent projections `P^±` (one variable, parameters), two-variable versions, log on a product of annuli | (replaces pp. 334–340) |
 | M05 | `M05_Lemma1.md` | `Lemma1.lean` | Lemma 1 | pp. 331–332 |
-| M06 | `M06_Lemma2.md` | `Lemma2.lean` | Lemma 2: identity (C), torus-mean bounds | pp. 332–333 |
-| M07 | `M07_Lemma3.md` | `Lemma3.lean` | Lemma 3 (divisor form, (★)) | pp. 334–340 |
+| M06 | `M06_Lemma2.md` | `Lemma2.lean`, `Lemma2/Jensen.lean`, `Lemma2/Torus.lean` | Lemma 2: identity (C), torus-mean bounds | pp. 332–333 |
+| M07 | `M07_Lemma3.md` | `Lemma3.lean`, `Lemma3/Slice.lean` | Lemma 3 (divisor form, (★)) | pp. 334–340 |
 | M08 | `M08_Lemma4.md` | `Lemma4.lean` | Lemma 4 (divisor form) | pp. 341–344 |
 | M09 | `M09_Theorem1Prime.md` | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 | p. 334, p. 345 |
 | M10 | `M10_Theorem1.md` | `Theorem1.lean` | Theorem 1, Remarks (Rudin, Chee for `n = 2`) | pp. 328, 334 |
 | M11 | `M11_SectionIII.md` | `SectionIII.lean` | `rudin` (lower bound), `prop2_core`, `theorem3_core` | pp. 329–330, 345–346 |
-| M12 | `M12_Examples.md` | `Examples.lean` | finite-area example, Amar's example | pp. 328–331 |
+| M12 | `M12_Examples.md` | `Examples.lean`, `Examples/{LocalL2,Blaschke,Bergman,Amar,Lens}.lean` | finite-area example, Amar's example | pp. 328–331 |
 
 (The numbering of §3 above follows an earlier draft: §3.1 = M05, §3.2 = M06, §3.3 = M07 with the tools of M04,
 §3.4 = M08, §3.5 = M09, §3.6 = M10, §3.7 = M11, §3.8 = M12.)
 
-### Dependency graph (planned)
+### Dependency graph (module level, derived from the `import` lines)
 
 ```
 M00 ◄─ Mathlib
-M01 ◄─ M00            (vendored ray)
-M02 ◄─ M01
+M01 ◄─ M00
+M02 ◄─ M00 M01
 M03 ◄─ M00
-M04 ◄─ M01 M03
-M05 ◄─ M03
-M06 ◄─ M03 M05
-M07 ◄─ M02 M03 M04
-M08 ◄─ M02 M03 M07
-M09 ◄─ M02 M03 M08
-M10 ◄─ M05 M06 M09
-M11 ◄─ M02 M07 M08 M09 M10
-M12 ◄─ M03 (+ Mathlib Jensen)
+M04 ◄─ M00 M01
+M05 ◄─ M00 M03
+M06 ◄─ M00 M03 M05
+M07 ◄─ M00 M02 M03 M04
+M08 ◄─ M07
+M09 ◄─ M08
+M10 ◄─ M06 M09
+M11 ◄─ M10
+M12 ◄─ M00 M03 (+ Mathlib Jensen)
 ```
+
+(Only direct imports between modules are listed; M09 reaches M02, M03, M04 through M08, M11 reaches everything through M10.)
 
 ## 6. Format of a module doc
 

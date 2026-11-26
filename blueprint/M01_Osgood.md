@@ -1,11 +1,11 @@
 # M01 — Osgood's lemma in `ℂ × ℂ` (vendored from `ray`)
 
 Paper: none (infrastructure; the paper uses several-variable Cauchy theory freely).
-Lean files: `CharpentierOrtegaCerda/Osgood.lean` (contract, coordinator-owned) and, to be created by
-the implementer, `CharpentierOrtegaCerda/Osgood/Multilinear.lean`,
-`CharpentierOrtegaCerda/Osgood/Series.lean` (vendored, ported).
+Lean files: `CharpentierOrtegaCerda/Osgood.lean` (contract) and the vendored, ported
+`CharpentierOrtegaCerda/Osgood/Multilinear.lean`, `CharpentierOrtegaCerda/Osgood/Cauchy2.lean`
+(planned in this doc as `Osgood/Series.lean`; the file was named `Cauchy2.lean`).
 Depends on: Mathlib only.
-Used by: M02 (`TendstoLocallyUniformlyOn.differentiableOn_prod` uses
+Used by: M02 (`differentiableOn_of_tendstoLocallyUniformlyOn` uses
 `differentiableOn_of_separately`), M04 (two-variable holomorphy of Laurent projections, circle
 integrals with a parameter), and every module that writes "holomorphic in two variables because
 holomorphic in each variable and continuous" or "holomorphic ⇒ analytic" (README §2.2).
@@ -40,8 +40,7 @@ theorem osgood {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteS
     {f : ℂ × ℂ → E} {s : Set (ℂ × ℂ)} (o : IsOpen s) (fc : ContinuousOn f s)
     (fa0 : ∀ z0 z1 : ℂ, (z0, z1) ∈ s → AnalyticAt ℂ (fun z0 ↦ f (z0, z1)) z0)
     (fa1 : ∀ z0 z1 : ℂ, (z0, z1) ∈ s → AnalyticAt ℂ (fun z1 ↦ f (z0, z1)) z1) :
-    AnalyticOnNhd ℂ f s := by
-  sorry
+    AnalyticOnNhd ℂ f s
 
 /-- Osgood's lemma, `DifferentiableOn` form: continuous and separately complex differentiable
 on an open set implies jointly complex differentiable. -/
@@ -49,14 +48,12 @@ theorem differentiableOn_of_separately {E : Type*} [NormedAddCommGroup E] [Norme
     [CompleteSpace E] {f : ℂ × ℂ → E} {s : Set (ℂ × ℂ)} (o : IsOpen s) (fc : ContinuousOn f s)
     (h1 : ∀ z ∈ s, DifferentiableAt ℂ (fun w ↦ f (w, z.2)) z.1)
     (h2 : ∀ z ∈ s, DifferentiableAt ℂ (fun w ↦ f (z.1, w)) z.2) :
-    DifferentiableOn ℂ f s := by
-  sorry
+    DifferentiableOn ℂ f s
 
 /-- On open subsets of `ℂ × ℂ`, complex differentiability implies analyticity. -/
 theorem analyticOnNhd_of_differentiableOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] {f : ℂ × ℂ → E} {s : Set (ℂ × ℂ)} (o : IsOpen s)
-    (hf : DifferentiableOn ℂ f s) : AnalyticOnNhd ℂ f s := by
-  sorry
+    (hf : DifferentiableOn ℂ f s) : AnalyticOnNhd ℂ f s
 ```
 
 * `osgood` is `ray`'s `osgood` verbatim except `{E : Type}` → `{E : Type*}` (and the binder
@@ -193,7 +190,7 @@ declarations, in this order:
 From `Ray/Hartogs/Osgood.lean`, **lines 54–596** (the `open`s, `section osgood` and `osgood`):
 `Separate` (structure; the field `so` is never used, keep it or drop it),
 `attribute [bound_forward] Separate.rp Separate.bp`, `spheres_subset_closedBall`, `Separate.rs'`,
-`mem_sphere_closed`, `center_not_in_sphere`, `Separate.fc0`, `Separate.fc1`, `Separate.fd0`,
+`mem_sphere_closed` (dropped in the port; Mathlib's `mem_sphere_iff_norm` is used), `center_not_in_sphere`, `Separate.fc0`, `Separate.fc1`, `Separate.fd0`,
 `Separate.fd1`, `cauchy1_hasSum`, `ContinuousOn.circleIntegral`, `ContinuousOn.cauchy1`,
 `Separate.series2Coeff`, `Separate.series2CoeffN0Sum`, `cauchy2_hasSum_n0`,
 `sum_integral_commute`, `bounded_circleIntegral`, `ContinuousOn.inv_sphere`, `cauchy1_bound`,
@@ -212,7 +209,7 @@ Mathlib's default `bound` set (tested).
 
 * `CharpentierOrtegaCerda/Osgood/Multilinear.lean` (≈ 210 lines): the 21 `Multilinear`
   declarations.
-* `CharpentierOrtegaCerda/Osgood/Series.lean` (≈ 530 lines): imports `Osgood.Multilinear` and holds
+* `CharpentierOrtegaCerda/Osgood/Cauchy2.lean` (≈ 530 lines): imports `Osgood.Multilinear` and holds
   the `Osgood.lean` part. The final theorem is **renamed `osgood_ray`**, because `COC.osgood` is
   the contract's name. Use the namespace `COC.Osgood` (next bullet), so it becomes
   `COC.Osgood.osgood_ray`.
@@ -223,7 +220,7 @@ Mathlib's default `bound` set (tested).
   (Laurent projections, circle integrals) works. If the coordinator prefers plain `COC`, prefix the
   generic names with `osgood_` instead.
 * The contract file `CharpentierOrtegaCerda/Osgood.lean` adds
-  `import CharpentierOrtegaCerda.Osgood.Series` and proves `osgood` by
+  `import CharpentierOrtegaCerda.Osgood.Cauchy2` and proves `osgood` by
   `Osgood.osgood_ray o fc fa0 fa1` (resolved inside `namespace COC`), plus the two corollaries of
   §3.4.
 * The files are ordinary (non-`module`) files. Header for each:
@@ -253,7 +250,7 @@ already Apache-2.0, so the "as described in the file LICENSE" line is accurate.
 ### 4.4 Required code changes (each one tested)
 
 1. **Module syntax.** Delete `module`. Replace all `public import …` / `import …` lines by
-   `import Mathlib` (and `import CharpentierOrtegaCerda.Osgood.Multilinear` in `Series.lean`).
+   `import Mathlib` (and `import CharpentierOrtegaCerda.Osgood.Multilinear` in `Cauchy2.lean`).
    Delete every `public ` modifier (`public theorem`, `public noncomputable def`, `@[simp] public`).
 2. **Namespace wrap.** Put `namespace COC.Osgood … end COC.Osgood` around each file. Close the
    inner `noncomputable section` with its own `end` before `end COC.Osgood`.
@@ -313,7 +310,7 @@ There are no `unusedVariables` warnings and no `sorry`.
 
 ### 4.6 Effort estimate
 
-* Size: ≈ 205 lines (Multilinear) + ≈ 525 lines (Series) ≈ 730 lines. Both files stay well
+* Size: ≈ 205 lines (Multilinear) + ≈ 525 lines (Cauchy2) ≈ 730 lines. Both files stay well
   under 1500 lines.
 * Errors: the three fixes of §4.4 (items 4–6) plus universes, under 15 minutes.
 * Linter clean-up: about 80 edit sites (about 130 warnings), all mechanical. One compile of the
@@ -328,7 +325,7 @@ There are no `unusedVariables` warnings and no `sorry`.
 | File | Content | Lines |
 |---|---|---|
 | `Osgood/Multilinear.lean` | `termCmmap` and friends (21 decls) | ≈ 210 |
-| `Osgood/Series.lean` | `Separate`, 2D Cauchy series, `osgood_h`, `osgood_ray` | ≈ 530 |
+| `Osgood/Cauchy2.lean` | `Separate`, 2D Cauchy series, `osgood_h`, `osgood_ray` | ≈ 530 |
 | `Osgood.lean` (contract) | `osgood := Osgood.osgood_ray …`; the two corollaries (§3.4) | + ≈ 35 |
 
 Risky steps: none mathematically. Port-level risks are items 4 and 5 of §4.4 (both found and

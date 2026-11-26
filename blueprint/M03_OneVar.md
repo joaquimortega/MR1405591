@@ -4,9 +4,9 @@ Paper: no statement of its own; the one-variable facts used in Lemma 1 (p. 331, 
 argument principle, continuity of the slice counts), Lemma 2 (p. 332, eq. (2), TeX 383–388:
 Jensen's formula), Lemma 4 (p. 343, TeX 1015–1031: `log|1 − ξ z̄| ≤ log 2`) and the route of
 README §3.3 (factorization of the slices).
-Lean files: contract `CharpentierOrtegaCerda/OneVar.lean` (coordinator, not edited); helpers (new):
-`OneVar/Factorization.lean`, `OneVar/Jensen.lean`, `OneVar/LocalConstancy.lean`,
-`OneVar/TorusMean.lean` (the last one is documented in `M00_Defs.md` §4.7).
+Lean files: `CharpentierOrtegaCerda/OneVar.lean` (the contract; it imports the three files below, where the
+statements are proved): `OneVar/Factorization.lean`, `OneVar/Jensen.lean`, `OneVar/LocalConstancy.lean`.
+(The planned `OneVar/TorusMean.lean` was not built; see `M00_Defs.md` §4.7.)
 Depends on: Mathlib; `COC.zeroCount_eq_of_forall_ne_zero`, `COC.zeroCount_of_nonpos`,
 `COC.zeroCount_eq_zero_of_forall_ne_zero`, `COC.differentiableOn_slice_fst`,
 `COC.isOpen_slice_fst`, `COC.continuousOn_circleAverage_fst`, `COC.differentiableOn_comp_swap`
@@ -29,57 +29,47 @@ Used by: M04 (Laurent: factorization of slices), M05 (Lemma 1: `eventually_zeroC
 
 ## 2. Formal statements
 
-### 2.1 Contract (`OneVar.lean`, verbatim) and its problems
+### 2.1 Contract (current statements, after README §3.9)
 
 ```lean
-theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hs : 0 ≤ s) (hsR : s < R)
+theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     (hg : DifferentiableOn ℂ g (ball 0 R)) (hne : ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0) :
     ∃ P : Polynomial ℂ, P.Monic ∧ (∀ a ∈ P.roots, ‖a‖ ≤ s) ∧
-      (∀ a : ℂ, P.rootMultiplicity a = analyticOrderNatAt g a) ∧
+      (∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a) ∧
       (∀ ρ, s < ρ → ρ < R → zeroCount g ρ = P.natDegree) ∧
       ∃ e : ℂ → ℂ, DifferentiableOn ℂ e (ball 0 R) ∧ (∀ w ∈ ball (0 : ℂ) R, e w ≠ 0) ∧
         ∀ w ∈ ball (0 : ℂ) R, g w = P.eval w * e w
 ```
-**FALSE as drafted.** The clause `∀ a : ℂ, …` ranges outside `D_R`, where `g` is unconstrained.
-Counterexample: `g w = w − 5`, `s = 0`, `R = 1` (no zeros in `D_1`); the roots of `P` satisfy
-`‖a‖ ≤ 0`, so `P.rootMultiplicity 5 = 0 ≠ 1 = analyticOrderNatAt g 5`.
-**Fix:** `(∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a)`. Also `hs : 0 ≤ s`
-is not needed (if `s < 0`, `g` is zero-free on `D_R` and `P = 1`); with the helper proof it is unused.
-The corrected statement is `exists_eq_polynomial_mul` (proved). Non-identical vanishing of `g`
-is implied by `hne` when `s < R`: the point `w₀ = (max s 0 + R)/2` lies in the annulus if `R > 0`
-(and `D_R = ∅` if `R ≤ 0`).
+History: as first drafted the multiplicity clause ranged over all `a : ℂ` and was **false** (counterexample
+`g w = w − 5`, `s = 0`, `R = 1`); it is now `∀ a ∈ ball (0 : ℂ) R, …`, and `hs : 0 ≤ s` was dropped (unneeded).
+Non-identical vanishing of `g` is implied by `hne` when `s < R`.
 
 ```lean
 theorem log_norm_eval_eq_finsum {g : ℂ → ℂ} {s R : ℝ} {P : Polynomial ℂ} (hP : P.Monic)
-    (hPg : ∀ a : ℂ, P.rootMultiplicity a = analyticOrderNatAt g a)
+    (hPg : ∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : s < ‖w‖) {ρ : ℝ} (hsρ : s < ρ)
     (hρR : ρ ≤ R) :
     Real.log ‖P.eval w‖ =
       ∑ᶠ a ∈ ball (0 : ℂ) ρ, (analyticOrderNatAt g a : ℝ) * Real.log ‖w - a‖
 ```
-True, but `R` and `hρR` are dead (the statement holds without them) and `hPg` can never be supplied
-by the corrected `exists_eq_polynomial_mul`. **Fix:** `hPg : ∀ a ∈ ball (0 : ℂ) R, …` — then `hρR` is
-used. Corrected statement: `log_norm_eval_eq_finsum` (proved).
+History: `hPg` is restricted to `ball 0 R` (fixed: the corrected `exists_eq_polynomial_mul` supplies it, and `hρR` is used).
 
 ```lean
-theorem zeroCount_eq_circleIntegral {g : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) {U : Set ℂ} (hU : IsOpen U)
+theorem zeroCount_eq_circleIntegral {g : ℂ → ℂ} {ρ : ℝ} (hρ : 0 ≤ ρ) {U : Set ℂ} (hU : IsOpen U)
     (hρU : closedBall (0 : ℂ) ρ ⊆ U) (hg : DifferentiableOn ℂ g U)
     (hne : ∀ w ∈ sphere (0 : ℂ) ρ, g w ≠ 0) :
     (zeroCount g ρ : ℂ) = (2 * π * I)⁻¹ * ∮ w in C(0, ρ), deriv g w / g w
 ```
-True; also true for `ρ = 0` (both sides `0`), so `hρ` could be `0 ≤ ρ` (helper
-`zeroCount_eq_circleIntegral`). Not needed by the route below (M05 uses local constancy only).
+History: `hρ` is `0 ≤ ρ` (the statement also holds for `ρ = 0`). Not needed by the route below (M05 uses local constancy only).
 
 ```lean
 theorem eventually_zeroCount_eq {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hh : DifferentiableOn ℂ h U) {c₀ : ℂ} {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀)
+    (hh : DifferentiableOn ℂ h U) {c₀ : ℂ} {ρ₀ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (w, c₀) ∈ U) (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (w, c₀) ≠ 0) :
-    ∀ᶠ p in 𝓝 (c₀, ρ₀), 0 ≤ p.2 →
+    ∀ᶠ p in 𝓝 (c₀, ρ₀),
       zeroCount (fun w ↦ h (w, p.1)) p.2 = zeroCount (fun w ↦ h (w, c₀)) ρ₀
 ```
-True, including `ρ₀ = 0` (then `h (0, c₀) ≠ 0` and both counts vanish near `(c₀, 0)`). `hρ₀` and
-the guard `0 ≤ p.2 →` are not needed (negative radii give empty discs; for `ρ₀ < 0` eventually
-`p.2 < 0`). Helper `eventually_zeroCount_eq` drops both; `eventually_zeroCount_eq_snd` is the
+History: no `hρ₀` and no guard `0 ≤ p.2 →` (negative radii give empty discs). `eventually_zeroCount_eq_snd` is the
 second-variable version (for `N` in Lemma 1).
 
 ```lean
@@ -90,36 +80,30 @@ theorem circleAverage_log_norm_sub {g : ℂ → ℂ} {ρ ρ' : ℝ} (hρ : 0 < �
         Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 ρ =
       zeroCount g ρ * Real.log (ρ' / ρ)
 ```
-True as stated (helper copy `circleAverage_log_norm_sub`, needed earlier in the import order).
 
 ```lean
-theorem norm_eval_le_two_pow {P : Polynomial ℂ} (hP : P.Monic) (hroots : ∀ a ∈ P.roots, ‖a‖ < 1)
+theorem norm_eval_le_two_pow {P : Polynomial ℂ} (hP : P.Monic) (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ 1)
     {w : ℂ} (hw : ‖w‖ = 1) : ‖P.eval w‖ ≤ 2 ^ P.natDegree
 ```
-True; `‖a‖ ≤ 1` suffices (helper `norm_eval_le_two_pow`, proved).
+History: `‖a‖ ≤ 1` suffices (the draft had `‖a‖ < 1`).
 
-### 2.2 Helper statements (new files; verbatim, each preceded by `-- ✓ proved` or `-- sorry`)
+### 2.2 Statements of the three files (all proved; the contract statements above are repeated where they live)
 
 `OneVar/Factorization.lean` (imports `Basic`):
 ```lean
--- ✓ proved
 theorem analyticOrderNatAt_eq_rootMultiplicity_of_eventuallyEq {g e : ℂ → ℂ} {P : Polynomial ℂ}
     {a : ℂ} (hP : P ≠ 0) (he : AnalyticAt ℂ e a) (hea : e a ≠ 0)
     (hg : g =ᶠ[𝓝 a] fun w ↦ P.eval w * e w) :
     analyticOrderNatAt g a = P.rootMultiplicity a
--- ✓ proved
 theorem eqOn_of_eventuallyEq_codiscreteWithin {f g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hf : ContinuousOn f U) (hg : ContinuousOn g U) (hfg : f =ᶠ[codiscreteWithin U] g) :
     EqOn f g U
--- ✓ proved
 theorem finprod_sub_zpow_eq_eval {d : ℂ → ℤ} (hd : d.support.Finite) (hd0 : 0 ≤ d) :
     (∏ᶠ u, (· - u) ^ d u) = fun w ↦
       (∏ u ∈ hd.toFinset, (Polynomial.X - Polynomial.C u) ^ (d u).toNat).eval w
--- ✓ proved
 theorem divisor_apply_eq_analyticOrderNatAt {g : ℂ → ℂ} {U : Set ℂ} (hg : AnalyticOnNhd ℂ g U)
-    {a : ℂ} (ha : a ∈ U) (hfin : analyticOrderAt g a ≠ ⊤) :
+    {a : ℂ} (ha : a ∈ U) :
     MeromorphicOn.divisor g U a = (analyticOrderNatAt g a : ℤ)
--- ✓ proved
 theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     (hg : DifferentiableOn ℂ g (ball 0 R)) (hne : ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0) :
     ∃ P : Polynomial ℂ, P.Monic ∧ (∀ a ∈ P.roots, ‖a‖ ≤ s) ∧
@@ -127,20 +111,16 @@ theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
       (∀ ρ, s < ρ → ρ < R → zeroCount g ρ = P.natDegree) ∧
       ∃ e : ℂ → ℂ, DifferentiableOn ℂ e (ball 0 R) ∧ (∀ w ∈ ball (0 : ℂ) R, e w ≠ 0) ∧
         ∀ w ∈ ball (0 : ℂ) R, g w = P.eval w * e w
--- ✓ proved
 theorem eval_eq_prod_toFinset {P : Polynomial ℂ} (hP : P.Monic) (w : ℂ) :
     P.eval w = ∏ a ∈ P.roots.toFinset, (w - a) ^ P.rootMultiplicity a
--- ✓ proved
 theorem log_norm_eval_eq_finsum {g : ℂ → ℂ} {s R : ℝ} {P : Polynomial ℂ} (hP : P.Monic)
     (hPg : ∀ a ∈ ball (0 : ℂ) R, P.rootMultiplicity a = analyticOrderNatAt g a)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : s < ‖w‖) {ρ : ℝ} (hsρ : s < ρ)
     (hρR : ρ ≤ R) :
     Real.log ‖P.eval w‖ =
       ∑ᶠ a ∈ ball (0 : ℂ) ρ, (analyticOrderNatAt g a : ℝ) * Real.log ‖w - a‖
--- ✓ proved
-theorem norm_eval_le_two_pow {P : Polynomial ℂ} (hP : P.Monic)
-    (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ 1) {w : ℂ} (hw : ‖w‖ = 1) : ‖P.eval w‖ ≤ 2 ^ P.natDegree
--- sorry
+theorem norm_eval_le_two_pow {P : Polynomial ℂ} (hP : P.Monic) (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ 1)
+    {w : ℂ} (hw : ‖w‖ = 1) : ‖P.eval w‖ ≤ 2 ^ P.natDegree
 theorem exists_annulus_ne_zero {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hg : ContinuousOn g U)
     {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ' : ρ ≤ ρ') (hρU : closedBall (0 : ℂ) ρ' ⊆ U)
     (hne : ∀ w : ℂ, ρ ≤ ‖w‖ → ‖w‖ ≤ ρ' → g w ≠ 0) :
@@ -149,47 +129,40 @@ theorem exists_annulus_ne_zero {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (
 ```
 `OneVar/Jensen.lean` (imports `Factorization`):
 ```lean
--- sorry
 theorem circleAverage_log_norm_eq_natDegree_mul {g e : ℂ → ℂ} {P : Polynomial ℂ} {s R : ℝ}
     (hP : P.Monic) (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) (he : DifferentiableOn ℂ e (ball 0 R))
     (he0 : ∀ w ∈ ball (0 : ℂ) R, e w ≠ 0) (hgPe : ∀ w ∈ ball (0 : ℂ) R, g w = P.eval w * e w)
     (hs : 0 ≤ s) {r : ℝ} (hsr : s < r) (hrR : r < R) :
     Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 r =
       P.natDegree * Real.log r + Real.log ‖e 0‖
--- sorry
 theorem circleAverage_log_norm_sub {g : ℂ → ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ' : ρ ≤ ρ')
     {U : Set ℂ} (hU : IsOpen U) (hρU : closedBall (0 : ℂ) ρ' ⊆ U) (hg : DifferentiableOn ℂ g U)
     (hne : ∀ w : ℂ, ρ ≤ ‖w‖ → ‖w‖ ≤ ρ' → g w ≠ 0) :
     Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 ρ' -
         Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 ρ =
       zeroCount g ρ * Real.log (ρ' / ρ)
--- sorry
 theorem circleAverage_log_norm_mono {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hg : DifferentiableOn ℂ g U) {r r' : ℝ} (hr : 0 < r) (hrr' : r ≤ r')
     (hr'U : closedBall (0 : ℂ) r' ⊆ U) :
     Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 r ≤
       Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 r'
--- sorry
-theorem zeroCount_eq_circleIntegral {g : ℂ → ℂ} {ρ : ℝ} (hρ : 0 ≤ ρ) {U : Set ℂ}
-    (hU : IsOpen U) (hρU : closedBall (0 : ℂ) ρ ⊆ U) (hg : DifferentiableOn ℂ g U)
+theorem zeroCount_eq_circleIntegral {g : ℂ → ℂ} {ρ : ℝ} (hρ : 0 ≤ ρ) {U : Set ℂ} (hU : IsOpen U)
+    (hρU : closedBall (0 : ℂ) ρ ⊆ U) (hg : DifferentiableOn ℂ g U)
     (hne : ∀ w ∈ sphere (0 : ℂ) ρ, g w ≠ 0) :
     (zeroCount g ρ : ℂ) = (2 * π * I)⁻¹ * ∮ w in C(0, ρ), deriv g w / g w
 ```
 `OneVar/LocalConstancy.lean` (imports `Jensen`):
 ```lean
--- sorry
 theorem exists_tube {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U) (hh : ContinuousOn h U)
     {c₀ : ℂ} {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (w, c₀) ∈ U)
     (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (w, c₀) ≠ 0) :
     ∃ δ > 0, δ < ρ₀ ∧ (∀ w c : ℂ, ‖w‖ ≤ ρ₀ + δ → ‖c - c₀‖ ≤ δ → (w, c) ∈ U) ∧
       ∀ w c : ℂ, ρ₀ - δ ≤ ‖w‖ → ‖w‖ ≤ ρ₀ + δ → ‖c - c₀‖ ≤ δ → h (w, c) ≠ 0
--- sorry
 theorem eventually_zeroCount_eq {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hh : DifferentiableOn ℂ h U) {c₀ : ℂ} {ρ₀ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (w, c₀) ∈ U) (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (w, c₀) ≠ 0) :
     ∀ᶠ p in 𝓝 (c₀, ρ₀),
       zeroCount (fun w ↦ h (w, p.1)) p.2 = zeroCount (fun w ↦ h (w, c₀)) ρ₀
--- ✓ proved
 theorem eventually_zeroCount_eq_snd {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hh : DifferentiableOn ℂ h U) {c₀ : ℂ} {ρ₀ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ ≤ ρ₀ → (c₀, w) ∈ U) (hne : ∀ w : ℂ, ‖w‖ = ρ₀ → h (c₀, w) ≠ 0) :
@@ -392,10 +365,9 @@ directly in the helper files (`OneVar/Factorization.lean`, `Jensen.lean`, `Local
 | File | Content | Status | Remaining size |
 |---|---|---|---|
 | `Basic.lean` (M00) | API | compiles; slice/zeroCount helpers used here proved | — |
-| `OneVar/Factorization.lean` | B1–B4, 3.2–3.5 | all proved except `exists_annulus_ne_zero` | 40 |
-| `OneVar/Jensen.lean` | 3.6–3.9 (+ helpers `log_norm_eval_eq_sum`, multiset circle integral) | `sorry` | 200 |
-| `OneVar/LocalConstancy.lean` | 3.10, 3.11, `_snd` (proved) | `sorry` | 150 |
-| `OneVar/TorusMean.lean` | M00 §4.7 | `sorry` | 30 (+ 400 general case) |
+| `OneVar/Factorization.lean` | B1–B4, 3.2–3.5 | all proved | — |
+| `OneVar/Jensen.lean` | 3.6–3.9 (+ helpers `log_norm_eval_eq_sum`, multiset circle integral) | proved | — |
+| `OneVar/LocalConstancy.lean` | 3.10, 3.11, `_snd` (proved) | proved | — |
 
 Risky steps.
 * 3.11.5: `continuousOn_circleAverage_fst` is proved (the parametric-integral step); the remaining
@@ -408,8 +380,8 @@ Risky steps.
 
 ## 5. Notebook items
 
-* **E (contract)** `exists_eq_polynomial_mul`: multiplicity clause over all of `ℂ` is false (§2.1);
-  fixed to `a ∈ ball 0 R`; `0 ≤ s` unneeded.
+* **E (contract)** `exists_eq_polynomial_mul`: multiplicity clause over all of `ℂ` was false;
+  fixed to `a ∈ ball 0 R` (applied, README §3.9); `0 ≤ s` unneeded.
 * **S** `log_norm_eval_eq_finsum`: `R`, `hρR` dead as drafted; restrict `hPg` to the disc.
 * **S** `eventually_zeroCount_eq`: `0 ≤ ρ₀` and the guard `0 ≤ p.2` unneeded;
   `zeroCount_eq_circleIntegral` holds for `ρ = 0`; `norm_eval_le_two_pow` holds for `‖a‖ ≤ 1`.
@@ -433,4 +405,4 @@ Risky steps.
   `circleIntegral_sum_inv_sub`); `ρ = 0` is handled by `zeroCount_of_nonpos`.
 * `eventually_zeroCount_eq` is split into `eventually_zeroCount_eq_of_pos` (case `ρ₀ > 0`) plus the
   cases `ρ₀ < 0`, `ρ₀ = 0`; helpers `zeroCount_eq_of_mem_Icc`, `nat_eq_of_abs_sub_lt_one`.
-* §2.1 displays pre-fix statements; the Lean files are authoritative.
+* §2.1 and §2.2 now display the current statements (synchronised by `scripts/sync_blueprint_statements.py`).

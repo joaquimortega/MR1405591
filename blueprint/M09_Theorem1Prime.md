@@ -96,11 +96,9 @@ noncomputable def polydisc (ρ₁ ρ₂ : ℝ) : Set (ℂ × ℂ) :=
 
 @[simp]
 theorem mem_polydisc {ρ₁ ρ₂ : ℝ} {z : ℂ × ℂ} :
-    z ∈ polydisc ρ₁ ρ₂ ↔ ‖z.1‖ < ρ₁ ∧ ‖z.2‖ < ρ₂ := by
-  sorry
+    z ∈ polydisc ρ₁ ρ₂ ↔ ‖z.1‖ < ρ₁ ∧ ‖z.2‖ < ρ₂
 
-theorem isOpen_polydisc (ρ₁ ρ₂ : ℝ) : IsOpen (polydisc ρ₁ ρ₂) := by
-  sorry
+theorem isOpen_polydisc (ρ₁ ρ₂ : ℝ) : IsOpen (polydisc ρ₁ ρ₂)
 
 /-- The dilation `(w₁, w₂) ↦ (ρ₁ w₁, ρ₂ w₂)`. -/
 noncomputable def dilate (ρ₁ ρ₂ : ℝ) (w : ℂ × ℂ) : ℂ × ℂ :=
@@ -108,39 +106,24 @@ noncomputable def dilate (ρ₁ ρ₂ : ℝ) (w : ℂ × ℂ) : ℂ × ℂ :=
 
 @[simp]
 theorem dilate_apply (ρ₁ ρ₂ : ℝ) (w : ℂ × ℂ) :
-    dilate ρ₁ ρ₂ w = ((ρ₁ : ℂ) * w.1, (ρ₂ : ℂ) * w.2) := by
-  sorry
+    dilate ρ₁ ρ₂ w = ((ρ₁ : ℂ) * w.1, (ρ₂ : ℂ) * w.2)
 
-theorem differentiable_dilate (ρ₁ ρ₂ : ℝ) : Differentiable ℂ (dilate ρ₁ ρ₂) := by
-  sorry
+theorem differentiable_dilate (ρ₁ ρ₂ : ℝ) : Differentiable ℂ (dilate ρ₁ ρ₂)
 
 theorem dilate_dilate_inv {ρ₁ ρ₂ : ℝ} (hρ₁ : ρ₁ ≠ 0) (hρ₂ : ρ₂ ≠ 0) (z : ℂ × ℂ) :
-    dilate ρ₁ ρ₂ (dilate ρ₁⁻¹ ρ₂⁻¹ z) = z := by
-  sorry
-
-theorem torus_eq_prod (ρ₁ ρ₂ : ℝ) : torus ρ₁ ρ₂ = sphere (0 : ℂ) ρ₁ ×ˢ sphere (0 : ℂ) ρ₂ := by
-  sorry
-
-theorem isCompact_torus (ρ₁ ρ₂ : ℝ) : IsCompact (torus ρ₁ ρ₂) := by
-  sorry
-
-theorem torus_subset_ball {ρ₁ ρ₂ R : ℝ} (h₁ : ρ₁ < R) (h₂ : ρ₂ < R) :
-    torus ρ₁ ρ₂ ⊆ ball (0 : ℂ × ℂ) R := by
-  sorry
+    dilate ρ₁ ρ₂ (dilate ρ₁⁻¹ ρ₂⁻¹ z) = z
 
 /-- A continuous function without zeros on a compact set is bounded below there by a positive
 constant. -/
 theorem exists_pos_le_norm {h : ℂ × ℂ → ℂ} {K : Set (ℂ × ℂ)} (hK : IsCompact K)
-    (hc : ContinuousOn h K) (hne : ∀ z ∈ K, h z ≠ 0) : ∃ c > 0, ∀ z ∈ K, c ≤ ‖h z‖ := by
-  sorry
+    (hc : ContinuousOn h K) (hne : ∀ z ∈ K, h z ≠ 0) : ∃ c > 0, ∀ z ∈ K, c ≤ ‖h z‖
 
 /-! ### A zero-free product of annuli around `T²` -/
 
 /-- A point whose coordinates have moduli `δ`-close to `1` is `δ`-close to `T²` (sup norm): the
 nearest point is `(z₁/|z₁|, z₂/|z₂|)`. -/
-theorem mem_thickening_torus_one {δ : ℝ} {z : ℂ × ℂ} (hz₁ : z.1 ≠ 0) (hz₂ : z.2 ≠ 0)
-    (h₁ : |‖z.1‖ - 1| < δ) (h₂ : |‖z.2‖ - 1| < δ) : z ∈ thickening δ (torus 1 1) := by
-  sorry
+theorem mem_thickening_torus_one {δ : ℝ} {z : ℂ × ℂ} (h₁ : |‖z.1‖ - 1| < δ)
+    (h₂ : |‖z.2‖ - 1| < δ) : z ∈ thickening δ (torus 1 1)
 
 /-- If `H` is continuous on `D_{R₀} × D_{R₀}` (`R₀ > 1`) and has no zeros on `T²`, then it has no
 zeros on a product of annuli `{s < |z_i| < R}` with `0 ≤ s < 1 < R ≤ R₀`.  (With `δ` from
@@ -149,25 +132,21 @@ zeros on a product of annuli `{s < |z_i| < R}` with `0 ≤ s < 1 < R ≤ R₀`. 
 theorem exists_annuli_ne_zero {H : ℂ × ℂ → ℂ} {R₀ : ℝ} (hR₀ : 1 < R₀)
     (hH : ContinuousOn H (ball 0 R₀)) (hT : ∀ z ∈ torus 1 1, H z ≠ 0) :
     ∃ s R : ℝ, 0 ≤ s ∧ s < 1 ∧ 1 < R ∧ R ≤ R₀ ∧
-      ∀ z : ℂ × ℂ, s < ‖z.1‖ → ‖z.1‖ < R → s < ‖z.2‖ → ‖z.2‖ < R → H z ≠ 0 := by
-  sorry
+      ∀ z : ℂ × ℂ, s < ‖z.1‖ → ‖z.1‖ < R → s < ‖z.2‖ → ‖z.2‖ < R → H z ≠ 0
 
 /-! ### Rescaling of zero counts and torus means -/
 
 /-- The order of vanishing is invariant under the dilation `w ↦ c w`, `c ≠ 0`. -/
 theorem analyticOrderNatAt_comp_mul {g : ℂ → ℂ} {c : ℂ} (hc : c ≠ 0) (a : ℂ) :
-    analyticOrderNatAt (fun w ↦ g (c * w)) a = analyticOrderNatAt g (c * a) := by
-  sorry
+    analyticOrderNatAt (fun w ↦ g (c * w)) a = analyticOrderNatAt g (c * a)
 
 /-- The zeros of `w ↦ g(c w)` in `D_ρ` are those of `g` in `D_{cρ}` (`c > 0`). -/
 theorem zeroCount_comp_mul {g : ℂ → ℂ} {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
-    zeroCount (fun w ↦ g ((c : ℂ) * w)) ρ = zeroCount g (c * ρ) := by
-  sorry
+    zeroCount (fun w ↦ g ((c : ℂ) * w)) ρ = zeroCount g (c * ρ)
 
 /-- The mean of `u ∘ dilate ρ₁ ρ₂` over `T²` is the mean of `u` over `T_{ρ₁} × T_{ρ₂}`. -/
 theorem torusAverage_comp_dilate (u : ℂ × ℂ → ℝ) (ρ₁ ρ₂ : ℝ) :
-    torusAverage (fun z ↦ u (dilate ρ₁ ρ₂ z)) 1 1 = torusAverage u ρ₁ ρ₂ := by
-  sorry
+    torusAverage (fun z ↦ u (dilate ρ₁ ρ₂ z)) 1 1 = torusAverage u ρ₁ ρ₂
 
 /-! ### Lemma 4 on a polydisc -/
 
@@ -175,8 +154,7 @@ theorem torusAverage_comp_dilate (u : ℂ × ℂ → ℝ) (ρ₁ ρ₂ : ℝ) :
 `D_R × D_R` when `R ρ_i ≤ 1`. -/
 theorem differentiableOn_comp_dilate {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1))
     {ρ₁ ρ₂ R : ℝ} (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hRρ₁ : R * ρ₁ ≤ 1) (hRρ₂ : R * ρ₂ ≤ 1) :
-    DifferentiableOn ℂ (fun w ↦ h (dilate ρ₁ ρ₂ w)) (ball 0 R) := by
-  sorry
+    DifferentiableOn ℂ (fun w ↦ h (dilate ρ₁ ρ₂ w)) (ball 0 R)
 
 /-- **Lemma 4 on a polydisc** (strong form, by dilation).  Let `0 < ρ_i`, `0 ≤ s < 1 < R`,
 `R ρ_i ≤ 1`, and suppose that the dilation `w ↦ h(ρ₁ w₁, ρ₂ w₂)` has no zeros on the product of
@@ -196,8 +174,7 @@ theorem exists_unit_polydisc {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
       (∀ z ∈ polydisc (R' * ρ₁) (R' * ρ₂), e z ≠ 0) ∧
       (∀ z : ℂ × ℂ, ‖z.1‖ ≤ ρ₁ → ‖z.2‖ ≤ ρ₂ → ‖h z * e z‖ ≤ 2 ^ M) ∧
       (∀ z ∈ torus ρ₁ ρ₂, (1 - s) ^ M ≤ ‖h z * e z‖) ∧
-      Real.log ‖e 0‖ = -torusAverage (fun z ↦ Real.log ‖h z‖) ρ₁ ρ₂ := by
-  sorry
+      Real.log ‖e 0‖ = -torusAverage (fun z ↦ Real.log ‖h z‖) ρ₁ ρ₂
 
 /-- **One step of §2.3.**  If `h` has no zeros on the torus `T_{ρ₁} × T_{ρ₂}` (`0 < ρ_i < 1`) and
 its slice counts there are at most `M`, there is a holomorphic unit `e` on `D_{ρ₁} × D_{ρ₂}` with
@@ -209,8 +186,7 @@ theorem exists_unit_of_torus {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
       zeroCount (fun w ↦ h (w, z.2)) ρ₁ + zeroCount (fun w ↦ h (z.1, w)) ρ₂ ≤ M) :
     ∃ e : ℂ × ℂ → ℂ, DifferentiableOn ℂ e (polydisc ρ₁ ρ₂) ∧
       (∀ z ∈ polydisc ρ₁ ρ₂, e z ≠ 0) ∧ (∀ z ∈ polydisc ρ₁ ρ₂, ‖h z * e z‖ ≤ 2 ^ M) ∧
-      Real.log ‖e 0‖ = -torusAverage (fun z ↦ Real.log ‖h z‖) ρ₁ ρ₂ := by
-  sorry
+      Real.log ‖e 0‖ = -torusAverage (fun z ↦ Real.log ‖h z‖) ρ₁ ρ₂
 
 /-! ### Two-sided local bounds -/
 
@@ -219,9 +195,8 @@ theorem exists_unit_of_torus {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
 theorem norm_le_div_of_forall_mem_torus {h e : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (he : DifferentiableOn ℂ e U) {ρ₁ ρ₂ c C : ℝ}
     (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ ρ₁ → ‖z.2‖ ≤ ρ₂ → z ∈ U) (hc : 0 < c)
-    (hhc : ∀ z ∈ torus ρ₁ ρ₂, c ≤ ‖h z‖) (hC : ∀ z ∈ U, ‖h z * e z‖ ≤ C) {z : ℂ × ℂ}
-    (hz₁ : ‖z.1‖ ≤ ρ₁) (hz₂ : ‖z.2‖ ≤ ρ₂) : ‖e z‖ ≤ C / c := by
-  sorry
+    (hhc : ∀ z ∈ torus ρ₁ ρ₂, c ≤ ‖h z‖) (hC : ∀ z ∈ torus ρ₁ ρ₂, ‖h z * e z‖ ≤ C) {z : ℂ × ℂ}
+    (hz₁ : ‖z.1‖ ≤ ρ₁) (hz₂ : ‖z.2‖ ≤ ρ₂) : ‖e z‖ ≤ C / c
 
 /-- **Lower bound** (Harnack): a holomorphic unit `e` on `D_R × D_R` with `|e| ≤ B` and
 `log |e(0)| ≥ -A` satisfies `|e(z)| ≥ exp(log B - ((R + |z|)/(R - |z|))² (log B + A))`. -/
@@ -229,8 +204,7 @@ theorem exp_le_norm_of_harnack {e : ℂ × ℂ → ℂ} {R B A : ℝ}
     (he : DifferentiableOn ℂ e (ball 0 R)) (he0 : ∀ z ∈ ball (0 : ℂ × ℂ) R, e z ≠ 0)
     (hB : ∀ z ∈ ball (0 : ℂ × ℂ) R, ‖e z‖ ≤ B) (hA : -A ≤ Real.log ‖e 0‖) {z : ℂ × ℂ}
     (hz : z ∈ ball (0 : ℂ × ℂ) R) :
-    Real.exp (Real.log B - ((R + ‖z‖) / (R - ‖z‖)) ^ 2 * (Real.log B + A)) ≤ ‖e z‖ := by
-  sorry
+    Real.exp (Real.log B - ((R + ‖z‖) / (R - ‖z‖)) ^ 2 * (Real.log B + A)) ≤ ‖e z‖
 
 /-! ### The limit -/
 
@@ -243,16 +217,15 @@ theorem exists_tendsto_of_eventually_bounded (𝒰 : Ultrafilter ℕ) (h𝒰 : (
     (he : ∀ m n, N m ≤ n → DifferentiableOn ℂ (e n) (ball 0 (R m)))
     (hB : ∀ m n, N m ≤ n → ∀ z ∈ ball (0 : ℂ × ℂ) (R m), ‖e n z‖ ≤ B m) :
     ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g (ball 0 1) ∧
-      ∀ z ∈ ball (0 : ℂ × ℂ) 1, Tendsto (fun n ↦ e n z) (𝒰 : Filter ℕ) (𝓝 (g z)) := by
-  sorry
+      ∀ z ∈ ball (0 : ℂ × ℂ) 1, Tendsto (fun n ↦ e n z) (𝒰 : Filter ℕ) (𝓝 (g z))
 
 /-- **The limit unit of §2.3.**  Under (a) and the conclusions of `exists_unit_of_torus` for every
 `n` (`|h e_n| ≤ B`, with `B = 2^M`, and `log |e_n(0)| ≥ -A`, from (c)), the units `e_n` converge
 pointwise along any ultrafilter `𝒰 ≤ atTop` to a holomorphic unit `g` on `D²` with `|h g| ≤ B`.
 (Also the interface for §3, module M11: pointwise convergence lets further bounds pass to `g`.) -/
 theorem exists_limit_unit (𝒰 : Ultrafilter ℕ) (h𝒰 : (𝒰 : Filter ℕ) ≤ atTop) {h : ℂ × ℂ → ℂ}
-    (hh : DifferentiableOn ℂ h (ball 0 1)) {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ n, r₁ n ∈ Ioo (0 : ℝ) 1)
-    (hr₂ : ∀ n, r₂ n ∈ Ioo (0 : ℝ) 1) (hr₁1 : Tendsto r₁ atTop (𝓝 1))
+    (hh : DifferentiableOn ℂ h (ball 0 1)) {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ n, r₁ n < 1)
+    (hr₂ : ∀ n, r₂ n < 1) (hr₁1 : Tendsto r₁ atTop (𝓝 1))
     (hr₂1 : Tendsto r₂ atTop (𝓝 1)) (ha : ∀ n, ∀ z ∈ torus (r₁ n) (r₂ n), h z ≠ 0) {B A : ℝ}
     {e : ℕ → ℂ × ℂ → ℂ} (he : ∀ n, DifferentiableOn ℂ (e n) (polydisc (r₁ n) (r₂ n)))
     (he0 : ∀ n, ∀ z ∈ polydisc (r₁ n) (r₂ n), e n z ≠ 0)
@@ -260,8 +233,7 @@ theorem exists_limit_unit (𝒰 : Ultrafilter ℕ) (h𝒰 : (𝒰 : Filter ℕ) 
     (hA : ∀ n, -A ≤ Real.log ‖e n 0‖) :
     ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ × ℂ) 1, g z ≠ 0) ∧
       (∀ z ∈ ball (0 : ℂ × ℂ) 1, ‖h z * g z‖ ≤ B) ∧
-      ∀ z ∈ ball (0 : ℂ × ℂ) 1, Tendsto (fun n ↦ e n z) (𝒰 : Filter ℕ) (𝓝 (g z)) := by
-  sorry
+      ∀ z ∈ ball (0 : ℂ × ℂ) 1, Tendsto (fun n ↦ e n z) (𝒰 : Filter ℕ) (𝓝 (g z))
 
 end Theorem1Prime
 
@@ -270,15 +242,14 @@ end Theorem1Prime
 are bounded above.  Then there is a negative solution `u = log |f|` of `i∂∂̄u = θ_h`: `|f| ≤ 1` and
 `f` defines the divisor of `h`. -/
 theorem theorem1' {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {r₁ r₂ : ℕ → ℝ}
-    (hr₁ : ∀ n, r₁ n ∈ Ioo (0 : ℝ) 1) (hr₂ : ∀ n, r₂ n ∈ Ioo (0 : ℝ) 1)
+    (hr₁ : ∀ n, r₁ n ∈ Ico (0 : ℝ) 1) (hr₂ : ∀ n, r₂ n ∈ Ico (0 : ℝ) 1)
     (hr₁1 : Tendsto r₁ atTop (𝓝 1)) (hr₂1 : Tendsto r₂ atTop (𝓝 1))
     (ha : ∀ n, ∀ z ∈ torus (r₁ n) (r₂ n), h z ≠ 0)
     (hb : ∃ M : ℕ, ∀ n, ∀ z ∈ torus (r₁ n) (r₂ n),
       zeroCount (fun w ↦ h (w, z.2)) (r₁ n) + zeroCount (fun w ↦ h (z.1, w)) (r₂ n) ≤ M)
     (hc : ∃ A : ℝ, ∀ n, torusAverage (fun z ↦ Real.log ‖h z‖) (r₁ n) (r₂ n) ≤ A) :
     ∃ f : ℂ × ℂ → ℂ, DifferentiableOn ℂ f (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ × ℂ) 1, ‖f z‖ ≤ 1) ∧
-      SameDivisorOn f h (ball 0 1) := by
-  sorry
+      SameDivisorOn f h (ball 0 1)
 
 end COC
 ```
@@ -287,8 +258,8 @@ One sentence each:
 - `polydisc ρ₁ ρ₂ = D_{ρ₁} × D_{ρ₂}`, with `mem_polydisc` (simp) and `isOpen_polydisc`.
 - `dilate ρ₁ ρ₂ (w₁, w₂) = (ρ₁ w₁, ρ₂ w₂)`; `dilate_apply` (simp, `rfl`), `differentiable_dilate`,
   `dilate_dilate_inv` (`dilate ρ₁ ρ₂ ∘ dilate ρ₁⁻¹ ρ₂⁻¹ = id` for `ρ_i ≠ 0`).
-- `torus_eq_prod`, `isCompact_torus`, `torus_subset_ball`: the torus is a product of two circles, compact, and inside
-  `ball 0 R` when both radii are `< R` (sup norm).
+- (`torus_eq_prod`, `isCompact_torus`, `torus_subset_ball` were local duplicates of the `Basic.lean` lemmas of the same
+  names; removed in the quality pass, the `COC.*` versions of M00 are used.)
 - `exists_pos_le_norm`: a continuous function without zeros on a compact set is `≥ c > 0` there (used on the tori
   `T_{r¹_m} × T_{r²_m}`).
 - `mem_thickening_torus_one`, `exists_annuli_ne_zero`: the zero-free product of annuli around `T²` for the dilated
@@ -460,7 +431,6 @@ and fix whatever upstream renaming happened.
 | Helper | Uses | ≈ lines |
 |---|---|---|
 | `mem_polydisc`, `isOpen_polydisc`, `dilate_apply`, `differentiable_dilate`, `dilate_dilate_inv` | `simp`, `IsOpen.prod`, `fun_prop` | 10 |
-| `torus_eq_prod`, `isCompact_torus`, `torus_subset_ball` | `isCompact_sphere`, `IsCompact.prod`, `Prod.norm_def` | 8 |
 | `exists_pos_le_norm` | `IsCompact.exists_isMinOn`, `ContinuousOn.norm` | 5 |
 | `mem_thickening_torus_one` | `mem_thickening_iff`, `Prod.dist_eq`, `Complex.norm_real`, `abs_div`, `field_simp` | 15 |
 | `exists_annuli_ne_zero` | `ContinuousOn.isOpen_inter_preimage`, `IsCompact.exists_thickening_subset_open` | 22 |

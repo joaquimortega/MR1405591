@@ -86,7 +86,7 @@ theorem lemma2 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1))
   (`0 ≤ s < 1`) meets the zero set (take `z₂ = ±s`, resp. `z₁ = ±s`), while the curve `η₁ = η₂ = r e^K + (1 − r e^K)t`
   avoids it; so any monotone comparison of `T_r × T_r` with a curve torus passes through tori meeting the zeros. The
   `max … 0` in `torusAverage_log_norm_le` avoids the hard lower bound (`log |h| ∈ L¹` on *every* torus, needed for
-  `OneVar/TorusMean.lean`'s general `torusAverage_log_norm_mono`): only the integrability of the inner mean that is
+  the planned `OneVar/TorusMean.lean`, not built): only the integrability of the inner mean that is
   already known, plus Tonelli, is used.
 
 Helper statements. Used from other modules (not restated; `Lemma2/Jensen.lean` imports `Basic.lean` and
@@ -147,7 +147,7 @@ theorem torusAverage_swap_of_integrableOn {u : ℂ × ℂ → ℝ} {r₁ r₂ : 
       (Ioc 0 (2 * π) ×ˢ Ioc 0 (2 * π))) :
     torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁
 
-theorem torusAverage_swap_of_continuous {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ}
+theorem torusAverage_swap_of_continuous_param {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ}
     (hu : Continuous (fun θ : ℝ × ℝ ↦ u (torusParam r₁ r₂ θ))) :
     torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁
 
@@ -359,15 +359,15 @@ continuous_fst |>.prodMk ((continuous_circleMap 0 r₂).comp continuous_snd)`). 
 **B5 `torusAverage_eq_intervalIntegral`.** `simp only [torusAverage, Real.circleAverage_def, smul_eq_mul, torusParam]`
 (definitional).
 
-**B6 `torusAverage_swap_of_integrableOn`** (Fubini; `Basic.lean` has the continuous-integrand version
-`torusAverage_swap (hr₁ hr₂) (hu : ContinuousOn u (torus r₁ r₂))`). Rewrite both sides with B5. On the right,
+**B6 `torusAverage_swap_of_integrableOn`** (Fubini; the general `torusAverage_swap` planned for `Basic.lean` was not built, see
+Implementation notes). Rewrite both sides with B5. On the right,
 `u ((torusParam r₂ r₁ (θ₂, θ₁)).swap) = u (torusParam r₁ r₂ (θ₁, θ₂))` (`Prod.swap_prod_mk`, `rfl`). Pull the constants
 out of the outer integrals (`intervalIntegral.integral_const_mul`), then
 `MeasureTheory.intervalIntegral_intervalIntegral_swap` with `F θ₁ θ₂ := u (torusParam r₁ r₂ (θ₁, θ₂))`; its hypothesis
 `IntegrableOn F.uncurry (uIoc 0 (2π) ×ˢ uIoc 0 (2π))` is `hu` after `uIoc_of_le (by positivity)` (`F.uncurry` is
 definitionally `fun θ ↦ u (torusParam r₁ r₂ θ)`). Tested proof in the Appendix.
 
-**B7 `torusAverage_swap_of_continuous`.** `hu.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)`
+**B7 `torusAverage_swap_of_continuous_param`.** `hu.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)`
 (`ContinuousOn.integrableOn_compact`), then `.mono_set (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)`; apply B6.
 
 **B8 `circleIntegrable_circleAverage_of_continuous`.** Unfold `CircleIntegrable` (`circleIntegrable_def`): we need
@@ -781,8 +781,8 @@ C5, C8:
 
 Proofs are the referee's compiled ones (`scratch/rv3/`), with these deviations:
 * `torusAverage_swap_of_continuous` (B7) was renamed `torusAverage_swap_of_continuous_param` and kept as a helper in
-  `Lemma2/Torus.lean` (proved from `torusAverage_swap_of_integrableOn`), to avoid depending on the unproved
-  `Basic.torusAverage_swap`.
+  `Lemma2/Torus.lean` (proved from `torusAverage_swap_of_integrableOn`); there is no `Basic.torusAverage_swap`
+  (the general swap lemma and `OneVar/TorusMean.lean` of M00 §4 were not built).
 * B11, B12, B19: the explicit-`u`, separate-`have` forms of the rv3 glue are used (the literal transcription times
-  out); C6 is the no-positivity version of `reviews/rv3_M05-M06.md`.
+  out); C6 is the no-positivity version of the referee's review of M05–M06.
 * Flexible `simp` in A2 replaced by `min_le_iff.2`/`le_max_iff.2`; two unused `set ... with` names removed.

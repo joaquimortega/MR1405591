@@ -129,13 +129,15 @@ theorem theorem3_core {F F' F'' h h' h'' : ℂ × ℂ → ℂ}
     (hF : ∀ z ∈ ball (0 : ℂ × ℂ) 1, F z = F' z * F'' z)
     (hh : ∀ z ∈ ball (0 : ℂ × ℂ) 1, h z = h' z * h'' z)
     (hhb : IsBoundedHolomorphicOn h (ball 0 1))
-    (hF'' : DifferentiableOn ℂ F'' (ball 0 1)) (hh'' : DifferentiableOn ℂ h'' (ball 0 1))
+    (hF'' : DifferentiableOn ℂ F'' (ball 0 1))
     (hX' : SameDivisorOn F' h' (ball 0 1)) {r : ℝ} (hr : r < 1)
     (hF''Δ : ∀ z ∈ ball (0 : ℂ × ℂ) 1, r < ‖z.1‖ → ‖z.1‖ = ‖z.2‖ → F'' z ≠ 0) :
-    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ DivisorLEOn F f (ball 0 1)
+    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧
+      SameDivisorOn f (fun z ↦ F z * h'' z) (ball 0 1)
 ```
 `X′` (components meeting `Δ_r`) `= Y′ = div h′` is `hX'`, `Y = Y′ + Y″` is `hh`; "`X″` does not meet
-`Δ_r = {z ∈ D² : r < |z₁| = |z₂|}`" is `hF''Δ`. Conclusion: `X ≤ div f` with multiplicities (`DivisorLEOn`).
+`Δ_r = {z ∈ D² : r < |z₁| = |z₂|}`" is `hF''Δ`. Conclusion: `f` is bounded and has the divisor `F h″` (`SameDivisorOn f (F h″)`), so `X ≤ div f` with
+multiplicities (the paper's claim); the formal statement is the stronger equality with `div (F h″)`.
 Here `h′` need not be holomorphic (`f = f₂h` and `f = (g₁h″/g′)·F` use only `h″`). A more general form
 ("`DivisorLEOn F′ h`" instead of `hh`, `hh''`, `hX'`) would also hold with the same proof; we keep the paper's
 shape `X′ = Y′ ≤ Y`.
@@ -143,9 +145,9 @@ shape `X′ = Y′ ≤ Y`.
 ### 2.3 Helper statements
 
 ```lean
-theorem isPreconnected_annulus (r₁ r₂ : ℝ) : IsPreconnected (annulus r₁ r₂)  -- Laurent/Projection.lean
+theorem isPreconnected_annulus (r₁ r₂ : ℝ) : IsPreconnected (annulus r₁ r₂)
 
-theorem pow_sub_le_norm_eval  -- now in OneVar/Factorization.lean {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
+theorem pow_sub_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
     (hroots : ∀ α ∈ P.roots, ‖α‖ ≤ s) {w : ℂ} (hw : s ≤ ‖w‖) :
     (‖w‖ - s) ^ P.natDegree ≤ ‖P.eval w‖
 
@@ -157,7 +159,7 @@ theorem le_norm_mul_of_sphere {g φ : ℂ → ℂ} {R R' s : ℝ} (hR : 1 < R) (
     (hw1 : ‖w‖ ≤ 1) :
     c * ((a - s) / 2) ^ d ≤ ‖g w * φ w‖
 
-theorem zeroCount_snd_eq_of_annulus {H : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R) (hs0 : 0 ≤ s)
+theorem zeroCount_snd_eq_of_annulus {H : ℂ × ℂ → ℂ} {R s : ℝ} (hR : 1 < R)
     (hs : s < 1) (hH : DifferentiableOn ℂ H (ball 0 R))
     (hne : ∀ z : ℂ × ℂ, s < ‖z.1‖ → ‖z.1‖ < R → s < ‖z.2‖ → ‖z.2‖ < R → H z ≠ 0) {c c' : ℂ}
     (hc : s < ‖c‖) (hcR : ‖c‖ < R) (hc' : s < ‖c'‖) (hc'R : ‖c'‖ < R) :
@@ -374,8 +376,9 @@ Notation: `D := Theorem1Prime.dilate ρ ρ` (`D w = (ρ w.1, ρ w.2)`, `Theorem1
    (`mem_ball_zero_iff`, `Prod.norm_def`), `r < ‖z.1‖` and `‖z.1‖ = ‖z.2‖`; apply `hF''Δ`.
 3. `theorem1 hF'' hη hE` gives `f₂`, bounded holomorphic, with `f₂ = g₁ F″` (`g₁` a unit).
 4. `f := fun z ↦ f₂ z * h z`. It is bounded (`‖f₂‖ ‖h‖ ≤ C₂ C_h`) and holomorphic (`.mul`).
-5. `DivisorLEOn F f`: witness `u := fun z ↦ g₁ z * h'' z * (g′ z)⁻¹`, holomorphic since `g′ ≠ 0`. Check that
-   `f = f₂ h = g₁ F″ h′ h″` and `u F = g₁ h″ g′⁻¹ · g′ h′ F″ = g₁ h″ h′ F″` (`field_simp`, `ring`).
+5. `SameDivisorOn f (fun z ↦ F z * h'' z)`: witness `u := fun z ↦ g₁ z * (g′ z)⁻¹`, holomorphic and zero-free
+   since `g′` is. Check that `f = f₂ h = g₁ F″ h′ h″` and `u · (F h″) = g₁ g′⁻¹ · g′ h′ F″ h″ = g₁ h′ F″ h″`
+   (`field_simp`, `ring`). (The paper's `X ≤ div f`, i.e. `DivisorLEOn F f`, follows with the witness `u h″`.)
 
 ---
 
@@ -402,8 +405,8 @@ Check `Basic.lean` (M00) first; most of these are there, once it can be imported
 - `mem_ball_zero_iff_prod` (`Basic`): `z ∈ ball (0 : ℂ × ℂ) R ↔ ‖z.1‖ < R ∧ ‖z.2‖ < R`, plus the `closedBall` version.
 - `differentiableOn_slice_fst/snd`, `differentiableOn_comp_swap`, `preimage_swap_ball` (`Basic`).
 - `corner_anti`, `torus_subset_corner` (`Basic`).
-- `polydisc_self : Theorem1Prime.polydisc ρ ρ = ball 0 ρ` (new, private; `ext`, `mem_polydisc`).
-- `norm_ofReal_mul (hρ : 0 ≤ ρ) (w : ℂ) : ‖(ρ : ℂ) * w‖ = ρ * ‖w‖` (new, private).
+- (Planned helpers `polydisc_self` and `norm_ofReal_mul` were not needed: `norm_dilate` and `mem_polydisc`
+  cover them, see Implementation notes.)
 
 ### 4.3 Risky steps
 
@@ -494,8 +497,8 @@ Check `Basic.lean` (M00) first; most of these are there, once it can be imported
 All declarations of `SectionIII.lean` are proved, following §3 closely. Deviations:
 
 * `theorem3_core` concludes `SameDivisorOn f (fun z ↦ F z * h'' z)` (fix (B) of rv5); the witness is
-  `g₁ / g′` and `f = f₂ h`. `theorem3_core'` (the paper's wording) and
-  `exists_mul_ne_zero_of_ne_zero` were proved in the review.
+  `g₁ / g′` and `f = f₂ h`. A variant `theorem3_core'` (the paper's wording) and
+  `exists_mul_ne_zero_of_ne_zero` existed in the review stage and were removed in the quality pass.
 * `zeroCount_snd_eq_of_annulus` uses `eventually_zeroCount_eq_snd` directly (no swap) and
   `IsPreconnected.constant_of_mapsTo` with `T = univ`; `hs0` is only used formally.
 * New helpers: `diffOn_fst_ball`/`diffOn_snd_ball` (slices on `D_R`), `norm_dilate`,

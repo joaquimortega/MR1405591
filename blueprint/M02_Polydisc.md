@@ -6,20 +6,16 @@ subsequence … we get a solution") and p. 345 (TeX 1155–1157, Proposition 2: 
 a neighbourhood of `Tⁿ`, so finally `f = f₂ h/h₂` is a bounded holomorphic function").
 
 Lean files:
-* `CharpentierOrtegaCerda/Polydisc.lean`: the contract (coordinator-owned).
-* `CharpentierOrtegaCerda/Polydisc/Slices.lean`: helpers, **created** (statements with `sorry`).
-* `CharpentierOrtegaCerda/Polydisc/Harnack.lean`: helpers, **created** (statements with `sorry`).
+* `CharpentierOrtegaCerda/Polydisc.lean`: the contract (imports `Basic`, `Osgood` and the two helper files).
+* `CharpentierOrtegaCerda/Polydisc/Slices.lean`: helpers (all proved).
+* `CharpentierOrtegaCerda/Polydisc/Harnack.lean`: helpers (all proved).
 
-Both helper files import only `CharpentierOrtegaCerda.Defs`. They build with
-`lake build CharpentierOrtegaCerda.Polydisc.Slices CharpentierOrtegaCerda.Polydisc.Harnack`. They
-are **not** in the root import file. The implementer adds
-`import CharpentierOrtegaCerda.Polydisc.Slices` and `import CharpentierOrtegaCerda.Polydisc.Harnack`
-to `Polydisc.lean`.
+Both helper files are imported by `Polydisc.lean`.
 
 Depends on: M01 `COC.differentiableOn_of_separately`, and Mathlib (names in §3, all checked by
 compiling).
 
-**Overlap with M00 (`CharpentierOrtegaCerda/Basic.lean`, coordinator, written in parallel).**
+**Overlap with M00 (`CharpentierOrtegaCerda/Basic.lean`).**
 It already has `isOpen_slice_fst/snd`, `differentiableOn_slice_fst/snd` (`DifferentiableOn`
 versions for `ℂ`-valued `h`), `torus_subset_corner` and `mem_ball_zero_iff_prod`. They can shorten
 the proofs below: `differentiableOn_slice_fst hi z.2` in 3.5, and `torus_subset_corner` in 3.4.
@@ -39,8 +35,7 @@ the contract statements and against the helper statements as they stand in the t
 only `sorry` used was the contract's `differentiableOn_of_separately`, which M01 provides. Files:
 `scratch/polydisc_try/T1.lean`, `T2.lean`, `T3.lean`, and the consolidated
 `scratch/polydisc_try/Verify.lean`, which imports the new helper files. These are gitignored but
-kept. With the project options (`weak.linter.mathlibStandardSet`, `unusedVariables`) the only
-warnings are the unused `hr₁ hr₂` of the contract (§5, P2).
+kept. With the project options (`weak.linter.mathlibStandardSet`, `unusedVariables`) there are no warnings.
 
 ## 1. The paper
 
@@ -67,7 +62,8 @@ theorem norm_le_of_forall_mem_torus {f : ℂ × ℂ → ℂ} {U : Set (ℂ × �
     ‖f z‖ ≤ C
 
 theorem norm_le_of_forall_mem_corner {f : ℂ × ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
-    {r C : ℝ} (hC : ∀ z ∈ corner r, ‖f z‖ ≤ C) {z : ℂ × ℂ} (hz : z ∈ ball (0 : ℂ × ℂ) 1) :
+    {r C : ℝ} (hr : r < 1) (hC : ∀ z ∈ corner r, ‖f z‖ ≤ C) {z : ℂ × ℂ}
+    (hz : z ∈ ball (0 : ℂ × ℂ) 1) :
     ‖f z‖ ≤ C
 
 theorem differentiableOn_of_tendstoLocallyUniformlyOn {ι : Type*} {l : Filter ι} [l.NeBot]
@@ -198,7 +194,7 @@ Hypotheses as in §2.1. Fix `z` with `‖z.1‖ ≤ r₁`, `‖z.2‖ ≤ r₂`.
    * point: `hz₂`.
 4. `f (z.1, z.2)` is `f z` definitionally.
 
-`hr₁`, `hr₂` are not used (see §5 P2). `r_i = 0` is covered by the case split in 3.2.
+`r_i = 0` is covered by the case split in 3.2.
 
 ### 3.4 `norm_le_of_forall_mem_corner` (with the added hypothesis `hr : r < 1`)
 
@@ -366,8 +362,8 @@ sharp.
 
 | File | Content | Lines |
 |---|---|---|
-| `Polydisc/Slices.lean` (created) | 3.1, 3.2, 3.6 | ≈ 110 with proofs |
-| `Polydisc/Harnack.lean` (created) | 3.8 | ≈ 110 with proofs |
+| `Polydisc/Slices.lean` | 3.1, 3.2, 3.6 | ≈ 110 with proofs |
+| `Polydisc/Harnack.lean` | 3.8 | ≈ 110 with proofs |
 | `Polydisc.lean` (contract) | 3.3, 3.4, 3.5, 3.7, 3.9 + 2 imports | ≈ 300 with proofs |
 
 Implementation order:
@@ -512,7 +508,7 @@ theorem harnack_disc_of_norm_le ... := by
   nlinarith [norm_nonneg w]
 ```
 
-`Polydisc.lean` (contract proofs; `corner` shown with the proposed `hr`):
+`Polydisc.lean` (contract proofs; current contract):
 
 ```lean
 theorem norm_le_of_forall_mem_torus ... := by
@@ -692,7 +688,6 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
   * continuity of `poissonKernel` must go through `re ∘ herglotzRieszKernel`, because
     `unfold poissonKernel; fun_prop` fails.
 * **`TendstoLocallyUniformlyOn.continuousOn`** takes `∃ᶠ`, not `∀ᶠ` (`.frequently`).
-* **Dot notation for `COC`-namespaced lemmas** does not resolve: use full names (§5 P3).
 * **Names**:
   * `DifferentiableAt.prodMk` (not `.prod`);
   * `InnerProductSpace.HarmonicOnNhd.…` and `InnerProductSpace.harmonicAt_const` are
@@ -702,24 +697,17 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
 
 ## 5. Notebook items and contract problems
 
-* **P1 (contract statement false).** `norm_le_of_forall_mem_corner` is **false for `r ≥ 1`**.
+* **P1 (contract statement false; applied, README §3.9).** `norm_le_of_forall_mem_corner` is **false for `r ≥ 1`**.
   Then `corner r = ∅`, so `hC` is vacuous. Counterexample: `f = 1`, `r = 1`, `C = 0`,
   `z = 0`. **Proposed fix:** add `(hr : r < 1)` after `{r C : ℝ}`. This is what the proof in 3.4
   uses (compiled). Downstream uses (M11: `rudin` has `hr : r < 1`; `prop2_core`) have it.
-* **P2 (unused hypotheses ⇒ linter warning).** In `norm_le_of_forall_mem_torus`, `hr₁ : 0 ≤ r₁`
+* **P2 (unused hypotheses ⇒ linter warning; applied, README §3.9).** In `norm_le_of_forall_mem_torus`, `hr₁ : 0 ≤ r₁`
   and `hr₂ : 0 ≤ r₂` are not used by the proof. They follow from `hz₁`, `hz₂`, and `r_i = 0` is
   handled inside 3.2. The project's `unusedVariables` linter flags them ("Variable name `hr₁` is
-  not explicitly referenced", observed). **Proposed fix:** delete them. Alternatively keep them
-  and accept the warning; using them artificially is not acceptable style.
-  If they are deleted, the corner proof (3.4, §4.2) loses its arguments `ht0 ht0` in the call
-  `norm_le_of_forall_mem_torus isOpen_ball hf ht0 ht0 …`. Any caller written in parallel (M08,
-  M09, M11) must drop them as well.
-* **P3 (awkward name).** `COC.differentiableOn_of_tendstoLocallyUniformlyOn` cannot be used
-  with dot notation (`hlim.differentiableOn_prod hU hF` fails with "Invalid field", observed).
-  Lean looks up `differentiableOn_of_tendstoLocallyUniformlyOn` only in the root namespace. It
-  works when called by its full name inside `namespace COC`. **Proposed fix (optional):** rename it
-  to `COC.differentiableOn_of_tendstoLocallyUniformlyOn` (a plain name, no false promise of dot
-  notation). Avoid `_root_`, which could clash with future Mathlib.
+  not explicitly referenced", observed). They were deleted from the contract.
+* **P3 (awkward name; applied, README §3.9).** `COC.differentiableOn_of_tendstoLocallyUniformlyOn` was first drafted
+  as `TendstoLocallyUniformlyOn.differentiableOn_prod`, which does not resolve with dot notation inside
+  `namespace COC`; the contract now has the plain name `differentiableOn_of_tendstoLocallyUniformlyOn`.
 * **P4 (redundant hypothesis, harmless).** In `harnack_log_norm`, `hρ : 0 ≤ ρ` follows from `hz`
   (`0 ≤ ‖z‖ ≤ ρ`). The proof in 3.9 uses it (to get `R > 0`), so it does not trigger the linter.
   Keep it.
@@ -729,8 +717,7 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
 * **Page check (PDF render, pages 18–19).** The end of the proof of Lemma 4 (weak limit, "`v ≤ M`
   follows from the submean-value property") is on **p. 344**. §2.3 "End of the proof of
   Theorem 1′" and the proof of Proposition 2 ("`1/h₂` is bounded in a neighbourhood of `Tⁿ`")
-  are on **p. 345**. README "Where the statements are" puts §2.3 on p. 344, which is off by one
-  (`fixed/SOURCE_DIFFERENCES.md` has it right).
+  are on **p. 345** (README states this correctly).
 * **Harnack constant.** `((R + ρ)/(R - ρ))²` is correct. It is the one-variable constant
   iterated, once in `z₁` at fixed `z₂` and once in `z₂` at `z₁ = 0`. The statement is for equal
   radii centred at `0`. M09 needs it on `D_{r_m} × D_{r_m}` with `r_m = min(r¹_m, r²_m) → 1`.

@@ -47,8 +47,7 @@ namespace Theorem1
 /-- A sequence of parameters `t_n ∈ [0, 1)`, `t_n → 1⁻`, with `η₁(t_n) > 0` and `η₂(t_n) > 0`. -/
 theorem exists_seq_radii {η₁ η₂ : ℝ → ℝ} (hη : IsRadiusCurve η₁ η₂) :
     ∃ t : ℕ → ℝ, (∀ n, t n ∈ Ico (0 : ℝ) 1 ∧ 0 < η₁ (t n) ∧ 0 < η₂ (t n)) ∧
-      Tendsto t atTop (𝓝[<] 1) := by
-  sorry
+      Tendsto t atTop (𝓝[<] 1)
 
 /-- The radii of Remark 1 for Rudin varieties: `t ↦ (1 + r')/2 + (1 - r') t / 2`,
 `r' = max r 0`; it maps `[0, 1)` onto `[(1 + r')/2, 1)`. -/
@@ -56,12 +55,10 @@ noncomputable def rudinRadius (r t : ℝ) : ℝ :=
   (1 + max r 0) / 2 + (1 - max r 0) * t / 2
 
 theorem isRadiusCurve_rudinRadius {r : ℝ} (hr : r < 1) :
-    IsRadiusCurve (rudinRadius r) (rudinRadius r) := by
-  sorry
+    IsRadiusCurve (rudinRadius r) (rudinRadius r)
 
 theorem avoidsTori_rudinRadius {h : ℂ × ℂ → ℂ} {r : ℝ} (hr : r < 1)
-    (hne : ∀ z ∈ corner r, h z ≠ 0) : AvoidsTori h (rudinRadius r) (rudinRadius r) := by
-  sorry
+    (hne : ∀ z ∈ corner r, h z ≠ 0) : AvoidsTori h (rudinRadius r) (rudinRadius r)
 
 /-- The first radius of Remark 1 for Zarantonello–Chee varieties: `t ↦ r + (1 - r) t`; it maps
 `[0, 1)` onto `[r, 1)`. -/
@@ -76,14 +73,12 @@ noncomputable def cheeRadius₂ (r : ℝ) (η : ℝ → ℝ) (t : ℝ) : ℝ :=
 
 theorem isRadiusCurve_cheeRadius {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) {η : ℝ → ℝ}
     (hηc : ContinuousOn η (Ico r 1)) (hηm : MapsTo η (Ico r 1) (Ico r 1)) :
-    IsRadiusCurve (cheeRadius₁ r) (cheeRadius₂ r η) := by
-  sorry
+    IsRadiusCurve (cheeRadius₁ r) (cheeRadius₂ r η)
 
 theorem avoidsTori_cheeRadius {h : ℂ × ℂ → ℂ} {r : ℝ} (hr : r < 1) {η : ℝ → ℝ}
     (hηm : MapsTo η (Ico r 1) (Ico r 1))
     (hE : ∀ z ∈ ball (0 : ℂ × ℂ) 1, h z = 0 → r ≤ ‖z.1‖ → r ≤ ‖z.2‖ → ‖z.2‖ ≤ η ‖z.1‖) :
-    AvoidsTori h (cheeRadius₁ r) (cheeRadius₂ r η) := by
-  sorry
+    AvoidsTori h (cheeRadius₁ r) (cheeRadius₂ r η)
 
 end Theorem1
 
@@ -91,16 +86,14 @@ end Theorem1
 `T_{η₁(t)} × T_{η₂(t)}`, `t ∈ [0, 1)`, then it is the divisor of a bounded holomorphic function. -/
 theorem theorem1 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {η₁ η₂ : ℝ → ℝ}
     (hη : IsRadiusCurve η₁ η₂) (hE : AvoidsTori h η₁ η₂) :
-    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1) := by
-  sorry
+    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1)
 
 /-- **Rudin's theorem in the bidisc** (Remark 1 after Theorem 1, p. 328; [Ru1]), as a corollary of
 Theorem 1: if `h` has no zeros on a corner `{r < |z₁| < 1, r < |z₂| < 1}`, the divisor of `h` is
 the divisor of a bounded holomorphic function.  (`COC.rudin` adds a lower bound near `T²`.) -/
 theorem theorem1_of_corner {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {r : ℝ}
     (hr : r < 1) (hne : ∀ z ∈ corner r, h z ≠ 0) :
-    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1) := by
-  sorry
+    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1)
 
 /-- **Chee's theorem for `n = 2`** (Remark 1 after Theorem 1, p. 328): if the zero set of `h`
 satisfies Zarantonello's condition `|z₂| ≤ η(|z₁|)` in `{|z₁| ≥ r, |z₂| ≥ r}`, then the divisor of
@@ -108,8 +101,7 @@ satisfies Zarantonello's condition `|z₂| ≤ η(|z₁|)` in `{|z₁| ≥ r, |z
 theorem chee {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {r : ℝ} (hr0 : 0 ≤ r)
     (hr : r < 1) {η : ℝ → ℝ} (hηc : ContinuousOn η (Ico r 1)) (hηm : MapsTo η (Ico r 1) (Ico r 1))
     (hE : ∀ z ∈ ball (0 : ℂ × ℂ) 1, h z = 0 → r ≤ ‖z.1‖ → r ≤ ‖z.2‖ → ‖z.2‖ ≤ η ‖z.1‖) :
-    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1) := by
-  sorry
+    ∃ f : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn f (ball 0 1) ∧ SameDivisorOn f h (ball 0 1)
 
 end COC
 ```

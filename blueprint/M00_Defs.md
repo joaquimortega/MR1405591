@@ -3,8 +3,8 @@
 Paper: pp. 327–328 (TeX 74–193), with the uses of the notions in Lemmas 1–2 (p. 331–333, TeX
 310–479) and Theorem 1′ (p. 334, TeX 486–508). Lean files: `CharpentierOrtegaCerda/Defs.lean`
 (coordinator-owned, not edited), `CharpentierOrtegaCerda/Basic.lean` (new, API of §4),
-`CharpentierOrtegaCerda/OneVar/TorusMean.lean` (new, §4.7). Depends on: Mathlib only (`TorusMean`
-also on M03 helpers). Used by: every module.
+(API of §4; the planned `OneVar/TorusMean.lean` of §4.7 was not built). Depends on: Mathlib only.
+Used by: every module.
 
 ## 1. The paper's notions
 
@@ -111,7 +111,7 @@ def torusAverage (u : ℂ × ℂ → ℝ) (r₁ r₂ : ℝ) : ℝ :=
   Real.circleAverage (fun w₁ ↦ Real.circleAverage (fun w₂ ↦ u (w₁, w₂)) 0 r₂) 0 r₁
 ```
 `∫_{T_{r₁}×T_{r₂}} u dσ` (normalized Haar measure). Faithful by Fubini whenever `u` is integrable on
-the torus: for continuous `u` (`torusAverage_swap` below), and for `u = log|h|`, `h ≢ 0` holomorphic
+the torus: for continuous `u` (the swap lemma of M06, `torusAverage_swap_of_integrableOn`), and for `u = log|h|`, `h ≢ 0` holomorphic
 (integrable on every torus — the psh fact discussed in §4.7).
 
 ```lean
@@ -173,47 +173,32 @@ Values of `η_i` outside `[0,1)` are irrelevant.
 ## 4. Basic API (`CharpentierOrtegaCerda/Basic.lean`, imports `Defs`)
 
 All statements compile (`lake build CharpentierOrtegaCerda.Basic`); copied verbatim from the Lean
-file, each preceded by `-- ✓ proved` or `-- sorry` (proof indicated below, each 1–30 lines).
+file (all proved; the proof sketches below were the plan, the Implementation notes record deviations).
 
 ### 4.1 Sup norm
 ```lean
--- ✓ proved
 theorem mem_ball_zero_iff_prod {z : ℂ × ℂ} {R : ℝ} :
     z ∈ ball (0 : ℂ × ℂ) R ↔ ‖z.1‖ < R ∧ ‖z.2‖ < R
--- ✓ proved
 theorem mem_closedBall_zero_iff_prod {z : ℂ × ℂ} {R : ℝ} :
     z ∈ closedBall (0 : ℂ × ℂ) R ↔ ‖z.1‖ ≤ R ∧ ‖z.2‖ ≤ R
--- ✓ proved
 theorem ball_zero_eq_prod (R : ℝ) : ball (0 : ℂ × ℂ) R = ball (0 : ℂ) R ×ˢ ball (0 : ℂ) R
 ```
 
 ### 4.2 Tori and corners
 ```lean
--- ✓ proved
 theorem mem_torus {z : ℂ × ℂ} {r₁ r₂ : ℝ} : z ∈ torus r₁ r₂ ↔ ‖z.1‖ = r₁ ∧ ‖z.2‖ = r₂
--- ✓ proved
 theorem torus_eq_prod (r₁ r₂ : ℝ) : torus r₁ r₂ = sphere (0 : ℂ) r₁ ×ˢ sphere (0 : ℂ) r₂
--- ✓ proved
 theorem isCompact_torus (r₁ r₂ : ℝ) : IsCompact (torus r₁ r₂)
--- ✓ proved
 theorem isClosed_torus (r₁ r₂ : ℝ) : IsClosed (torus r₁ r₂)
--- ✓ proved
 theorem torus_nonempty {r₁ r₂ : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) : (torus r₁ r₂).Nonempty
--- ✓ proved
 theorem torus_subset_ball {r₁ r₂ R : ℝ} (h₁ : r₁ < R) (h₂ : r₂ < R) :
     torus r₁ r₂ ⊆ ball (0 : ℂ × ℂ) R
--- ✓ proved
 theorem torus_subset_closedBall {r₁ r₂ R : ℝ} (h₁ : r₁ ≤ R) (h₂ : r₂ ≤ R) :
     torus r₁ r₂ ⊆ closedBall (0 : ℂ × ℂ) R
--- ✓ proved
 theorem preimage_swap_torus (r₁ r₂ : ℝ) : Prod.swap ⁻¹' torus r₁ r₂ = torus r₂ r₁
--- sorry
 theorem isOpen_corner (r : ℝ) : IsOpen (corner r)
--- ✓ proved
 theorem corner_subset_ball (r : ℝ) : corner r ⊆ ball (0 : ℂ × ℂ) 1
--- ✓ proved
 theorem corner_anti {r r' : ℝ} (h : r ≤ r') : corner r' ⊆ corner r
--- ✓ proved
 theorem torus_subset_corner {r r₁ r₂ : ℝ} (h₁ : r < r₁) (h₁' : r₁ < 1) (h₂ : r < r₂)
     (h₂' : r₂ < 1) : torus r₁ r₂ ⊆ corner r
 ```
@@ -223,25 +208,19 @@ continuous_fst)` etc., combined with `IsOpen.inter` (after `show corner r = {…
 
 ### 4.3 Slices and the swap
 ```lean
--- ✓ proved
 theorem isOpen_slice_fst {U : Set (ℂ × ℂ)} (hU : IsOpen U) (c : ℂ) :
     IsOpen {w : ℂ | (w, c) ∈ U}
--- ✓ proved
 theorem isOpen_slice_snd {U : Set (ℂ × ℂ)} (hU : IsOpen U) (c : ℂ) :
     IsOpen {w : ℂ | (c, w) ∈ U}
--- ✓ proved
 theorem differentiableOn_slice_fst {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hh : DifferentiableOn ℂ h U) (c : ℂ) :
     DifferentiableOn ℂ (fun w ↦ h (w, c)) {w : ℂ | (w, c) ∈ U}
--- ✓ proved
 theorem differentiableOn_slice_snd {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hh : DifferentiableOn ℂ h U) (c : ℂ) :
     DifferentiableOn ℂ (fun w ↦ h (c, w)) {w : ℂ | (c, w) ∈ U}
--- ✓ proved
 theorem differentiableOn_comp_swap {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hh : DifferentiableOn ℂ h U) :
     DifferentiableOn ℂ (fun z : ℂ × ℂ ↦ h z.swap) (Prod.swap ⁻¹' U)
--- ✓ proved
 theorem preimage_swap_ball (R : ℝ) : Prod.swap ⁻¹' ball (0 : ℂ × ℂ) R = ball 0 R
 ```
 Statements about second-variable slices follow from first-variable ones applied to
@@ -250,56 +229,39 @@ see `eventually_zeroCount_eq_snd` in `OneVar/LocalConstancy.lean`, a one-line te
 
 ### 4.4 Bounded holomorphic functions and divisors
 ```lean
--- ✓ proved
 theorem IsBoundedHolomorphicOn.differentiableOn {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hf : IsBoundedHolomorphicOn f U) : DifferentiableOn ℂ f U
--- ✓ proved
 theorem IsBoundedHolomorphicOn.mono {f : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)}
     (hf : IsBoundedHolomorphicOn f U) (hVU : V ⊆ U) : IsBoundedHolomorphicOn f V
--- ✓ proved
 theorem isBoundedHolomorphicOn_of_norm_le {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} {C : ℝ}
     (hf : DifferentiableOn ℂ f U) (hC : ∀ z ∈ U, ‖f z‖ ≤ C) : IsBoundedHolomorphicOn f U
--- sorry
 theorem IsBoundedHolomorphicOn.mul {f g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hf : IsBoundedHolomorphicOn f U) (hg : IsBoundedHolomorphicOn g U) :
     IsBoundedHolomorphicOn (fun z ↦ f z * g z) U
--- ✓ proved
 theorem SameDivisorOn.refl (f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : SameDivisorOn f f U
--- ✓ proved
 theorem SameDivisorOn.of_eqOn {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hfh : EqOn f h U) :
     SameDivisorOn f h U
--- sorry
 theorem SameDivisorOn.symm {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U) :
     SameDivisorOn h f U
--- sorry
 theorem SameDivisorOn.trans {f h k : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U)
     (hhk : SameDivisorOn h k U) : SameDivisorOn f k U
--- ✓ proved
 theorem SameDivisorOn.mono {f h : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U)
     (hVU : V ⊆ U) : SameDivisorOn f h V
--- sorry
 theorem SameDivisorOn.mul {f₁ f₂ h₁ h₂ : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (h₁₁ : SameDivisorOn f₁ h₁ U) (h₂₂ : SameDivisorOn f₂ h₂ U) :
     SameDivisorOn (fun z ↦ f₁ z * f₂ z) (fun z ↦ h₁ z * h₂ z) U
--- sorry
 theorem SameDivisorOn.unit_mul {f h g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hg : DifferentiableOn ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0) (hfh : SameDivisorOn f h U) :
     SameDivisorOn (fun z ↦ g z * f z) h U
--- sorry
 theorem SameDivisorOn.differentiableOn {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hfh : SameDivisorOn f h U) (hh : DifferentiableOn ℂ h U) : DifferentiableOn ℂ f U
--- ✓ proved
 theorem SameDivisorOn.eq_zero_iff {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hfh : SameDivisorOn f h U) {z : ℂ × ℂ} (hz : z ∈ U) : f z = 0 ↔ h z = 0
--- ✓ proved
 theorem SameDivisorOn.divisorLEOn {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hfh : SameDivisorOn f h U) : DivisorLEOn h f U
--- ✓ proved
 theorem DivisorLEOn.refl (h : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : DivisorLEOn h h U
--- sorry
 theorem DivisorLEOn.trans {h f k : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hhf : DivisorLEOn h f U)
     (hfk : DivisorLEOn f k U) : DivisorLEOn h k U
--- ✓ proved
 theorem DivisorLEOn.mono {h f : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)} (hhf : DivisorLEOn h f U)
     (hVU : V ⊆ U) : DivisorLEOn h f V
 ```
@@ -310,25 +272,18 @@ bound `max C₁ 0 * max C₂ 0` via `norm_mul`, `mul_le_mul`.
 
 ### 4.5 Zero counts
 ```lean
--- ✓ proved
 theorem zeroCount_of_nonpos (g : ℂ → ℂ) {ρ : ℝ} (hρ : ρ ≤ 0) : zeroCount g ρ = 0
--- ✓ proved
 theorem analyticOrderNatAt_eq_zero_of_ne_zero {g : ℂ → ℂ} {a : ℂ} (ha : g a ≠ 0) :
     analyticOrderNatAt g a = 0
--- ✓ proved
 theorem zeroCount_eq_of_forall_ne_zero {g : ℂ → ℂ} {ρ ρ' : ℝ} (hρρ' : ρ ≤ ρ')
     (hne : ∀ w : ℂ, ρ ≤ ‖w‖ → ‖w‖ < ρ' → g w ≠ 0) : zeroCount g ρ' = zeroCount g ρ
--- ✓ proved
 theorem zeroCount_eq_zero_of_forall_ne_zero {g : ℂ → ℂ} {ρ : ℝ}
     (hne : ∀ w : ℂ, ‖w‖ < ρ → g w ≠ 0) : zeroCount g ρ = 0
--- sorry
 theorem zeroCount_congr {g g' : ℂ → ℂ} {ρ : ℝ} (hgg' : ∀ w : ℂ, ‖w‖ < ρ → g w = g' w) :
     zeroCount g ρ = zeroCount g' ρ
--- sorry
 theorem zeroCount_mul_unit {g e : ℂ → ℂ} {ρ : ℝ} (hg : DifferentiableOn ℂ g (ball 0 ρ))
     (he : DifferentiableOn ℂ e (ball 0 ρ)) (he0 : ∀ w ∈ ball (0 : ℂ) ρ, e w ≠ 0) :
     zeroCount (fun w ↦ e w * g w) ρ = zeroCount g ρ
--- sorry
 theorem SameDivisorOn.zeroCount_slice_fst {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hh : DifferentiableOn ℂ h U) (hfh : SameDivisorOn f h U) {c : ℂ} {ρ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ < ρ → (w, c) ∈ U) :
@@ -345,49 +300,33 @@ theorem SameDivisorOn.zeroCount_slice_fst {f h : ℂ × ℂ → ℂ} {U : Set (�
 
 ### 4.6 Torus means
 ```lean
--- ✓ proved
 theorem torusAverage_const (a r₁ r₂ : ℝ) : torusAverage (fun _ ↦ a) r₁ r₂ = a
--- ✓ proved
 theorem torusAverage_zero_left (u : ℂ × ℂ → ℝ) (r₂ : ℝ) :
     torusAverage u 0 r₂ = Real.circleAverage (fun w ↦ u (0, w)) 0 r₂
--- ✓ proved
 theorem torusAverage_zero_right (u : ℂ × ℂ → ℝ) (r₁ : ℝ) :
     torusAverage u r₁ 0 = Real.circleAverage (fun w ↦ u (w, 0)) 0 r₁
--- ✓ proved
 theorem torusAverage_abs_radius (u : ℂ × ℂ → ℝ) (r₁ r₂ : ℝ) :
     torusAverage u |r₁| |r₂| = torusAverage u r₁ r₂
--- sorry
 theorem torusAverage_congr {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (huv : EqOn u v (torus |r₁| |r₂|)) :
     torusAverage u r₁ r₂ = torusAverage v r₁ r₂
--- ✓ proved
 theorem continuousOn_circleAverage_fst {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r : ℝ}
     (hu : ContinuousOn u (sphere (0 : ℂ) |r| ×ˢ K)) :
     ContinuousOn (fun c ↦ Real.circleAverage (fun w ↦ u (w, c)) 0 r) K
--- ✓ proved
 theorem continuousOn_circleAverage_snd {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r : ℝ}
     (hu : ContinuousOn u (K ×ˢ sphere (0 : ℂ) |r|)) :
     ContinuousOn (fun c ↦ Real.circleAverage (fun w ↦ u (c, w)) 0 r) K
--- sorry
 theorem torusAverage_mono {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂))
     (huv : ∀ z ∈ torus r₁ r₂, u z ≤ v z) : torusAverage u r₁ r₂ ≤ torusAverage v r₁ r₂
--- ✓ proved
 theorem torusAverage_le_of_forall_le {u : ℂ × ℂ → ℝ} {r₁ r₂ C : ℝ} (hr₁ : 0 ≤ r₁)
     (hr₂ : 0 ≤ r₂) (hu : ContinuousOn u (torus r₁ r₂)) (huC : ∀ z ∈ torus r₁ r₂, u z ≤ C) :
     torusAverage u r₁ r₂ ≤ C
--- sorry
 theorem torusAverage_add {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂)) :
     torusAverage (fun z ↦ u z + v z) r₁ r₂ = torusAverage u r₁ r₂ + torusAverage v r₁ r₂
--- sorry
 theorem torusAverage_sub {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂)) :
     torusAverage (fun z ↦ u z - v z) r₁ r₂ = torusAverage u r₁ r₂ - torusAverage v r₁ r₂
--- sorry
-theorem torusAverage_swap {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
-    (hu : ContinuousOn u (torus r₁ r₂)) :
-    torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁
--- sorry
 theorem torusAverage_log_norm_of_ne_zero {g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hg : DifferentiableOn ℂ g U) {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁ → ‖z.2‖ ≤ r₂ → z ∈ U)
@@ -405,12 +344,8 @@ Proofs.
   `ContinuousOn.circleIntegrable`; inner integrands are continuous on the inner circle. Then
   `Real.circleAverage_mono` (inner, pointwise), `Real.circleAverage_mono` (outer); resp.
   `Real.circleAverage_add` twice (with `Real.circleAverage_congr_sphere` to rewrite the inner sum).
-* `torusAverage_swap`: unfold `Real.circleAverage_def`; the integrand
-  `(θ, φ) ↦ u (circleMap 0 r₁ θ, circleMap 0 r₂ φ)` is continuous on `[0, 2π]²`, hence integrable
-  for `volume.restrict (Ioc 0 (2π))` squared (`ContinuousOn.integrableOn_compact` on
-  `Icc ×ˢ Icc`, `MeasureTheory.Measure.prod_restrict`); `MeasureTheory.integral_integral_swap`;
-  `intervalIntegral.integral_of_le` to pass between `∫ in 0..2π` and `∫ in Ioc 0 (2π)`. 30 lines.
-  This is Fubini on `T²`; M06 needs it to move the *outer* radius in the staircase of Lemma 2.
+* (`torusAverage_swap`, a Fubini lemma for continuous integrands, was planned here and not built; the swap needed by
+  M06 is `torusAverage_swap_of_integrableOn`, `Lemma2/Torus.lean`.)
 * `torusAverage_log_norm_of_ne_zero` (pluriharmonic mean value, used by M07/M08 for `G(0)`): for
   `‖w₁‖ = r₁`, the slice `g(w₁, ·)` is analytic on a neighbourhood of `closedBall 0 r₂`
   (`differentiableOn_slice_snd`, `DifferentiableOn.analyticOnNhd`, open by `isOpen_slice_snd`) and
@@ -418,71 +353,14 @@ Proofs.
   `= log‖g (w₁, 0)‖`; rewrite with `Real.circleAverage_congr_sphere`; apply the same lemma to
   `w ↦ g (w, 0)` on `closedBall 0 r₁`. (`|r|` vs `r`: use `abs_of_nonneg`.) 20 lines. No Osgood.
 
-### 4.7 Monotonicity of torus means of `log |h|` (`OneVar/TorusMean.lean`)
+### 4.7 Monotonicity of torus means of `log |h|` (not built)
 
-*Superseded:* M06's `torusAverage_log_norm_le` (`Lemma2/Torus.lean`, a Tonelli argument with
-`max … 0`) replaces this section; no `TorusMean.lean` is built.
-
-*What Mathlib offers.* No subharmonic functions. For circle means of `log|g|`:
-`MeromorphicOn.circleAverage_log_norm` (Jensen, with the trailing coefficient, any `g` meromorphic
-on the closed disc), `AnalyticOnNhd.circleAverage_log_norm` (`g c ≠ 0`),
-`AnalyticOnNhd.circleAverage_log_norm_of_ne_zero` (mean value), and
-`circleAverage_log_norm_sub_const_eq_log_radius_add_posLog` (`CA_r log|· − a| = log r + log⁺(|a|/r)`).
-`ValueDistribution.logCounting_monotoneOn` needs `Meromorphic f` on all of `ℂ`: not usable for
-slices defined on a disc. The one-variable monotonicity `circleAverage_log_norm_mono` is proved in
-M03 (§3.9 of `M03_OneVar.md`) from Jensen.
-
-Statements (all `sorry`; the first two are easy, the third is hard):
-```lean
--- sorry
-theorem torusAverage_log_norm_mono_snd {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hh : DifferentiableOn ℂ h U) {r₁ r₂ r₂' : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 < r₂) (h₂ : r₂ ≤ r₂')
-    (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ = r₁ → ‖z.2‖ ≤ r₂' → z ∈ U)
-    (hne : ∀ z ∈ torus r₁ r₂ ∪ torus r₁ r₂', h z ≠ 0) :
-    torusAverage (fun z ↦ Real.log ‖h z‖) r₁ r₂ ≤
-      torusAverage (fun z ↦ Real.log ‖h z‖) r₁ r₂'
--- sorry
-theorem torusAverage_log_norm_mono_fst {h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hh : DifferentiableOn ℂ h U) {r₁ r₁' r₂ : ℝ} (hr₁ : 0 < r₁) (h₁ : r₁ ≤ r₁') (hr₂ : 0 ≤ r₂)
-    (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁' → ‖z.2‖ = r₂ → z ∈ U)
-    (hne : ∀ z ∈ torus r₁ r₂ ∪ torus r₁' r₂, h z ≠ 0) :
-    torusAverage (fun z ↦ Real.log ‖h z‖) r₁ r₂ ≤
-      torusAverage (fun z ↦ Real.log ‖h z‖) r₁' r₂
--- sorry
-theorem torusAverage_log_norm_mono {h : ℂ × ℂ → ℂ} {R : ℝ}
-    (hh : DifferentiableOn ℂ h (ball 0 R)) {r₁ r₂ r₁' r₂' : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
-    (h₁ : r₁ ≤ r₁') (h₂ : r₂ ≤ r₂') (hR₁ : r₁' < R) (hR₂ : r₂' < R) :
-    torusAverage (fun z ↦ Real.log ‖h z‖) r₁ r₂ ≤
-      torusAverage (fun z ↦ Real.log ‖h z‖) r₁' r₂'
-```
-*`_snd` (15 lines).* `F_ρ(w₁) := circleAverage (log‖h (w₁, ·)‖) 0 ρ`. For `ρ ∈ {r₂, r₂'}`, `F_ρ` is
-continuous on `sphere 0 r₁` (`continuousOn_circleAverage_snd` with `u = log‖h‖`, continuous on the
-torus where `h ≠ 0`: `ContinuousOn.log`, `norm_ne_zero_iff`), hence circle integrable. Pointwise
-`F_{r₂} ≤ F_{r₂'}` on `sphere 0 r₁` by `circleAverage_log_norm_mono` on the slice
-(`differentiableOn_slice_snd`, `isOpen_slice_snd`). Conclude by `Real.circleAverage_mono`.
-*`_fst` (10 lines).* `torusAverage_swap` on both sides (continuous integrands, `h ≠ 0` on the two
-tori), then `_snd` for `fun z ↦ h z.swap` (`differentiableOn_comp_swap`, `preimage_swap_torus`).
-*General case — HARD, flagged.* When the tori meet `{h = 0}` the inner means `F_ρ` may be
-unbounded below on the outer circle and are no longer continuous: one needs (i) measurability of
-`F_ρ` (parametric integral of a jointly measurable function,
-`MeasureTheory.StronglyMeasurable.integral_prod_right`), (ii) integrability of `F_ρ` on the outer
-circle, i.e. integrability of `log|h|` on tori, and (iii) Fubini for the outer radius. (ii) is the
-psh fact "`log|h| ∈ L¹(T_{r₁}×T_{r₂})` for `h ≢ 0`". A Lean route: near each `w₁⁰` of the outer circle
-whose slice `h(w₁⁰, ·)` is `≢ 0`, pick `ρ' > r₂` with `h(w₁⁰, ·) ≠ 0` on `|w₂| = ρ'`; by
-`eventually_zeroCount_eq` the count `N` in `D_{ρ'}` is locally constant, and by the factorization
-formula `CA_r log|g| = Σ_a max(log r, log|a|) + log|e(0)|` one gets
-`F_{r₂}(w₁) ≥ CA_{ρ'} log|h(w₁,·)| − N log(ρ'/r₂)`, locally bounded below; the finitely many `w₁⁰`
-with `h(w₁⁰, ·) ≡ 0` need the division `h = (z₁ − w₁⁰)^m h̃` in two variables (Osgood). Estimated
-400+ lines. **Recommendation** (for M06/M10): the only use is the second conjunct of `lemma2`
-(`∀ r ∈ [0,1), torusAverage (log‖h‖) r r ≤ C`), which Theorem 1 does not need (Theorem 1′ uses only
-the curve tori, where `h ≠ 0`). It can be proved *after* `theorem1` with upper bounds only: write
-`f = g h` (`SameDivisorOn`), so for each `w₁` with `h(w₁, ·) ≢ 0` the slice means satisfy
-`F_r(w₁) = CA_r log|f(w₁,·)| − log|g(w₁, 0)| ≤ log C − log|g(w₁,0)|` (`C ≥ 1`; a.e. on the circle; the
-`w₁` with `h(w₁,·) ≡ 0` form a finite set and `F_r = 0` there); then either `F_r` is not integrable
-(`torusAverage = 0`) or `Real.circleAverage_mono` + mean value of `log|g(·,0)|` gives
-`torusAverage ≤ log C − log|g(0)|`. So `C' = max 0 (log C − log‖g 0‖)` works. This avoids the
-integrability of `log|h|` altogether (≈ 120 lines), but moves the proof of that conjunct after
-`theorem1` (coordinator decision).
+Planned as `OneVar/TorusMean.lean` (`torusAverage_log_norm_mono_snd/_fst` for tori avoiding the zero set, and a
+general `torusAverage_log_norm_mono`); **superseded**: M06's `torusAverage_log_norm_le` (`Lemma2/Torus.lean`, a Tonelli
+argument with `max … 0` that needs only upper bounds) replaces it, and the one-variable monotonicity
+`circleAverage_log_norm_mono` is in M03 (`OneVar/Jensen.lean`). The general statement needs the integrability of
+`log |h|` on every torus (the psh fact "`log|h| ∈ L¹(T_{r₁}×T_{r₂})` for `h ≢ 0`"), which the formalization avoids;
+see M06 §2 and the notebook item G below.
 
 ## 5. Notebook items
 
@@ -507,6 +385,6 @@ integrability of `log|h|` altogether (≈ 120 lines), but moves the proof of tha
 All `sorry`s of `Basic.lean` are proved, following §4 (drafts of the rv1 referee). Deviations:
 `isOpen_corner` uses nested `IsOpen.inter` of `isOpen_lt`; `torusAverage_mono/add/sub` go through
 three helper lemmas (`continuousOn_inner_circleAverage`, `circleIntegrable_inner_circleAverage`,
-`circleIntegrable_slice_snd`); `torusAverage_swap` is the rv1 `SwapTry` proof;
-`SameDivisorOn.mul/unit_mul` need a `beta_reduce` before rewriting. `TorusMean.lean` was not
-created (§4.7 is superseded).
+`circleIntegrable_slice_snd`); `SameDivisorOn.mul/unit_mul` need a `beta_reduce` before rewriting.
+`TorusMean.lean` and `torusAverage_swap` were not created (§4.7 is superseded; the swap lemma lives in
+`Lemma2/Torus.lean`).
