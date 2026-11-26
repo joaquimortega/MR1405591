@@ -31,7 +31,7 @@ Used by:
 * M08 (Lemma 4): `norm_le_of_forall_mem_torus`;
 * M09 (Theorem 1′): `norm_le_of_forall_mem_torus`, `harnack_log_norm`,
   `exists_tendstoLocallyUniformlyOn_of_ultrafilter`,
-  `TendstoLocallyUniformlyOn.differentiableOn_prod`;
+  `differentiableOn_of_tendstoLocallyUniformlyOn`;
 * M11 (§3): `norm_le_of_forall_mem_corner`, `norm_le_of_forall_mem_torus`.
 
 **Verification status.** Every proof in §4 was compiled against Lean/Mathlib v4.36.0, both against
@@ -61,7 +61,7 @@ At the divisor level, these become, respectively:
 
 ```lean
 theorem norm_le_of_forall_mem_torus {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hf : DifferentiableOn ℂ f U) {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
+    (hf : DifferentiableOn ℂ f U) {r₁ r₂ : ℝ}
     (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁ → ‖z.2‖ ≤ r₂ → z ∈ U) {C : ℝ}
     (hC : ∀ z ∈ torus r₁ r₂, ‖f z‖ ≤ C) {z : ℂ × ℂ} (hz₁ : ‖z.1‖ ≤ r₁) (hz₂ : ‖z.2‖ ≤ r₂) :
     ‖f z‖ ≤ C
@@ -70,7 +70,7 @@ theorem norm_le_of_forall_mem_corner {f : ℂ × ℂ → ℂ} (hf : Differentiab
     {r C : ℝ} (hC : ∀ z ∈ corner r, ‖f z‖ ≤ C) {z : ℂ × ℂ} (hz : z ∈ ball (0 : ℂ × ℂ) 1) :
     ‖f z‖ ≤ C
 
-theorem TendstoLocallyUniformlyOn.differentiableOn_prod {ι : Type*} {l : Filter ι} [l.NeBot]
+theorem differentiableOn_of_tendstoLocallyUniformlyOn {ι : Type*} {l : Filter ι} [l.NeBot]
     {F : ι → ℂ × ℂ → ℂ} {f : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     (hF : ∀ᶠ i in l, DifferentiableOn ℂ (F i) U) (hlim : TendstoLocallyUniformlyOn F f l U) :
     DifferentiableOn ℂ f U
@@ -95,7 +95,7 @@ How each one formalizes what is used:
 * `norm_le_of_forall_mem_torus`: maximum principle on a closed polydisc `D̄_{r₁} × D̄_{r₂}` with
   the torus `T_{r₁} × T_{r₂}`, the distinguished boundary.
 * `norm_le_of_forall_mem_corner`: "bounded near `T²` ⇒ bounded on `D²`".
-* `TendstoLocallyUniformlyOn.differentiableOn_prod`: Weierstrass' theorem in two variables.
+* `differentiableOn_of_tendstoLocallyUniformlyOn`: Weierstrass' theorem in two variables.
 * `exists_tendstoLocallyUniformlyOn_of_ultrafilter`: Montel's theorem, in the ultrafilter form
   of `OCS.exists_tendstoLocallyUniformlyOn_of_ultrafilter`.
 * `harnack_log_norm`: Harnack's inequality for the nonnegative pluriharmonic function
@@ -215,7 +215,7 @@ Hypotheses as in §2.1. Fix `z` with `‖z.1‖ ≤ r₁`, `‖z.2‖ ≤ r₂`.
 
 Without `hr` the statement is false (§5 P1).
 
-### 3.5 `TendstoLocallyUniformlyOn.differentiableOn_prod`
+### 3.5 `differentiableOn_of_tendstoLocallyUniformlyOn`
 
 1. *Continuity.* `TendstoLocallyUniformlyOn.continuousOn`
    (`Topology/UniformSpace/UniformApproximation.lean:105`). It wants
@@ -292,7 +292,7 @@ identical.
       (`Set.Finite.eventually_all`).
    6. For `y ∈ ball x (r/2)`, pick `y₀ ∈ T` with `‖y - y₀‖ < δ`. Then
       `dist (H y) (F i y) ≤ ε/3 + ε/3 + ε/3`, using `dist_triangle4` and `linarith`.
-3. *Holomorphy of the limit.* Apply `TendstoLocallyUniformlyOn.differentiableOn_prod hU
+3. *Holomorphy of the limit.* Apply `differentiableOn_of_tendstoLocallyUniformlyOn hU
    (Eventually.of_forall hF) hTLU` (3.5). The ultrafilter is `NeBot` by instance.
 
 ### 3.8 Helpers for Harnack
@@ -535,15 +535,14 @@ theorem norm_le_of_forall_mem_corner ... (hr : r < 1) ... := by
   have h2t : ‖z.2‖ < t := by
     have := (le_max_right ‖z.1‖ ‖z.2‖).trans (le_max_right r _); linarith
   have ht1 : t < 1 := by linarith
-  have ht0 : 0 ≤ t := (norm_nonneg _).trans h1t.le
-  refine norm_le_of_forall_mem_torus isOpen_ball hf ht0 ht0 (fun w hw1 hw2 ↦ ?_)
+  refine norm_le_of_forall_mem_torus isOpen_ball hf (fun w hw1 hw2 ↦ ?_)
     (fun w hw ↦ hC w ?_) h1t.le h2t.le
   · rw [mem_ball_zero_iff, Prod.norm_def, max_lt_iff]
     exact ⟨hw1.trans_lt ht1, hw2.trans_lt ht1⟩
   · obtain ⟨hw1, hw2⟩ := hw
     exact ⟨hw1 ▸ hrt, hw1 ▸ ht1, hw2 ▸ hrt, hw2 ▸ ht1⟩
 
-theorem TendstoLocallyUniformlyOn.differentiableOn_prod ... := by
+theorem differentiableOn_of_tendstoLocallyUniformlyOn ... := by
   have hc : ContinuousOn f U :=
     hlim.continuousOn (hF.mono fun i hi ↦ hi.continuousOn).frequently
   refine differentiableOn_of_separately hU hc (fun z hz ↦ ?_) (fun z hz ↦ ?_)
@@ -680,7 +679,7 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
     calc dist (H y) (F i y) ≤ dist (H y) (H y₀) + dist (H y₀) (F i y₀) + dist (F i y₀) (F i y) :=
           dist_triangle4 _ _ _ _
       _ < ε := by linarith
-  exact ⟨H, TendstoLocallyUniformlyOn.differentiableOn_prod hU
+  exact ⟨H, differentiableOn_of_tendstoLocallyUniformlyOn hU
     (Filter.Eventually.of_forall hF) hTLU, hHM, hTLU⟩
 ```
 
@@ -715,9 +714,9 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
   If they are deleted, the corner proof (3.4, §4.2) loses its arguments `ht0 ht0` in the call
   `norm_le_of_forall_mem_torus isOpen_ball hf ht0 ht0 …`. Any caller written in parallel (M08,
   M09, M11) must drop them as well.
-* **P3 (awkward name).** `COC.TendstoLocallyUniformlyOn.differentiableOn_prod` cannot be used
+* **P3 (awkward name).** `COC.differentiableOn_of_tendstoLocallyUniformlyOn` cannot be used
   with dot notation (`hlim.differentiableOn_prod hU hF` fails with "Invalid field", observed).
-  Lean looks up `TendstoLocallyUniformlyOn.differentiableOn_prod` only in the root namespace. It
+  Lean looks up `differentiableOn_of_tendstoLocallyUniformlyOn` only in the root namespace. It
   works when called by its full name inside `namespace COC`. **Proposed fix (optional):** rename it
   to `COC.differentiableOn_of_tendstoLocallyUniformlyOn` (a plain name, no false promise of dot
   notation). Avoid `_root_`, which could clash with future Mathlib.
@@ -742,3 +741,12 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
 * **D1.** The maximum principle is used in its distinguished-boundary form (torus), not on the
   topological boundary. Mathlib's `Complex.norm_le_of_forall_mem_frontier_norm_le` would work on
   `ℂ × ℂ` directly but only gives the topological boundary.
+
+## Implementation notes
+
+All `sorry`s of `Polydisc.lean`, `Polydisc/Slices.lean` and `Polydisc/Harnack.lean` are proved from the
+compiled drafts, adapted to the frozen contract: `norm_le_of_forall_mem_torus` has no `hr₁ hr₂`
+(the corner proof no longer passes `ht0`), `norm_le_of_forall_mem_corner` has `hr : r < 1`, and the
+limit lemma is `COC.differentiableOn_of_tendstoLocallyUniformlyOn` (the proof is inlined, using
+`differentiableOn_of_separately`; Montel calls it). No helper declarations were added beyond the
+scaffold's; no other deviation from the doc.
