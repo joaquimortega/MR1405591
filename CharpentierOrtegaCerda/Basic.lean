@@ -70,7 +70,10 @@ theorem preimage_swap_torus (r₁ r₂ : ℝ) : Prod.swap ⁻¹' torus r₁ r₂
   ext z; simp [mem_torus, and_comm]
 
 theorem isOpen_corner (r : ℝ) : IsOpen (corner r) := by
-  sorry
+  have h1 : Continuous fun z : ℂ × ℂ ↦ ‖z.1‖ := continuous_norm.comp continuous_fst
+  have h2 : Continuous fun z : ℂ × ℂ ↦ ‖z.2‖ := continuous_norm.comp continuous_snd
+  exact (isOpen_lt continuous_const h1).inter ((isOpen_lt h1 continuous_const).inter
+    ((isOpen_lt continuous_const h2).inter (isOpen_lt h2 continuous_const)))
 
 theorem corner_subset_ball (r : ℝ) : corner r ⊆ ball (0 : ℂ × ℂ) 1 := fun _ hz ↦
   mem_ball_zero_iff_prod.2 ⟨hz.2.1, hz.2.2.2⟩
@@ -132,7 +135,12 @@ theorem isBoundedHolomorphicOn_of_norm_le {f : ℂ × ℂ → ℂ} {U : Set (ℂ
 theorem IsBoundedHolomorphicOn.mul {f g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hf : IsBoundedHolomorphicOn f U) (hg : IsBoundedHolomorphicOn g U) :
     IsBoundedHolomorphicOn (fun z ↦ f z * g z) U := by
-  sorry
+  obtain ⟨hf, C₁, h₁⟩ := hf
+  obtain ⟨hg, C₂, h₂⟩ := hg
+  refine ⟨hf.mul hg, max C₁ 0 * max C₂ 0, fun z hz ↦ ?_⟩
+  rw [norm_mul]
+  exact mul_le_mul ((h₁ z hz).trans (le_max_left _ _)) ((h₂ z hz).trans (le_max_left _ _))
+    (norm_nonneg _) (le_max_right _ _)
 
 /-! ### Divisors -/
 
@@ -145,11 +153,17 @@ theorem SameDivisorOn.of_eqOn {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} 
 
 theorem SameDivisorOn.symm {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U) :
     SameDivisorOn h f U := by
-  sorry
+  obtain ⟨g, hg, hg0, hfg⟩ := hfh
+  refine ⟨fun z ↦ (g z)⁻¹, hg.inv hg0, fun z hz ↦ inv_ne_zero (hg0 z hz), fun z hz ↦ ?_⟩
+  rw [hfg z hz, ← mul_assoc, inv_mul_cancel₀ (hg0 z hz), one_mul]
 
 theorem SameDivisorOn.trans {f h k : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U)
     (hhk : SameDivisorOn h k U) : SameDivisorOn f k U := by
-  sorry
+  obtain ⟨g₁, hg₁, hg₁0, h₁⟩ := hfh
+  obtain ⟨g₂, hg₂, hg₂0, h₂⟩ := hhk
+  refine ⟨fun z ↦ g₁ z * g₂ z, hg₁.mul hg₂, fun z hz ↦ mul_ne_zero (hg₁0 z hz) (hg₂0 z hz),
+    fun z hz ↦ ?_⟩
+  rw [h₁ z hz, h₂ z hz, mul_assoc]
 
 theorem SameDivisorOn.mono {f h : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)} (hfh : SameDivisorOn f h U)
     (hVU : V ⊆ U) : SameDivisorOn f h V := by
@@ -159,17 +173,28 @@ theorem SameDivisorOn.mono {f h : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)} (
 theorem SameDivisorOn.mul {f₁ f₂ h₁ h₂ : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (h₁₁ : SameDivisorOn f₁ h₁ U) (h₂₂ : SameDivisorOn f₂ h₂ U) :
     SameDivisorOn (fun z ↦ f₁ z * f₂ z) (fun z ↦ h₁ z * h₂ z) U := by
-  sorry
+  obtain ⟨g₁, hg₁, hg₁0, h₁⟩ := h₁₁
+  obtain ⟨g₂, hg₂, hg₂0, h₂⟩ := h₂₂
+  refine ⟨fun z ↦ g₁ z * g₂ z, hg₁.mul hg₂, fun z hz ↦ mul_ne_zero (hg₁0 z hz) (hg₂0 z hz),
+    fun z hz ↦ ?_⟩
+  beta_reduce
+  rw [h₁ z hz, h₂ z hz]
+  ring
 
 /-- Multiplying by a holomorphic unit does not change the divisor. -/
 theorem SameDivisorOn.unit_mul {f h g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hg : DifferentiableOn ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0) (hfh : SameDivisorOn f h U) :
     SameDivisorOn (fun z ↦ g z * f z) h U := by
-  sorry
+  obtain ⟨g₀, hg₀, hg₀0, hfg⟩ := hfh
+  refine ⟨fun z ↦ g z * g₀ z, hg.mul hg₀, fun z hz ↦ mul_ne_zero (hg0 z hz) (hg₀0 z hz),
+    fun z hz ↦ ?_⟩
+  beta_reduce
+  rw [hfg z hz, mul_assoc]
 
 theorem SameDivisorOn.differentiableOn {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hfh : SameDivisorOn f h U) (hh : DifferentiableOn ℂ h U) : DifferentiableOn ℂ f U := by
-  sorry
+  obtain ⟨g, hg, -, hfg⟩ := hfh
+  exact (hg.mul hh).congr hfg
 
 /-- Same divisor implies same zero set (`Supp E`). -/
 theorem SameDivisorOn.eq_zero_iff {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
@@ -187,7 +212,10 @@ theorem DivisorLEOn.refl (h : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Divis
 
 theorem DivisorLEOn.trans {h f k : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hhf : DivisorLEOn h f U)
     (hfk : DivisorLEOn f k U) : DivisorLEOn h k U := by
-  sorry
+  obtain ⟨g₁, hg₁, h₁⟩ := hhf
+  obtain ⟨g₂, hg₂, h₂⟩ := hfk
+  refine ⟨fun z ↦ g₂ z * g₁ z, hg₂.mul hg₁, fun z hz ↦ ?_⟩
+  rw [h₂ z hz, h₁ z hz, mul_assoc]
 
 theorem DivisorLEOn.mono {h f : ℂ × ℂ → ℂ} {U V : Set (ℂ × ℂ)} (hhf : DivisorLEOn h f U)
     (hVU : V ⊆ U) : DivisorLEOn h f V := by
@@ -227,20 +255,36 @@ theorem zeroCount_eq_zero_of_forall_ne_zero {g : ℂ → ℂ} {ρ : ℝ}
 /-- The zero count only depends on the values of `g` in the disc. -/
 theorem zeroCount_congr {g g' : ℂ → ℂ} {ρ : ℝ} (hgg' : ∀ w : ℂ, ‖w‖ < ρ → g w = g' w) :
     zeroCount g ρ = zeroCount g' ρ := by
-  sorry
+  unfold zeroCount
+  refine finsum_mem_congr rfl fun a ha ↦ ?_
+  have : g =ᶠ[𝓝 a] g' := Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds ha)
+    fun w hw ↦ hgg' w (by simpa using hw)
+  simp [analyticOrderNatAt, analyticOrderAt_congr this]
 
 /-- Multiplying by a holomorphic unit does not change the zero count. -/
 theorem zeroCount_mul_unit {g e : ℂ → ℂ} {ρ : ℝ} (hg : DifferentiableOn ℂ g (ball 0 ρ))
     (he : DifferentiableOn ℂ e (ball 0 ρ)) (he0 : ∀ w ∈ ball (0 : ℂ) ρ, e w ≠ 0) :
     zeroCount (fun w ↦ e w * g w) ρ = zeroCount g ρ := by
-  sorry
+  unfold zeroCount
+  refine finsum_mem_congr rfl fun a ha ↦ ?_
+  have hea := he.analyticOnNhd isOpen_ball a ha
+  have hga := hg.analyticOnNhd isOpen_ball a ha
+  have h := analyticOrderAt_mul hea hga
+  have h0 : analyticOrderAt e a = 0 := hea.analyticOrderAt_eq_zero.2 (he0 a ha)
+  simp only [analyticOrderNatAt]
+  rw [show (fun w ↦ e w * g w) = e * g from rfl, h, h0, zero_add]
 
 /-- Functions with the same divisor have slices with the same zero counts. -/
 theorem SameDivisorOn.zeroCount_slice_fst {f h : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)}
     (hh : DifferentiableOn ℂ h U) (hfh : SameDivisorOn f h U) {c : ℂ} {ρ : ℝ}
     (hsub : ∀ w : ℂ, ‖w‖ < ρ → (w, c) ∈ U) :
     zeroCount (fun w ↦ f (w, c)) ρ = zeroCount (fun w ↦ h (w, c)) ρ := by
-  sorry
+  obtain ⟨g, hg, hg0, hfg⟩ := hfh
+  have hball : ball (0 : ℂ) ρ ⊆ {w : ℂ | (w, c) ∈ U} := fun w hw ↦
+    hsub w (by simpa using hw)
+  rw [zeroCount_congr (g' := fun w ↦ g (w, c) * h (w, c)) fun w hw ↦ hfg _ (hsub w hw)]
+  exact zeroCount_mul_unit ((differentiableOn_slice_fst hh c).mono hball)
+    ((differentiableOn_slice_fst hg c).mono hball) fun w hw ↦ hg0 _ (hball hw)
 
 /-! ### Torus means -/
 
@@ -262,7 +306,11 @@ theorem torusAverage_abs_radius (u : ℂ × ℂ → ℝ) (r₁ r₂ : ℝ) :
 /-- The torus mean only depends on the values on the torus `T_{|r₁|} × T_{|r₂|}`. -/
 theorem torusAverage_congr {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (huv : EqOn u v (torus |r₁| |r₂|)) :
     torusAverage u r₁ r₂ = torusAverage v r₁ r₂ := by
-  sorry
+  unfold torusAverage
+  refine Real.circleAverage_congr_sphere fun w₁ hw₁ ↦ ?_
+  refine Real.circleAverage_congr_sphere fun w₂ hw₂ ↦ huv ?_
+  simp only [mem_sphere_zero_iff_norm] at hw₁ hw₂
+  exact ⟨hw₁, hw₂⟩
 
 /-- Continuity of a circle mean with respect to a parameter (first-variable circles). -/
 theorem continuousOn_circleAverage_fst {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r : ℝ}
@@ -290,10 +338,39 @@ theorem continuousOn_circleAverage_snd {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r
     (μ := MeasureTheory.volume) (f := fun (c : K) (θ : ℝ) ↦ u ((c : ℂ), circleMap 0 r θ)) hc 0
     (2 * Real.pi)).const_smul (2 * Real.pi)⁻¹
 
+/-- The inner circle mean of a function continuous on a torus is continuous on the outer circle. -/
+theorem continuousOn_inner_circleAverage {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁)
+    (hr₂ : 0 ≤ r₂) (hu : ContinuousOn u (torus r₁ r₂)) :
+    ContinuousOn (fun w₁ ↦ Real.circleAverage (fun w₂ ↦ u (w₁, w₂)) 0 r₂) (sphere 0 |r₁|) := by
+  refine continuousOn_circleAverage_snd (hu.mono ?_)
+  rw [torus_eq_prod, abs_of_nonneg hr₁, abs_of_nonneg hr₂]
+
+/-- The inner circle mean of a function continuous on a torus is circle integrable. -/
+theorem circleIntegrable_inner_circleAverage {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁)
+    (hr₂ : 0 ≤ r₂) (hu : ContinuousOn u (torus r₁ r₂)) :
+    CircleIntegrable (fun w₁ ↦ Real.circleAverage (fun w₂ ↦ u (w₁, w₂)) 0 r₂) 0 r₁ :=
+  (continuousOn_inner_circleAverage hr₁ hr₂ hu).circleIntegrable'
+
+/-- A function continuous on a torus has continuous slices, hence circle integrable ones. -/
+theorem circleIntegrable_slice_snd {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁)
+    (hr₂ : 0 ≤ r₂) (hu : ContinuousOn u (torus r₁ r₂)) {w₁ : ℂ} (hw₁ : w₁ ∈ sphere (0 : ℂ) |r₁|) :
+    CircleIntegrable (fun w₂ ↦ u (w₁, w₂)) 0 r₂ := by
+  refine ContinuousOn.circleIntegrable hr₂ ?_
+  refine (hu.comp (continuous_const.prodMk continuous_id).continuousOn fun w₂ hw₂ ↦ ?_)
+  rw [abs_of_nonneg hr₁] at hw₁
+  exact ⟨by simpa using hw₁, by simpa using hw₂⟩
+
 theorem torusAverage_mono {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂))
     (huv : ∀ z ∈ torus r₁ r₂, u z ≤ v z) : torusAverage u r₁ r₂ ≤ torusAverage v r₁ r₂ := by
-  sorry
+  unfold torusAverage
+  refine Real.circleAverage_mono (circleIntegrable_inner_circleAverage hr₁ hr₂ hu)
+    (circleIntegrable_inner_circleAverage hr₁ hr₂ hv) fun w₁ hw₁ ↦ ?_
+  refine Real.circleAverage_mono (circleIntegrable_slice_snd hr₁ hr₂ hu hw₁)
+    (circleIntegrable_slice_snd hr₁ hr₂ hv hw₁) fun w₂ hw₂ ↦ huv _ ?_
+  rw [abs_of_nonneg hr₁] at hw₁
+  rw [abs_of_nonneg hr₂] at hw₂
+  exact ⟨by simpa using hw₁, by simpa using hw₂⟩
 
 theorem torusAverage_le_of_forall_le {u : ℂ × ℂ → ℝ} {r₁ r₂ C : ℝ} (hr₁ : 0 ≤ r₁)
     (hr₂ : 0 ≤ r₂) (hu : ContinuousOn u (torus r₁ r₂)) (huC : ∀ z ∈ torus r₁ r₂, u z ≤ C) :
@@ -304,19 +381,44 @@ theorem torusAverage_le_of_forall_le {u : ℂ × ℂ → ℝ} {r₁ r₂ C : ℝ
 theorem torusAverage_add {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂)) :
     torusAverage (fun z ↦ u z + v z) r₁ r₂ = torusAverage u r₁ r₂ + torusAverage v r₁ r₂ := by
-  sorry
+  unfold torusAverage
+  have h1 := circleIntegrable_inner_circleAverage hr₁ hr₂ hu
+  have h2 := circleIntegrable_inner_circleAverage hr₁ hr₂ hv
+  rw [← Real.circleAverage_add h1 h2]
+  refine Real.circleAverage_congr_sphere fun w₁ hw₁ ↦ ?_
+  exact Real.circleAverage_add (circleIntegrable_slice_snd hr₁ hr₂ hu hw₁)
+    (circleIntegrable_slice_snd hr₁ hr₂ hv hw₁)
 
 theorem torusAverage_sub {u v : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) (hv : ContinuousOn v (torus r₁ r₂)) :
     torusAverage (fun z ↦ u z - v z) r₁ r₂ = torusAverage u r₁ r₂ - torusAverage v r₁ r₂ := by
-  sorry
+  unfold torusAverage
+  have h1 := circleIntegrable_inner_circleAverage hr₁ hr₂ hu
+  have h2 := circleIntegrable_inner_circleAverage hr₁ hr₂ hv
+  rw [← Real.circleAverage_sub h1 h2]
+  refine Real.circleAverage_congr_sphere fun w₁ hw₁ ↦ ?_
+  exact Real.circleAverage_sub (circleIntegrable_slice_snd hr₁ hr₂ hu hw₁)
+    (circleIntegrable_slice_snd hr₁ hr₂ hv hw₁)
 
 /-- **Fubini on a torus** (continuous integrands): the order of the two circle means can be
 exchanged. -/
 theorem torusAverage_swap {u : ℂ × ℂ → ℝ} {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hu : ContinuousOn u (torus r₁ r₂)) :
     torusAverage u r₁ r₂ = torusAverage (fun z ↦ u z.swap) r₂ r₁ := by
-  sorry
+  have hFc : Continuous (fun p : ℝ × ℝ ↦ u (circleMap 0 r₁ p.1, circleMap 0 r₂ p.2)) := by
+    refine hu.comp_continuous (by fun_prop) fun p ↦ ?_
+    simp [mem_torus, abs_of_nonneg hr₁, abs_of_nonneg hr₂]
+  have hint : MeasureTheory.Integrable
+      (Function.uncurry fun x y : ℝ ↦ u (circleMap 0 r₁ x, circleMap 0 r₂ y))
+      ((MeasureTheory.volume.restrict (Ioc 0 (2 * Real.pi))).prod
+      (MeasureTheory.volume.restrict (Ioc 0 (2 * Real.pi)))) := by
+    rw [MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
+    exact (hFc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+  have key := MeasureTheory.integral_integral_swap hint
+  simp only [torusAverage, Real.circleAverage_def, intervalIntegral.integral_of_le
+    Real.two_pi_pos.le, Prod.swap_prod_mk, smul_eq_mul, MeasureTheory.integral_const_mul]
+  rw [key]
 
 /-- **Mean value property of `log |g|`** for `g` holomorphic and zero-free on a neighbourhood of a
 closed polydisc (`log |g|` is pluriharmonic). -/
@@ -325,6 +427,27 @@ theorem torusAverage_log_norm_of_ne_zero {g : ℂ × ℂ → ℂ} {U : Set (ℂ 
     (hsub : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁ → ‖z.2‖ ≤ r₂ → z ∈ U)
     (hne : ∀ z : ℂ × ℂ, ‖z.1‖ ≤ r₁ → ‖z.2‖ ≤ r₂ → g z ≠ 0) :
     torusAverage (fun z ↦ Real.log ‖g z‖) r₁ r₂ = Real.log ‖g 0‖ := by
-  sorry
+  unfold torusAverage
+  have hinner : ∀ w₁ : ℂ, ‖w₁‖ = r₁ →
+      Real.circleAverage (fun w₂ ↦ Real.log ‖g (w₁, w₂)‖) 0 r₂ = Real.log ‖g (w₁, 0)‖ := by
+    intro w₁ hw₁
+    have hopen := isOpen_slice_snd hU w₁
+    have hcl : closedBall (0 : ℂ) |r₂| ⊆ {w : ℂ | (w₁, w) ∈ U} := fun w hw ↦ by
+      rw [abs_of_nonneg hr₂] at hw
+      exact hsub (w₁, w) hw₁.le (by simpa using hw)
+    refine AnalyticOnNhd.circleAverage_log_norm_of_ne_zero
+      (((differentiableOn_slice_snd hg w₁).analyticOnNhd hopen).mono hcl) fun w hw ↦ ?_
+    rw [abs_of_nonneg hr₂] at hw
+    exact hne (w₁, w) hw₁.le (by simpa using hw)
+  rw [Real.circleAverage_congr_sphere (f₂ := fun w₁ ↦ Real.log ‖g (w₁, 0)‖) fun w₁ hw₁ ↦
+    hinner w₁ (by simpa [abs_of_nonneg hr₁] using hw₁)]
+  have hopen := isOpen_slice_fst hU (0 : ℂ)
+  have hcl : closedBall (0 : ℂ) |r₁| ⊆ {w : ℂ | (w, (0 : ℂ)) ∈ U} := fun w hw ↦ by
+    rw [abs_of_nonneg hr₁] at hw
+    exact hsub (w, 0) (by simpa using hw) (by simpa using hr₂)
+  exact AnalyticOnNhd.circleAverage_log_norm_of_ne_zero
+    (((differentiableOn_slice_fst hg 0).analyticOnNhd hopen).mono hcl) fun w hw ↦ by
+      rw [abs_of_nonneg hr₁] at hw
+      exact hne (w, 0) (by simpa using hw) (by simpa using hr₂)
 
 end COC
