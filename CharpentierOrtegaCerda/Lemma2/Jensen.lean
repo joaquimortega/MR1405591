@@ -35,7 +35,18 @@ order). -/
 theorem zeroCount_eq_of_forall_ne_zero_min_max {g : ℂ → ℂ} {ρ ρ' : ℝ}
     (hne : ∀ w : ℂ, min ρ ρ' ≤ ‖w‖ → ‖w‖ ≤ max ρ ρ' → g w ≠ 0) :
     zeroCount g ρ = zeroCount g ρ' := by
-  sorry
+  unfold zeroCount
+  apply finsum_mem_inter_support_eq'
+  intro x hx
+  have hgx : g x = 0 := by
+    by_contra h
+    exact hx (analyticOrderNatAt_eq_zero_of_ne_zero h)
+  simp only [mem_ball_zero_iff]
+  constructor
+  · intro h1; by_contra h2; push Not at h2
+    exact hne x (min_le_iff.2 (Or.inr h2)) (le_max_iff.2 (Or.inl h1.le)) hgx
+  · intro h1; by_contra h2; push Not at h2
+    exact hne x (min_le_iff.2 (Or.inl h2)) (le_max_iff.2 (Or.inr h1.le)) hgx
 
 /-- **Jensen's formula on an annulus, signed version.**  For radii `ρ, ρ' ≥ 0` in either order,
 if `g` is holomorphic on a neighbourhood of the closed disc of radius `max ρ ρ'` and has no zeros
@@ -49,6 +60,40 @@ theorem circleAverage_log_norm_sub_of_nonneg {g : ℂ → ℂ} {ρ ρ' : ℝ} (h
     Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 ρ' -
         Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 ρ =
       zeroCount g ρ * Real.log (ρ' / ρ) := by
-  sorry
+  -- mean value property when the smaller radius is 0
+  have mvp : min ρ ρ' = 0 → ∀ R, 0 ≤ R → R ≤ max ρ ρ' →
+      Real.circleAverage (fun w ↦ Real.log ‖g w‖) 0 R = Real.log ‖g 0‖ := by
+    intro hmin R hR hRm
+    have hsub : closedBall (0 : ℂ) |R| ⊆ closedBall 0 (max ρ ρ') := by
+      rw [abs_of_nonneg hR]; exact closedBall_subset_closedBall hRm
+    exact AnalyticOnNhd.circleAverage_log_norm_of_ne_zero
+      ((hg.analyticOnNhd hU).mono (hsub.trans hρU)) (fun u hu ↦ hne u
+        (by rw [hmin]; exact norm_nonneg _) (by simpa using (hsub hu)))
+  rcases le_total ρ ρ' with hle | hle
+  · rcases eq_or_lt_of_le hρ with h0 | hpos
+    · subst h0
+      have hmin : min 0 ρ' = 0 := min_eq_left hρ'
+      rw [mvp hmin ρ' hρ' (le_max_right _ _), mvp hmin 0 le_rfl (le_max_left _ _),
+        zeroCount_of_nonpos _ le_rfl]
+      simp
+    · have := circleAverage_log_norm_sub hpos hle hU (by simpa [max_eq_right hle] using hρU) hg
+        (fun w h1 h2 ↦ hne w (by simpa [min_eq_left hle] using h1)
+          (by simpa [max_eq_right hle] using h2))
+      exact this
+  · rcases eq_or_lt_of_le hρ' with h0 | hpos
+    · subst h0
+      have hmin : min ρ 0 = 0 := min_eq_right hρ
+      rw [mvp hmin ρ hρ (le_max_left _ _), mvp hmin 0 le_rfl (le_max_right _ _)]
+      simp
+    · have := circleAverage_log_norm_sub hpos hle hU (by simpa [max_eq_left hle] using hρU) hg
+        (fun w h1 h2 ↦ hne w (by simpa [min_eq_right hle] using h1)
+          (by simpa [max_eq_left hle] using h2))
+      have hz : zeroCount g ρ' = zeroCount g ρ := zeroCount_eq_of_forall_ne_zero_min_max
+        (fun w h1 h2 ↦ hne w (by rwa [min_comm]) (by rwa [max_comm]))
+      rw [hz] at this
+      have hlog : Real.log (ρ / ρ') = - Real.log (ρ' / ρ) := by
+        rw [← Real.log_inv, inv_div]
+      rw [hlog] at this
+      linarith
 
 end COC
