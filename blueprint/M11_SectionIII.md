@@ -21,9 +21,6 @@ Depends on:
 - M00 `Basic.lean` (ball/torus API, `differentiableOn_slice_fst/snd`, `differentiableOn_comp_swap`,
   `corner_anti`, `torus_subset_corner`) and `OneVar/LocalConstancy.lean` (`eventually_zeroCount_eq_snd`, the
   second-variable version of `eventually_zeroCount_eq`) are reached transitively through `Lemma1`.
-- **Build status at scaffold time.** `SectionIII.lean` built cleanly with `lake build`. Later, upstream files
-  clashed on the name `COC.torusAverage_congr` (`Basic.lean` and `Lemma3.lean`), which broke `Theorem1`, so
-  `SectionIII` cannot be rebuilt until the coordinator reconciles them.
 - Mathlib: see §3.
 
 Used by: nothing inside the project (end results).
@@ -146,10 +143,9 @@ shape `X′ = Y′ ≤ Y`.
 ### 2.3 Helper statements
 
 ```lean
-private theorem isPreconnected_annulus {s R : ℝ} (hs : 0 ≤ s) :
-    IsPreconnected {w : ℂ | s < ‖w‖ ∧ ‖w‖ < R}
+theorem isPreconnected_annulus (r₁ r₂ : ℝ) : IsPreconnected (annulus r₁ r₂)  -- Laurent/Projection.lean
 
-private theorem pow_sub_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
+theorem pow_sub_le_norm_eval  -- now in OneVar/Factorization.lean {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
     (hroots : ∀ α ∈ P.roots, ‖α‖ ≤ s) {w : ℂ} (hw : s ≤ ‖w‖) :
     (‖w‖ - s) ^ P.natDegree ≤ ‖P.eval w‖
 
@@ -236,12 +232,12 @@ Notation: `‖z‖ = max ‖z.1‖ ‖z.2‖` on `ℂ × ℂ` (`Prod.norm_def`),
 
 Set `ε := (a - s)/2`. Note `s < a ≤ ‖w‖ ≤ 1`, hence `s < 1`, `0 < ε`, `ε ≤ 1/2 < 1`.
 1. If `c ≤ 0`: the left side is `≤ 0 ≤ ‖·‖` (`mul_nonpos_of_nonpos_of_nonneg`, `pow_nonneg`). Assume `0 < c`.
-2. `exists_eq_polynomial_mul hs (hs.trans_lt (by linarith : s < R)) hg hne` gives `P` monic, roots in
+2. `exists_eq_polynomial_mul (by linarith : s < R) hg hne` gives `P` monic, roots in
    `‖α‖ ≤ s`, `zeroCount g ρ = P.natDegree` for `ρ ∈ (s, R)`, and `e` holomorphic, zero-free on `ball 0 R` with
    `g = P.eval · e` there. With `ρ = 1`: `P.natDegree = zeroCount g 1 ≤ d`. Put `m := P.natDegree`.
 3. `ψ := fun w ↦ e w * φ w`, holomorphic and zero-free on `ball 0 (min R R')` (`DifferentiableOn.mul`, `.mono`),
    and `g w * φ w = P.eval w * ψ w` on `ball 0 (min R R')` (`mul_assoc`).
-4. On `‖w‖ = 1`: `‖P.eval w‖ ≤ 2 ^ m` (`norm_eval_le_two_pow hP (roots < 1 since ≤ s < 1) hw`) and
+4. On `‖w‖ = 1`: `‖P.eval w‖ ≤ 2 ^ m` (`norm_eval_le_two_pow hP (fun α hα ↦ (hroots α hα).trans hs1.le) hw`) and
    `‖P.eval w‖ > 0` (`pow_sub_le_norm_eval` gives `≥ (1 - s)^m > 0`). Hence
    `c ≤ ‖P.eval w‖ * ‖ψ w‖ ≤ 2^m ‖ψ w‖`, i.e. `‖(ψ w)⁻¹‖ ≤ 2^m / c`.
 5. **Minimum principle.** `ψ⁻¹` is holomorphic on `ball 0 (min R R')` (`DifferentiableOn.inv`, zero-free), hence
@@ -262,7 +258,7 @@ Set `ε := (a - s)/2`. Note `s < a ≤ ‖w‖ ≤ 1`, hence `s < 1`, `0 < ε`, 
    `fun p ↦ (p.2, p.1)` (`differentiable_snd.prodMk differentiable_fst`); for `MapsTo` use `‖swap p‖ = ‖p‖`
    (`Prod.norm_def`, `max_comm`). The remaining hypotheses: `hsub : ‖w‖ ≤ 1 → (w, c₀) ∈ ball 0 R` (since `1 < R`,
    `‖c₀‖ < R`); `hne : ‖w‖ = 1 → H (c₀, w) ≠ 0` (from `hne` with `s < ‖c₀‖ < R`, `s < 1 < R`). Result:
-   `∀ᶠ p in 𝓝 (c₀, 1), 0 ≤ p.2 → zeroCount (fun w ↦ H (p.1, w)) p.2 = N c₀`. Compose with the continuous map
+   `∀ᶠ p in 𝓝 (c₀, 1), zeroCount (fun w ↦ H (p.1, w)) p.2 = N c₀`. Compose with the continuous map
    `c ↦ (c, (1 : ℝ))` (`Filter.Tendsto.eventually`, `Continuous.tendsto`, `continuous_id.prodMk continuous_const`)
    to get
    `∀ᶠ c in 𝓝 c₀, N c = N c₀`.
@@ -334,7 +330,7 @@ Notation: `D := Theorem1Prime.dilate ρ ρ` (`D w = (ρ w.1, ρ w.2)`, `Theorem1
    `(1 − r₀/ρ n)^K ≤ ‖h z * e n z‖` on `torus (ρ n) (ρ n)`, and `log ‖e n 0‖ = −torusAverage … (ρ n) (ρ n)`.
 5. **Limit.** `𝒰 := Ultrafilter.of (atTop : Filter ℕ)`, `h𝒰 := Ultrafilter.of_le _`.
    `Theorem1Prime.exists_limit_unit 𝒰 h𝒰 hh (r₁ := ρ) (r₂ := ρ)` takes:
-   - `ha` from `corner r₀` (`Basic.torus_subset_corner`, or directly);
+   - `ha` from `corner r₀` (`torus_subset_corner`, or directly);
    - `he n` by `.mono` (`polydisc (ρ n) (ρ n) ⊆ polydisc (R' n * ρ n) (R' n * ρ n)`, as `R' n > 1`);
    - `he0`;
    - `hbd` from `hup` (`<` implies `≤`);
@@ -417,13 +413,10 @@ Check `Basic.lean` (M00) first; most of these are there, once it can be imported
 2. **`choose` in `rudin`** produces dependent functions `R' n`, `e n`. `le_norm_mul_of_corner` takes its point `z`
    and its constants as arguments, so it can be applied after `choose`.
 3. **Dependence on M09/M10 helper statements.** `rudin` uses `Theorem1Prime.exists_unit_polydisc` and
-   `Theorem1Prime.exists_limit_unit` (M09) and the `Theorem1.rudinRadius` lemmas (M10), which are not frozen yet.
+   `Theorem1Prime.exists_limit_unit` (M09) and the `Theorem1.rudinRadius` lemmas (M10), which are now frozen.
    If their shape changes in review, only steps 4–5 of §3.6 change. What `rudin` needs from the limit lemma is: a
    holomorphic unit `g` on `D²` with `‖h g‖ ≤ B`, and *pointwise convergence along a filter finer than `atTop`*, so
    that the corner lower bound transfers.
-4. **Upstream name clashes.** At scaffold time `Basic.lean` and `Lemma3.lean` both defined
-   `COC.torusAverage_congr`, which broke the `Theorem1` import chain. The coordinator must fix this before
-   `SectionIII` can be built again.
 
 ---
 
@@ -495,3 +488,22 @@ Check `Basic.lean` (M00) first; most of these are there, once it can be imported
   `lemma4_strong` and the limit come from M09 (`exists_unit_polydisc`, `exists_limit_unit`).
 * **D1.** `prop2_core`/`theorem3_core` take the decomposition into components as hypotheses (explicit
   factorizations); `prop2_core` is for `n = 2` only.
+
+## Implementation notes
+
+All declarations of `SectionIII.lean` are proved, following §3 closely. Deviations:
+
+* `theorem3_core` concludes `SameDivisorOn f (fun z ↦ F z * h'' z)` (fix (B) of rv5); the witness is
+  `g₁ / g′` and `f = f₂ h`. `theorem3_core'` (the paper's wording) and
+  `exists_mul_ne_zero_of_ne_zero` were proved in the review.
+* `zeroCount_snd_eq_of_annulus` uses `eventually_zeroCount_eq_snd` directly (no swap) and
+  `IsPreconnected.constant_of_mapsTo` with `T = univ`; `hs0` is only used formally.
+* New helpers: `diffOn_fst_ball`/`diffOn_snd_ball` (slices on `D_R`), `norm_dilate`,
+  `zeroCount_slices_dilate`, `ne_zero_dilate` (shared by `le_norm_mul_of_corner` and `rudin`), and
+  `exists_unit_corner_bound` (the per-radius unit with the corner lower bound,
+  `exists_unit_polydisc` + `le_norm_mul_of_corner`, restricted to `polydisc ρ ρ`).
+* `rudin` takes the radii `η (t n)` from `Theorem1.exists_seq_radii` (not `1 - 1/(n+2)`) and the
+  ultrafilter `Ultrafilter.of atTop`; the lower-bound constant is
+  `((1-r₀)/(1+r₀))^K ((1-r₀)/4)^{2K}` with `K = M + N`, `r' = (1+r₀)/2`.
+* `prop2_core`: `f = f₂ h′ g₃⁻¹` as in §3.7 (the bound on `corner r'` is propagated by
+  `norm_le_of_forall_mem_corner`); the lower bound of `rudin hF''` is not used.
