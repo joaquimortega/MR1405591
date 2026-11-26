@@ -589,6 +589,40 @@ Mathlib names used (all checked): `Real.circleAverage_eq_circleIntegral`,
 `range_circleMap`, `periodic_circleMap`, `Metric.cobounded_eq_cocompact`,
 `Filter.tendsto_inv₀_cobounded`.
 
+## Implementation notes (projections, part A)
+
+`Laurent/Projection.lean` and `Laurent/TwoVar.lean` are fully proved (no `sorry`, no warnings).
+Deviations from §3.2/§3.3 and tips for the next reader:
+
+- **Step 6** (`lplus_eq_circleIntegral`): follows tip M04-1 (`congrArg` + `integral_congr`, `by_cases
+  ξ - w = 0`). `lminus` is handled through the new lemma `lminus_eq_neg_lplus`
+  (`lminus ρ F w = -lplus ρ F w`, pointwise, from `Real.circleAverage_fun_smul` with `a = -1`).
+- **`fun_prop`/unification.** `ContinuousOn.div` and `DifferentiableOn.div` must get explicit
+  `(f := …) (g := …)` (resp. `(c := …) (d := …)`, `(s := …)`), otherwise elaboration times out at
+  `whnf`. `DifferentiableOn.div` is only for functions on the field itself: for parameters in `ℂ × ℂ`
+  the kernels are first proved holomorphic in one variable (`differentiableOn_kernel_ball`,
+  `differentiableOn_reflKernel`) and composed with `fst`/`snd` (`fst_mem_ball`, `snd_mem_ball`).
+- **Step 10** (`lplus_add_lminus`): as in the doc, with the helper `circleIntegral_dslope`
+  (`∮ dslope F w = ∮ (ξ-w)⁻¹ • F ξ - (∮ (ξ-w)⁻¹) • F w`; the `∮` notation must be parenthesized).
+- **Step 12** (`lminus_eq_self`): the helper `norm_lplus_le` bounds `‖lplus R F w‖ ≤ 2ε` for
+  `2‖w‖ ≤ R` (integrability of the norm from continuity on the circle, M04-4). The decay is
+  extracted from `hlim` via `mem_cocompact` and `IsCompact.isBounded.subset_closedBall`, not through
+  `Metric.cobounded_eq_cocompact`.
+- **Step 15** (`sub_lminus₁_sub_lminus₂`): exactly as in the doc: three splittings, then
+  `linear_combination -ha + hb + hc`. Slice holomorphy is `differentiableOn_laurentSlice_fst/snd`.
+- **Step 16/17**: the identity `lplus₁ ρ' (lplus₂ ρ' Φ) = fun z ↦ ∮∮ ξ₁/(ξ₁-z₁)·(ξ₂/(ξ₂-z₂)·Φ)` is
+  proved by `simp only [lplus₁, lplus₂, lplus, circleAverage_const_mul]`
+  (`circleAverage_const_mul` is a new `ℂ`-linear form of `Real.circleAverage_fun_smul`; using
+  `congrArg`/`congr` here times out).
+- **Step 19** (`reflectMinus_eq_conj`): no case split is needed at all.
+  `conj_div_sub_eq_reflKernel` (`‖z‖ = 1`) uses `z * conj z = 1`, the factorization
+  `1 - z conj ξ = z (conj z - conj ξ)` and `mul_div_mul_left`; it holds also when `ξ = z`
+  (tip M04-3 superseded). `circleAverage_conj` is proved from `intervalIntegral_conj`.
+- **Step 20**: as in the doc (inner radius change by `Real.circleAverage_congr_sphere`, outer by
+  `circleAverage_eq_of_annulus` applied to the holomorphic `ξ₁ ↦ ∮ Φ(ξ₁, ·)`).
+- `isPreconnected_annulus` (rv6 D5) was already in the scaffold; the rv6 §1.10 README graph fix
+  (`M04 ◄─ M00 M01`) is not touched here.
+
 ## 5. Notebook items
 
 - **D (divergence, method).** Lemma 3 is proved at the divisor level by Laurent projections on a
