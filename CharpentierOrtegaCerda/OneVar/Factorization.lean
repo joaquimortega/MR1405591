@@ -263,6 +263,20 @@ theorem pow_sub_le_norm_eval {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ}
   calc ‖w‖ - s ≤ ‖w‖ - ‖a‖ := by linarith [hroots a (Multiset.mem_toFinset.1 ha)]
     _ ≤ ‖w - a‖ := norm_sub_norm_le _ _
 
+/-- Radial projection onto the circle of radius `t`. -/
+theorem norm_radial_mul {w : ℂ} (hw : w ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
+    ‖((t / ‖w‖ : ℝ) : ℂ) * w‖ = t ∧ ‖w - ((t / ‖w‖ : ℝ) : ℂ) * w‖ = |‖w‖ - t| := by
+  have hw' : 0 < ‖w‖ := norm_pos_iff.2 hw
+  refine ⟨?_, ?_⟩
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    field_simp
+  · have : w - ((t / ‖w‖ : ℝ) : ℂ) * w = ((1 - t / ‖w‖ : ℝ) : ℂ) * w := by
+      push_cast; ring
+    rw [this, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have : (1 - t / ‖w‖) * ‖w‖ = ‖w‖ - t := by field_simp
+    rw [← abs_of_pos hw', ← abs_mul, abs_of_pos hw']
+    rw [this]
+
 /-- **Widening a zero-free annulus.**  If `g` is continuous on an open set `U` containing the closed
 disc `|w| ≤ ρ'` and has no zeros in the closed annulus `ρ ≤ |w| ≤ ρ'` (`0 < ρ ≤ ρ'`), then it has
 no zeros in a larger open annulus `s < |w| < R`, `0 ≤ s < ρ`, `ρ' < R`, with `D_R ⊆ U`. -/
@@ -271,6 +285,61 @@ theorem exists_annulus_ne_zero {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (
     (hne : ∀ w : ℂ, ρ ≤ ‖w‖ → ‖w‖ ≤ ρ' → g w ≠ 0) :
     ∃ s R : ℝ, 0 ≤ s ∧ s < ρ ∧ ρ' < R ∧ ball (0 : ℂ) R ⊆ U ∧
       ∀ w : ℂ, s < ‖w‖ → ‖w‖ < R → g w ≠ 0 := by
-  sorry
+  set K : Set ℂ := {w | ρ ≤ ‖w‖} ∩ closedBall 0 ρ'
+  have hKc : IsCompact K :=
+    (isCompact_closedBall 0 ρ').inter_left (isClosed_le continuous_const continuous_norm)
+  have hV : IsOpen (U ∩ g ⁻¹' {0}ᶜ) := hg.isOpen_inter_preimage hU isOpen_compl_singleton
+  have hKV : K ⊆ U ∩ g ⁻¹' {0}ᶜ := fun w hw ↦
+    ⟨hρU hw.2, hne w hw.1 (by simpa using hw.2)⟩
+  obtain ⟨δ₁, hδ₁, hth₁⟩ := hKc.exists_thickening_subset_open hV hKV
+  obtain ⟨δ₂, hδ₂, hth₂⟩ := (isCompact_closedBall (0 : ℂ) ρ').exists_thickening_subset_open hU hρU
+  set δ := min (min δ₁ δ₂) ρ / 2 with hδ
+  have hδpos : 0 < δ := by positivity
+  have hδ1 : δ < δ₁ := by
+    have := min_le_left (min δ₁ δ₂) ρ; have := min_le_left δ₁ δ₂
+    have : 0 < min (min δ₁ δ₂) ρ := by positivity
+    simp only [hδ]; linarith
+  have hδ2 : δ < δ₂ := by
+    have := min_le_left (min δ₁ δ₂) ρ; have := min_le_right δ₁ δ₂
+    have : 0 < min (min δ₁ δ₂) ρ := by positivity
+    simp only [hδ]; linarith
+  have hδ3 : δ < ρ := by
+    have := min_le_right (min δ₁ δ₂) ρ
+    have : 0 < min (min δ₁ δ₂) ρ := by positivity
+    simp only [hδ]; linarith
+  refine ⟨ρ - δ, ρ' + δ, by linarith, by linarith, by linarith, ?_, ?_⟩
+  · intro w hw
+    apply hth₂
+    rw [Metric.mem_thickening_iff]
+    by_cases hwρ : ‖w‖ ≤ ρ'
+    · exact ⟨w, by simpa using hwρ, by simpa using hδ₂⟩
+    · push Not at hwρ
+      have hw0 : w ≠ 0 := by rintro rfl; simp at hwρ; linarith
+      obtain ⟨h1, h2⟩ := norm_radial_mul hw0 (t := ρ') (by linarith)
+      refine ⟨((ρ' / ‖w‖ : ℝ) : ℂ) * w, by simpa using h1.le, ?_⟩
+      rw [dist_eq_norm, h2, abs_of_pos (by linarith)]
+      rw [mem_ball_zero_iff] at hw
+      linarith
+  · intro w hw1 hw2
+    have hmem : w ∈ U ∩ g ⁻¹' {0}ᶜ := by
+      apply hth₁
+      rw [Metric.mem_thickening_iff]
+      by_cases hwK : w ∈ K
+      · exact ⟨w, hwK, by simpa using hδ₁⟩
+      · have hw0 : w ≠ 0 := by
+          rintro rfl; simp at hw1; linarith
+        by_cases hlt : ‖w‖ < ρ
+        · obtain ⟨h1, h2⟩ := norm_radial_mul hw0 (t := ρ) hρ.le
+          refine ⟨((ρ / ‖w‖ : ℝ) : ℂ) * w, ⟨h1.ge, by simpa using h1.le.trans hρρ'⟩, ?_⟩
+          rw [dist_eq_norm, h2, abs_sub_comm, abs_of_pos (by linarith)]
+          linarith
+        · push Not at hlt
+          have hgt : ρ' < ‖w‖ := by
+            by_contra hh; exact hwK ⟨hlt, by simpa using not_lt.1 hh⟩
+          obtain ⟨h1, h2⟩ := norm_radial_mul hw0 (t := ρ') (by linarith)
+          refine ⟨((ρ' / ‖w‖ : ℝ) : ℂ) * w, ⟨h1.ge.trans' hρρ', by simpa using h1.le⟩, ?_⟩
+          rw [dist_eq_norm, h2, abs_of_pos (by linarith)]
+          linarith
+    exact hmem.2
 
 end COC
