@@ -22,8 +22,8 @@ product of annuli), `exists_limit_unit` / `exists_tendsto_of_eventually_bounded`
 along the ultrafilter so that further pointwise bounds, e.g. lower bounds on a corner, pass to the limit), and the
 rescaling lemmas `zeroCount_comp_mul`, `torusAverage_comp_dilate`.
 
-**Reconciliation with M11** (`blueprint/M11_SectionIII.md` §4.4 proposes an "M09 interface"): M11's
-`exists_unit_limit` is `COC.Theorem1Prime.exists_limit_unit` (same hypotheses with the bound `B` general; the polydisc
+**Reconciliation with M11** (historical; M11's former declarations were replaced by M09's): M11's former
+`exists_unit_limit` was `COC.Theorem1Prime.exists_limit_unit` (same hypotheses with the bound `B` general; the polydisc
 `{z | ‖z.1‖ < r₁ n ∧ ‖z.2‖ < r₂ n}` is `polydisc (r₁ n) (r₂ n)` by `mem_polydisc`; the ultrafilter is an *input*
 `(𝒰, h𝒰 : ↑𝒰 ≤ atTop)` — pass `Ultrafilter.of atTop`, `Ultrafilter.of_le _` — instead of an existential output). M11's
 `zeroCount_comp_ofReal_mul` is `zeroCount_comp_mul`, and `torusAverage_comp_ofReal_mul` is
@@ -1033,3 +1033,11 @@ theorem theorem1' {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 
 
 end COC
 ```
+
+## Implementation notes
+
+- Proved as in the Appendix, with the review fixes (rv4 m1, m2, m4, m5, m6): `theorem1'` (radii in
+  `Ico 0 1`) is proved from `theorem1'_of_pos`; `mem_thickening_torus_one` has a `z_i = 0` case (nearest
+  unit-circle point `1`), so `exists_annuli_ne_zero` no longer needs nonvanishing of coordinates.
+- The three torus duplicates were deleted (Basic's `isCompact_torus`, `torus_subset_ball` are used).
+- Imports: only `Lemma4` (Lemma2 is not needed). Builds without warnings.
