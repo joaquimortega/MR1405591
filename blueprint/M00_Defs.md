@@ -420,6 +420,9 @@ Proofs.
 
 ### 4.7 Monotonicity of torus means of `log |h|` (`OneVar/TorusMean.lean`)
 
+*Superseded:* M06's `torusAverage_log_norm_le` (`Lemma2/Torus.lean`, a Tonelli argument with
+`max … 0`) replaces this section; no `TorusMean.lean` is built.
+
 *What Mathlib offers.* No subharmonic functions. For circle means of `log|g|`:
 `MeromorphicOn.circleAverage_log_norm` (Jensen, with the trailing coefficient, any `g` meromorphic
 on the closed disc), `AnalyticOnNhd.circleAverage_log_norm` (`g c ≠ 0`),
@@ -466,7 +469,7 @@ unbounded below on the outer circle and are no longer continuous: one needs (i) 
 circle, i.e. integrability of `log|h|` on tori, and (iii) Fubini for the outer radius. (ii) is the
 psh fact "`log|h| ∈ L¹(T_{r₁}×T_{r₂})` for `h ≢ 0`". A Lean route: near each `w₁⁰` of the outer circle
 whose slice `h(w₁⁰, ·)` is `≢ 0`, pick `ρ' > r₂` with `h(w₁⁰, ·) ≠ 0` on `|w₂| = ρ'`; by
-`eventually_zeroCount_eq'` the count `N` in `D_{ρ'}` is locally constant, and by the factorization
+`eventually_zeroCount_eq` the count `N` in `D_{ρ'}` is locally constant, and by the factorization
 formula `CA_r log|g| = Σ_a max(log r, log|a|) + log|e(0)|` one gets
 `F_{r₂}(w₁) ≥ CA_{ρ'} log|h(w₁,·)| − N log(ρ'/r₂)`, locally bounded below; the finitely many `w₁⁰`
 with `h(w₁⁰, ·) ≡ 0` need the division `h = (z₁ − w₁⁰)^m h̃` in two variables (Osgood). Estimated
@@ -498,3 +501,12 @@ integrability of `log|h|` altogether (≈ 120 lines), but moves the proof of tha
   means of `log|f|` in each radius needs the integrability of `log|f|` on tori meeting `Supp E`
   (psh functions are `L¹` on tori); not elementary in Lean (§4.7).
 * **Pitfall** `Real.log 0 = 0`: monotonicity of means is false at radius `0` in Lean (§3.1).
+
+## Implementation notes
+
+All `sorry`s of `Basic.lean` are proved, following §4 (drafts of the rv1 referee). Deviations:
+`isOpen_corner` uses nested `IsOpen.inter` of `isOpen_lt`; `torusAverage_mono/add/sub` go through
+three helper lemmas (`continuousOn_inner_circleAverage`, `circleIntegrable_inner_circleAverage`,
+`circleIntegrable_slice_snd`); `torusAverage_swap` is the rv1 `SwapTry` proof;
+`SameDivisorOn.mul/unit_mul` need a `beta_reduce` before rewriting. `TorusMean.lean` was not
+created (§4.7 is superseded).
