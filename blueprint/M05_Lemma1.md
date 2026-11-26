@@ -3,8 +3,7 @@
 Paper: Lemma 1 and its proof, p. 331 (PDF page 5), TeX `literature/charpen.tex` lines 310–352 (label `RuZa`).
 Lean file: `CharpentierOrtegaCerda/Lemma1.lean`.
 Depends on: M00 (`Defs.lean`: `torus`, `zeroCount`, `IsRadiusCurve`, `AvoidsTori`; `Basic.lean`: `mem_torus`,
-`torus_subset_ball`, `differentiableOn_comp_swap`, `preimage_swap_ball`), M03 (`COC.eventually_zeroCount_eq`; or the
-helper `eventually_zeroCount_eq'` of `OneVar/LocalConstancy.lean`, which has no side condition `0 ≤ p.2`).
+`torus_subset_ball`, `differentiableOn_comp_swap`, `preimage_swap_ball`), M03 (`COC.eventually_zeroCount_eq`).
 Used by: M06 (`COC.exists_counts_on_tori`, `COC.differentiableOn_comp_swap_ball`, hence `COC.lemma2`), M10
 (`COC.theorem1`, hypothesis (b) of Theorem 1′).
 
@@ -299,3 +298,9 @@ Checked with `lake env lean` against the current scaffold and contract (other he
     rw [← hc]; exact Complex.norm_mul_exp_arg_mul_I c
   simpa [F, ψ, e1] using key
 ```
+
+## Implementation notes
+
+All proofs follow the doc and the referee's compiled glue (`scratch/rv3/L1glue.lean`, `Small.lean`) with no
+deviation. The local-constancy step uses `eventually_zeroCount_eq` composed with `(t, c) ↦ (c, η₁ t)`; the
+constancy step uses `IsPreconnected.constant` on `[0,1) × ℝ` mapped by `(t, θ) ↦ (t, η₂(t) e^{iθ})`.

@@ -65,8 +65,7 @@ theorem lemma2_jensen {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (bal
       zeroCount (fun w ↦ h (w, z.2)) (η₁ t) = M)
     (hN : ∀ t ∈ Ico (0 : ℝ) 1, ∀ z ∈ torus (η₁ t) (η₂ t),
       zeroCount (fun w ↦ h (z.1, w)) (η₂ t) = N)
-    {t₀ t : ℝ} (ht₀ : t₀ ∈ Ico (0 : ℝ) 1) (ht : t ∈ Ico (0 : ℝ) 1) (h₁ : 0 < η₁ t₀)
-    (h₂ : 0 < η₂ t₀) (h₁' : 0 < η₁ t) (h₂' : 0 < η₂ t) :
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ Ico (0 : ℝ) 1) (ht : t ∈ Ico (0 : ℝ) 1) :
     torusAverage (fun z ↦ Real.log ‖h z‖) (η₁ t) (η₂ t) -
         torusAverage (fun z ↦ Real.log ‖h z‖) (η₁ t₀) (η₂ t₀) =
       M * Real.log (η₁ t / η₁ t₀) + N * Real.log (η₂ t / η₂ t₀)
@@ -78,9 +77,7 @@ theorem lemma2 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1))
 ```
 
 * `lemma2_jensen` is identity (6) (with `∫_a^b ds/s = log(b/a)`). Its hypotheses `hM`, `hN` are the conclusion of
-  Lemma 1 restricted to the tori (no neighbourhood needed). It holds for `t < t₀` too. The positivity hypotheses
-  `h₁ h₂ h₁' h₂'` are **not needed** mathematically (see §3, C6 and notebook L2-G2); the planned proof uses them only
-  for the final `Real.log_div`, so they are not flagged by the linter.
+  Lemma 1 restricted to the tori (no neighbourhood needed). It holds for `t < t₀` too. No positivity hypotheses (removed, README §3.9; see C6 and L2-G2).
 * `lemma2`, first conclusion: `sup_t I(t) < ∞` (from (6) and `η_i ≤ 1`). Second conclusion: the paper's
   `sup_{r<1} ∫_{T_r × T_r} log|f| dσ < ∞`. It is **true with Lean's conventions** but its proof needs the
   integrability of `log |h|` on tori that meet the zero set of `h` (§3, B16–B19, a Tonelli argument). It is not used
@@ -513,8 +510,9 @@ The function in question is `θ₁ ↦ (2π)⁻¹ • ∫ θ₂ in Ioc 0 (2π), 
 `t₀` and without positivity.
 
 **C6 `lemma2_jensen`.** From C5: `I(t) − I(t₀) = M (log η₁ t − log η₁ t₀) + N (log η₂ t − log η₂ t₀)` (unfold
-`jensenDefect`, `linarith`); rewrite with C3 using `Or.inl ⟨h₁'.ne', h₁.ne'⟩` and `Or.inl ⟨h₂'.ne', h₂.ne'⟩`.
-(Without the positivity hypotheses one would use C1/C2 instead; the statement remains true.)
+`jensenDefect`, `linarith`); rewrite with C3. As in C4 step 6, the
+disjunction is `η₁ t ≠ 0 ∧ η₁ t₀ ≠ 0` or else `M = 0` by C1 (applied at `t` if `η₁ t = 0`, at `t₀` if
+`η₁ t₀ = 0`). Same for `N` with C2.
 
 **C7 `exists_counts_on_tori`.** `obtain ⟨M, N, hMN⟩ := lemma1 hh hη hE`; for `t`, `z ∈ torus …`:
 `obtain ⟨U, -, hTU, -, hU⟩ := hMN t ht; exact (hU z (hTU hz)).1` (resp. `.2`).
@@ -778,3 +776,13 @@ C5, C8:
     ((hη.tendsto_snd.eventually (lt_mem_nhds hr)).and (Ioo_mem_nhdsLT zero_lt_one))).exists
   exact ⟨t, Ioo_subset_Ico_self h3, h1.le, h2.le⟩
 ```
+
+## Implementation notes
+
+Proofs are the referee's compiled ones (`scratch/rv3/`), with these deviations:
+* `torusAverage_swap_of_continuous` (B7) was renamed `torusAverage_swap_of_continuous_param` and kept as a helper in
+  `Lemma2/Torus.lean` (proved from `torusAverage_swap_of_integrableOn`), to avoid depending on the unproved
+  `Basic.torusAverage_swap`.
+* B11, B12, B19: the explicit-`u`, separate-`have` forms of the rv3 glue are used (the literal transcription times
+  out); C6 is the no-positivity version of `reviews/rv3_M05-M06.md`.
+* Flexible `simp` in A2 replaced by `min_le_iff.2`/`le_max_iff.2`; two unused `set ... with` names removed.
