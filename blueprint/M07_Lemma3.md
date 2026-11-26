@@ -80,7 +80,7 @@ Here `Δ = {(ξ₁,ξ₂) ∈ D² : |ξ₁| = |ξ₂|}` (T 766–767).
 noncomputable def polyLog (P : Polynomial ℂ) (w : ℂ) : ℂ :=
   (P.roots.map fun a ↦ log (1 - a / w)).sum
 
-theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ} (hs : 0 ≤ s)
+theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ}
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) :
     DifferentiableOn ℂ (polyLog P) {w | s < ‖w‖}
 
@@ -397,3 +397,14 @@ Risky steps:
 - **Contract issue (M03), fixed meanwhile.** The first draft of `exists_eq_polynomial_mul` was false
   (multiplicity conjunct for `‖a‖ ≥ R`). The current contract restricts it to `a ∈ ball 0 R`
   (§3.0 item 7).
+
+## Implementation notes
+
+- All declarations of `Lemma3/Slice.lean` and `Lemma3.lean` are proved without deviation from §3.
+  `differentiableOn_polyLog` has no hypothesis `0 ≤ s` (the scaffold is authoritative).
+- New helpers in `Slice.lean`: `differentiableOn_multiset_sum`, `one_sub_div_mem_slitPlane`,
+  `prod_sub_eq`, and `exists_const_of_exp_eq` (steps S3–S5: the logarithm `φ` equals
+  `polyLog P + (ℓ + c)` on the circle). `Slice.lean` imports `OneVar` for `M03`.
+- `lemma3` follows the referee's compiled assembly (`scratch/rv2/Assembly.lean`); `re_lminus₁_eq_finsum`
+  and `re_lminus₂_eq_finsum` follow `SliceGlue.lean`.
+
