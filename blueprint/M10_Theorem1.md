@@ -425,3 +425,8 @@ theorem chee {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {
 
 end COC
 ```
+
+## Implementation notes
+
+- All declarations proved exactly as in the Appendix (no deviation); statements unchanged from the scaffold.
+  Both files build without warnings (apart from `sorry` warnings of other modules).
