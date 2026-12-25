@@ -16,7 +16,7 @@ holomorphic functions of two complex variables are holomorphic) is the tool that
 one-variable results into two-variable ones: holomorphy of parametric circle integrals,
 of locally uniform limits, of power series in two variables.
 
-The proof is vendored (and ported to Lean/Mathlib v4.36.0) from Geoffrey Irving's `ray`
+The proof is vendored (and ported to the current Mathlib) from Geoffrey Irving's `ray`
 library, `Ray/Hartogs/Osgood.lean` (Apache-2.0, github.com/girving/ray, commit 53f1708),
 see `blueprint/M01_Osgood.md`.
 -/

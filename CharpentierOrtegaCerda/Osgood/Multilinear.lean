@@ -11,7 +11,7 @@ public import CharpentierOrtegaCerda.Defs
 # Continuous multilinear maps on a product (vendored from `ray`)
 
 Vendored from github.com/girving/ray (file `Ray/Misc/Multilinear.lean`, commit 53f1708),
-pruned and ported to Lean/Mathlib v4.36.0 for the MR1405591 project.
+pruned and ported to the current Mathlib for the MR1405591 project.
 -/
 
 @[expose] public section

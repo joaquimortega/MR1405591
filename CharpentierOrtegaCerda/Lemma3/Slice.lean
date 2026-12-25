@@ -7,6 +7,7 @@ module
 
 public import CharpentierOrtegaCerda.Laurent
 public import CharpentierOrtegaCerda.OneVar
+public import CharpentierOrtegaCerda.OneVar.RootLog
 
 /-!
 # M07 (part 1) — The negative Laurent part of a slice
@@ -33,75 +34,20 @@ namespace COC
 /-- `Σ_{a ∈ roots P} log (1 - a/w)` (roots with multiplicity, principal branch): for a monic `P`
 with roots in `|a| ≤ s` it is a holomorphic logarithm of `P(w)/w^{deg P}` on `|w| > s`, vanishing
 at `∞`. -/
-noncomputable def polyLog (P : Polynomial ℂ) (w : ℂ) : ℂ :=
-  (P.roots.map fun a ↦ log (1 - a / w)).sum
+noncomputable def polyLog (P : Polynomial ℂ) : ℂ → ℂ := rootLog P.roots
 
-/-- Differentiability of a multiset sum of differentiable functions. -/
-theorem differentiableOn_multiset_sum {ι : Type*} (m : Multiset ι) {f : ι → ℂ → ℂ} {U : Set ℂ}
-    (h : ∀ a ∈ m, DifferentiableOn ℂ (f a) U) :
-    DifferentiableOn ℂ (fun w ↦ (m.map (f · w)).sum) U := by
-  induction m using Multiset.induction_on with
-  | empty => simp
-  | cons a m ih =>
-    simp only [Multiset.map_cons, Multiset.sum_cons]
-    exact (h a (Multiset.mem_cons_self _ _)).add (ih fun b hb ↦ h b (Multiset.mem_cons_of_mem hb))
-
-/-- For `‖a‖ < ‖w‖`, `1 - a / w` lies in the slit plane. -/
-theorem one_sub_div_mem_slitPlane {a w : ℂ} (h : ‖a‖ < ‖w‖) : 1 - a / w ∈ slitPlane := by
-  have hw : w ≠ 0 := by
-    rintro rfl; rw [norm_zero] at h; exact absurd h (not_lt.2 (norm_nonneg _))
-  have h1 : ‖-(a / w)‖ < 1 := by
-    rw [norm_neg, norm_div, div_lt_one (norm_pos_iff.2 hw)]; exact h
-  have := Complex.mem_slitPlane_of_norm_lt_one h1
-  rwa [← sub_eq_add_neg] at this
-
-theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ}
+theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ} (hs : 0 ≤ s)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) :
-    DifferentiableOn ℂ (polyLog P) {w | s < ‖w‖} := by
-  refine differentiableOn_multiset_sum P.roots (f := fun a w ↦ log (1 - a / w)) fun a ha w hw ↦ ?_
-  have hw' : s < ‖w‖ := hw
-  have hw0 : w ≠ 0 := by
-    rintro rfl; rw [norm_zero] at hw'
-    exact absurd hw' (not_lt.2 ((norm_nonneg a).trans (hroots a ha)))
-  refine DifferentiableAt.differentiableWithinAt ?_
-  exact ((differentiableAt_const _).sub
-    ((differentiableAt_const _).div differentiableAt_id hw0)).clog
-      (one_sub_div_mem_slitPlane ((hroots a ha).trans_lt hw'))
+    DifferentiableOn ℂ (polyLog P) {w | s < ‖w‖} :=
+  differentiableOn_rootLog hs hroots
 
-theorem tendsto_polyLog (P : Polynomial ℂ) : Tendsto (polyLog P) (cocompact ℂ) (𝓝 0) := by
-  have hinv : Tendsto (fun w : ℂ ↦ w⁻¹) (cocompact ℂ) (𝓝 0) := by
-    rw [← Metric.cobounded_eq_cocompact]; exact tendsto_inv₀_cobounded
-  have key : ∀ m : Multiset ℂ,
-      Tendsto (fun w ↦ (m.map fun a ↦ log (1 - a / w)).sum) (cocompact ℂ) (𝓝 0) := by
-    intro m
-    induction m using Multiset.induction_on with
-    | empty => simp
-    | cons a m ih =>
-      simp only [Multiset.map_cons, Multiset.sum_cons]
-      have h1 : Tendsto (fun w : ℂ ↦ log (1 - a / w)) (cocompact ℂ) (𝓝 0) := by
-        have hc : ContinuousAt (fun ζ : ℂ ↦ log (1 - a * ζ)) 0 :=
-          (continuousAt_clog (by simp)).comp
-            (by fun_prop : Continuous fun ζ : ℂ ↦ 1 - a * ζ).continuousAt
-        have h0 : log (1 - a * 0) = 0 := by simp
-        rw [ContinuousAt, h0] at hc
-        exact (hc.comp hinv).congr fun w ↦ by simp [div_eq_mul_inv]
-      simpa using h1.add ih
-  exact key P.roots
-
-/-- `∏ (w - a) = (∏ (1 - a/w)) · w ^ card` for `w ≠ 0`. -/
-theorem prod_sub_eq {w : ℂ} (hw : w ≠ 0) (m : Multiset ℂ) :
-    (m.map fun a ↦ w - a).prod = (m.map fun a ↦ 1 - a / w).prod * w ^ Multiset.card m := by
-  induction m using Multiset.induction_on with
-  | empty => simp
-  | cons a m ih =>
-    simp only [Multiset.map_cons, Multiset.prod_cons, ih, Multiset.card_cons, pow_succ]
-    field_simp
+theorem tendsto_polyLog (P : Polynomial ℂ) : Tendsto (polyLog P) (cocompact ℂ) (𝓝 0) :=
+  tendsto_rootLog P.roots
 
 theorem exp_polyLog {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ} (hs : 0 ≤ s)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) {w : ℂ} (hw : s < ‖w‖) :
     exp (polyLog P w) = P.eval w / w ^ P.natDegree := by
-  have hw0 : w ≠ 0 := by
-    rintro rfl; rw [norm_zero] at hw; exact absurd hw (not_lt.2 hs)
+  have hw0 : w ≠ 0 := norm_pos_iff.1 (hs.trans_lt hw)
   have hcard : P.natDegree = Multiset.card P.roots :=
     (IsAlgClosed.splits P).natDegree_eq_card_roots
   have hprod : P = (P.roots.map fun a ↦ Polynomial.X - Polynomial.C a).prod :=
@@ -110,12 +56,8 @@ theorem exp_polyLog {P : Polynomial ℂ} (hP : P.Monic) {s : ℝ} (hs : 0 ≤ s)
     conv_lhs => rw [hprod]
     rw [Polynomial.eval_multiset_prod, Multiset.map_map]
     simp
-  rw [polyLog, Complex.exp_multiset_sum, Multiset.map_map, hev, prod_sub_eq hw0, hcard]
-  rw [eq_div_iff (pow_ne_zero _ hw0)]
-  congr 1
-  refine congrArg Multiset.prod (Multiset.map_congr rfl fun a ha ↦ ?_)
-  exact Complex.exp_log (Complex.slitPlane_ne_zero
-    (one_sub_div_mem_slitPlane ((hroots a ha).trans_lt hw)))
+  rw [polyLog, hev, prod_sub_eq_pow_mul_exp_rootLog hs hroots hw, hcard,
+    mul_div_cancel_left₀ _ (pow_ne_zero _ hw0)]
 
 /-- Reduction of the slice identity: the logarithm `φ` agrees on the circle with
 `polyLog P + (ℓ + c)`, where `g = P · exp ℓ`. -/
@@ -132,7 +74,7 @@ theorem exists_const_of_exp_eq {φ ℓ : ℂ → ℂ} {P : Polynomial ℂ} {s R 
   have hsphR : sphere (0 : ℂ) ρ ⊆ ball 0 R := fun w hw ↦ by
     rw [mem_ball_zero_iff, mem_sphere_zero_iff_norm.1 hw]; exact hρR
   have hψ : ContinuousOn (fun w ↦ φ w - polyLog P w - ℓ w) (sphere 0 ρ) :=
-    (hφ.sub ((differentiableOn_polyLog hroots).continuousOn.mono hsph)).sub
+    (hφ.sub ((differentiableOn_polyLog hs hroots).continuousOn.mono hsph)).sub
       (hℓ.continuousOn.mono hsphR)
   have hexp : ∀ w ∈ sphere (0 : ℂ) ρ,
       exp (φ w - polyLog P w - ℓ w) = w ^ ((P.natDegree : ℤ) - k) := by
@@ -177,7 +119,7 @@ theorem re_lminus_eq_finsum {g φ : ℂ → ℂ} {s R ρ : ℝ} {k : ℤ} (hs : 
     rw [Set.mem_ofPred_eq, mem_sphere_zero_iff_norm.1 hw]; exact hsρ
   have hw1 : ρ < ‖w‖ := by rw [hw]; exact hρ1
   have hcont1 : ContinuousOn (polyLog P) (sphere 0 ρ) :=
-    (differentiableOn_polyLog hroots).continuousOn.mono hsph
+    (differentiableOn_polyLog hs hroots).continuousOn.mono hsph
   have hcont2 : ContinuousOn (fun w ↦ ℓ w + c) (sphere 0 ρ) :=
     (hℓ.continuousOn.mono hsphR).add continuousOn_const
   have habs : |ρ| = ρ := abs_of_pos hρ0
@@ -185,7 +127,7 @@ theorem re_lminus_eq_finsum {g φ : ℂ → ℂ} {s R ρ : ℝ} {k : ℤ} (hs : 
     rw [lminus_congr (G := fun w ↦ polyLog P w + (ℓ w + c))
       (fun x hx ↦ hc x (by rwa [habs] at hx)) w,
       lminus_add hρ0.le hcont1 hcont2 hw1.ne',
-      lminus_eq_self hs hsρ (differentiableOn_polyLog hroots) (tendsto_polyLog P) hw1,
+      lminus_eq_self hs hsρ (differentiableOn_polyLog hs hroots) (tendsto_polyLog P) hw1,
       lminus_eq_zero (F := fun w ↦ ℓ w + c) hρ0.le (hρ1.trans hR)
         (hℓ.add (differentiableOn_const c)) hw1, add_zero]
   have hwA : s < ‖w‖ := by rw [hw]; exact hsρ.trans hρ1

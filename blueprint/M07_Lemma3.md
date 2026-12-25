@@ -77,10 +77,9 @@ Here `Δ = {(ξ₁,ξ₂) ∈ D² : |ξ₁| = |ξ₂|}` (T 766–767).
 `CharpentierOrtegaCerda/Lemma3/Slice.lean`:
 
 ```lean
-noncomputable def polyLog (P : Polynomial ℂ) (w : ℂ) : ℂ :=
-  (P.roots.map fun a ↦ log (1 - a / w)).sum
+noncomputable def polyLog (P : Polynomial ℂ) : ℂ → ℂ := rootLog P.roots
 
-theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ}
+theorem differentiableOn_polyLog {P : Polynomial ℂ} {s : ℝ} (hs : 0 ≤ s)
     (hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s) :
     DifferentiableOn ℂ (polyLog P) {w | s < ‖w‖}
 
@@ -400,10 +399,11 @@ Risky steps:
 
 ## Implementation notes
 
+**December 2026.** `polyLog P` is now `rootLog P.roots`, with `rootLog` in `OneVar/RootLog.lean`, shared with the proof of Proposition 2
+(M13). P1–P3 follow from the lemmas on `rootLog`; `differentiableOn_polyLog` has the hypothesis `0 ≤ s`.
+
 - All declarations of `Lemma3/Slice.lean` and `Lemma3.lean` are proved without deviation from §3.
-  `differentiableOn_polyLog` has no hypothesis `0 ≤ s` (the scaffold is authoritative).
-- New helpers in `Slice.lean`: `differentiableOn_multiset_sum`, `one_sub_div_mem_slitPlane`,
-  `prod_sub_eq`, and `exists_const_of_exp_eq` (steps S3–S5: the logarithm `φ` equals
+- New helper in `Slice.lean`: `exists_const_of_exp_eq` (steps S3–S5: the logarithm `φ` equals
   `polyLog P + (ℓ + c)` on the circle). `Slice.lean` imports `OneVar` for `M03`.
 - `lemma3` follows the referee's compiled assembly (`scratch/rv2/Assembly.lean`); `re_lminus₁_eq_finsum`
   and `re_lminus₂_eq_finsum` follow `SliceGlue.lean`.

@@ -39,7 +39,7 @@ theorem continuousOn_circleAverage {X : Type*} [TopologicalSpace X] {f : X → �
   rw [continuousOn_iff_continuous_domRestrict]
   have hc : Continuous (fun p : U × ℝ ↦ f p.1 (circleMap 0 ρ p.2)) := by
     have : Continuous (fun p : U × ℝ ↦ ((p.1 : X), circleMap 0 ρ p.2)) := by fun_prop
-    refine hf.comp_continuous this fun p ↦ ⟨p.1.2, ?_⟩
+    refine hf.comp_continuous this fun p ↦ ⟨p.1.property, ?_⟩
     simpa using circleMap_mem_sphere 0 hρ p.2
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (μ := MeasureTheory.volume) (f := fun (x : U) (t : ℝ) ↦ f x (circleMap 0 ρ t)) hc 0

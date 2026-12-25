@@ -10,18 +10,15 @@
 
 | File | Role |
 |---|---|
-| `../COCChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `CharpentierOrtegaCerda/Defs.lean`), and states the nine main theorems with `sorry`. |
-| `statements.lean` | The main-theorem statements, verbatim copies of those in the project. |
-| `../scripts/make_challenge.py` | Regenerates `COCChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
-| `../COCSolution.lean` | `import CharpentierOrtegaCerda`: the project proves the theorems with the same names (namespace `COC`). |
-| `config.json` | The comparator configuration (9 theorems). |
+| `../COCChallenge.lean` | The definitions used in the main statements, copied from the project, and the main statements with `sorry`. Generated. |
+| `../COCSolution.lean` | Imports the project, which proves the theorems with the same names. |
+| `challenge.json` | The list of the main theorems. |
+| `config.json` | Configuration of comparator. Generated. |
 | `last_run.log` | The log of the last run. |
 
-## The nine theorems
+## The 17 theorems
 
-All are stated at the divisor level (see `../README.md`, *Scope*): a divisor of `D²` is given by a holomorphic
-defining function `h`, and "the divisor of a bounded holomorphic function" means `∃ f ∈ H^∞(D²)` with `f = g·h`, `g` a
-holomorphic unit.
+All are stated at the divisor level (see `../README.md`, *Scope*).
 
 | Name | Paper |
 |---|---|
@@ -34,33 +31,25 @@ holomorphic unit.
 | `COC.lemma4` | Lemma 4 (p. 341), divisor form (regularized situation): `|H E| ≤ 2^M` with `E(0) = exp(−∫_{T²} log |H|)` |
 | `COC.chee` | Remark 1 after Theorem 1 (p. 328): Chee's theorem (Zarantonello's question) for `n = 2` |
 | `COC.rudin` | Rudin's theorem in `D²` with the lower bound near `T²` used in the proof of Proposition 2 (p. 345) |
+| `COC.proposition2` | Proposition 2 (p. 329), every `n`: if `div F` agrees near `Tⁿ` with the divisor of a bounded function, it is the divisor of a bounded function |
+| `COC.proposition2_bidisc` | the same for `n = 2`, in `ℂ × ℂ` |
+| `COC.rudin_polydisc` | Rudin's theorem in `Dⁿ` ([Ru1], p. 327), with the lower bound near `Tⁿ` |
+| `COC.theorem3` | Theorem 3 (p. 330): if `X` has on `Δ_r` the same multiplicities as the divisor of a bounded function, `X` is contained in the divisor of a bounded function |
+| `COC.amar_example` | Amar's example (p. 330), with the function `f` constructed |
+| `COC.Cousin.divisor_principal` | every divisor of `D²` given by local equations has a global one |
+| `COC.Examples.infiniteArea_example` | the infinite-area example (§1) |
+| `COC.Examples.exists_innerFunction_not_finiteBlaschke` | there are functions `g` as in that example |
 
-`prop2_core`, `theorem3_core` and `theorem3_core'` (the analytic cores of Proposition 2 and Theorem 3, with the
-decomposition into irreducible components as hypotheses) are proved in the project but deliberately not listed here
-(NOTEBOOK D-07).
+`prop2_core`, `theorem3_core` and `theorem3_core'`, the first forms of Proposition 2 and Theorem 3, with the decomposition into
+irreducible components as hypotheses, remain in the project and are not listed (NOTEBOOK D-07).
 
 ## How to run
 
-From the repository root:
-
 ```sh
-lake exe cache get                     # prebuilt Mathlib
-python3 scripts/make_challenge.py      # (re)generate COCChallenge.lean and comparator/config.json
-lake build COCChallenge COCSolution    # optional: warms the cache
-COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
+python3 scripts/make_challenge.py    # writes the challenge file and config.json
+scripts/check_constants.sh           # quick check: same definitions and statements (not the proofs)
+scripts/run_comparator.sh            # the full check
 ```
 
-`lake comparator` builds and exports `COCChallenge` and `COCSolution` inside a `bwrap` sandbox (bubblewrap must be
-installed) and runs the Lean kernel on the export. If `.lake/packages` is a symlink to a directory outside the project
-(as here, where it points to a shared prebuilt Mathlib), the symlink dangles inside the sandbox; `scripts/bwrap-pkgs`
-is a wrapper for `bwrap` that adds a read-only bind of the symlink target. Without such a symlink, plain
-`lake comparator --config comparator/config.json` suffices.
-
-Expected final output (obtained on 2026-11-26 with Lean v4.36.0 and Mathlib v4.36.0, after the quality pass; log in
-`last_run.log`):
-
-```
-Running Lean default kernel on solution
-Lean default kernel accepts the solution
-Your solution is okay!
-```
+`lake comparator` needs `bubblewrap`. The wrapper `scripts/bwrap-pkgs` is only needed when `.lake/packages` is a symlink to a
+directory outside the project.

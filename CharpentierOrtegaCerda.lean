@@ -18,7 +18,14 @@ public import CharpentierOrtegaCerda.Lemma4
 public import CharpentierOrtegaCerda.Theorem1Prime
 public import CharpentierOrtegaCerda.Theorem1
 public import CharpentierOrtegaCerda.SectionIII
+public import CharpentierOrtegaCerda.VanishingOrder
+public import CharpentierOrtegaCerda.Cousin.Two
+public import CharpentierOrtegaCerda.Factorization.Gluing
+public import CharpentierOrtegaCerda.Theorem3
+public import CharpentierOrtegaCerda.Proposition2
 public import CharpentierOrtegaCerda.Examples
+public import CharpentierOrtegaCerda.Examples.AmarFunction
+public import CharpentierOrtegaCerda.Examples.InfiniteArea
 
 /-!
 # Zero sets of bounded holomorphic functions in the bidisc

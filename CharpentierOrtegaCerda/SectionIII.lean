@@ -8,7 +8,7 @@ module
 public import CharpentierOrtegaCerda.Theorem1
 
 /-!
-# M11 — Section 3: Rudin's theorem with lower bound, Proposition 2 and Theorem 3 (analytic core)
+# M11 — Section 3: Rudin's theorem with lower bound, conditional forms of Proposition 2, Theorem 3
 
 Blueprint `M11_SectionIII.md`.
 
@@ -22,8 +22,10 @@ Blueprint `M11_SectionIII.md`.
 * `prop2_core`, `theorem3_core` (and `theorem3_core'`, the paper's wording): the analytic core of
   the proofs of Proposition 2 (`n = 2`) and Theorem 3 (pp. 345–346).  The decomposition of the
   divisors into irreducible components and the identification of the components meeting `ϑ(T²)`
-  (resp. `Δ_r`) are **not** formalized: they are replaced by explicit factorizations `F = F′ F″`,
+  (resp. `Δ_r`) are hypotheses here: they are replaced by explicit factorizations `F = F′ F″`,
   `h = h′ h″` of the defining functions, with `F′ ∼ h′` (`SameDivisorOn`) on the whole bidisc.
+  The statements of the paper, without these hypotheses, are `proposition2` (`Proposition2.lean`)
+  and `theorem3` (`Theorem3.lean`); their proofs do not use these results.
 
 Uses from other modules: `lemma1`, `lemma2` (M05, M06), `Theorem1.rudinRadius` and its lemmas
 (M10), `Theorem1Prime.exists_unit_polydisc`, `Theorem1Prime.exists_limit_unit`,

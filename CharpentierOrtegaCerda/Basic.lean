@@ -330,7 +330,7 @@ theorem continuousOn_circleAverage_fst {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r
     ContinuousOn (fun c ↦ Real.circleAverage (fun w ↦ u (w, c)) 0 r) K := by
   rw [continuousOn_iff_continuous_domRestrict]
   have hmem : ∀ p : K × ℝ, (circleMap 0 r p.2, (p.1 : ℂ)) ∈ sphere (0 : ℂ) |r| ×ˢ K :=
-    fun p ↦ ⟨by simp, p.1.2⟩
+    fun p ↦ ⟨by simp, p.1.property⟩
   have hc : Continuous (fun p : K × ℝ ↦ u (circleMap 0 r p.2, (p.1 : ℂ))) :=
     hu.comp_continuous (by fun_prop) hmem
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -343,7 +343,7 @@ theorem continuousOn_circleAverage_snd {u : ℂ × ℂ → ℝ} {K : Set ℂ} {r
     ContinuousOn (fun c ↦ Real.circleAverage (fun w ↦ u (c, w)) 0 r) K := by
   rw [continuousOn_iff_continuous_domRestrict]
   have hmem : ∀ p : K × ℝ, ((p.1 : ℂ), circleMap 0 r p.2) ∈ K ×ˢ sphere (0 : ℂ) |r| :=
-    fun p ↦ ⟨p.1.2, by simp⟩
+    fun p ↦ ⟨p.1.property, by simp⟩
   have hc : Continuous (fun p : K × ℝ ↦ u ((p.1 : ℂ), circleMap 0 r p.2)) :=
     hu.comp_continuous (by fun_prop) hmem
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'

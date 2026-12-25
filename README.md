@@ -12,14 +12,16 @@ distinguished boundary `T²`) and Chee's answer to Zarantonello's question.
 
 ## Status
 
-- **Complete at the divisor level** (see *Scope*). Formalized and proved: Theorem 1, Theorem 1′, Lemmas 1–4, the
-  Remark after Theorem 1 (Rudin's and Chee's theorems for `n = 2`), Rudin's theorem with the lower bound near `T²`
-  that the proof of Proposition 2 uses, the analytic cores of Proposition 2 (`n = 2`) and Theorem 3, and the
-  elementary claims of the examples (the finite-area example in corrected form, the lens-area estimate, Amar's
-  example). No `sorry`, no `axiom`, no `native_decide`; the build has no warnings.
-- **Main results** (`comparator/statements.lean`): `theorem1`, `theorem1'`, `lemma1`, `lemma2_jensen`, `lemma2`,
-  `lemma3`, `lemma4`, `chee`, `rudin`. They depend only on `propext`, `Classical.choice`, `Quot.sound` and are accepted
-  by `lake comparator` against the self-contained `COCChallenge.lean` (`comparator/README.md`).
+- **Complete at the divisor level** (see *Scope*). Formalized and proved: Theorem 1, Theorem 1′, Lemmas 1–4, the Remark
+  after Theorem 1 (Rudin's and Chee's theorems for `n = 2`), Proposition 2 for every `n`, with Rudin's theorem in `Dⁿ` and the
+  lower bound near `Tⁿ` that its proof uses, Theorem 3, and the examples: the finite-area example in corrected form, the
+  infinite-area example, the lens-area estimate and Amar's example. Every divisor of `D²` is principal: this is proved too.
+  No `sorry`, no `axiom`, no `native_decide`; the build has no warnings.
+- **Main results** (`comparator/challenge.json`): `theorem1`, `theorem1'`, `lemma1`, `lemma2_jensen`, `lemma2`, `lemma3`,
+  `lemma4`, `chee`, `rudin`, `proposition2`, `proposition2_bidisc`, `rudin_polydisc`, `theorem3`, `amar_example`,
+  `Cousin.divisor_principal`, `Examples.infiniteArea_example`, `Examples.exists_innerFunction_not_finiteBlaschke`. They depend
+  only on `propext`, `Classical.choice`, `Quot.sound` and are accepted by `lake comparator` against the self-contained
+  `COCChallenge.lean` (`comparator/README.md`).
 - **Errata**: `NOTEBOOK.md` records 50 mistakes, gaps, clarifications and simplifications found in the source and 10
   formalization divergences. Among them: the finite-area example is false as worded (N-03); Remark 1 after Theorem 3
   is unproved for `α > 0` (N-08); the "curve, not a point" step of Theorem 3 needs a different argument and `r ≥ 0`
@@ -31,13 +33,13 @@ distinguished boundary `T²`) and Chee's answer to Zarantonello's question.
 
 The paper works with closed positive (1,1)-currents. Mathlib has no currents, no Stokes theorem on hypersurfaces, no
 several-variable Cauchy theory and no analytic sets, so (as agreed with the author) the formalization is at the level
-of **divisors**: a divisor of `D²` is given by a holomorphic defining function `h` (every divisor of `D²` is principal;
-this is used, not formalized); `Supp E` is the zero set of `h`; the slice masses `∫θ₁₁(·, z₂)` are the numbers of
+of **divisors**: a divisor of `D²` is given by a holomorphic defining function `h` (every divisor of `D²` given by local
+equations has one: `Cousin.divisor_principal`; for `Dⁿ`, `n ≥ 3`, this is not formalized); `Supp E` is the zero set of `h`; the slice masses `∫θ₁₁(·, z₂)` are the numbers of
 zeros of the slices (`zeroCount`); "the divisor of a bounded holomorphic function" is `∃ f ∈ H^∞(D²)` with `f = g h`,
 `g` a holomorphic unit (`SameDivisorOn`). Not formalized: Theorem 1′ and Lemmas 3–4 for general currents (Andersson's
-kernel, Stokes on `Δ`, regularization by convolution), the Blaschke integral of Lemma 2 (via [Ch1]), Proposition 2 for
-`n ≥ 3` (it cites Rudin's theorem in `Dⁿ`), the theory of irreducible components used in §3, and the infinite-area
-example. Details: `NOTEBOOK.md` D-01–D-10.
+kernel, Stokes on `Δ`, regularization by convolution), the Blaschke integral of Lemma 2 (via [Ch1]), and Remark 1 after
+Theorem 3 (unproved in the paper for `α > 0`, N-08). In Theorem 3, "`X = Y` on `Δ_r`" means equal multiplicities at the points
+of `Δ_r` (N-07). Details: `NOTEBOOK.md` D-01–D-10.
 
 **A different proof of Lemma 3.** At the divisor level, the boundary values of Lemma 3 come from the Laurent
 decomposition of a logarithm of `H` on a product of annuli around `T²`: with `H = z₁^M z₂^N e^Φ` there and
@@ -46,20 +48,27 @@ decomposition of a logarithm of `H` on a product of annuli around `T²`: with `H
 replaces Andersson's minimal-`L²` solution operator and Stokes' formula on `Δ = {|ξ₁| = |ξ₂|}` (`blueprint/M04`,
 `M07`, `M08`).
 
+**Section 3 without irreducible components.** The paper splits the divisors into irreducible components. For Proposition 2 the
+quotient `q = F/h` near `Tⁿ` is written as `z^m e^g`, and `g` is a holomorphic function of `Dⁿ` plus a bounded one, because the
+number of zeros and poles of the slices of `q` is bounded; `h = 1` is Rudin's theorem (`blueprint/M13`). For Theorem 3 there is a
+global factorization `F B = h A` without common factors, by the second Cousin problem; `A` has no zeros on `Δ_r` away from the origin, and Theorem 1
+applies to it (`blueprint/M14`, `M15`).
+
 ## Layout
 
 | Path | Content |
 |---|---|
 | `CharpentierOrtegaCerda/Defs.lean` | statement-level definitions (imports only Mathlib) |
 | `CharpentierOrtegaCerda/**` | the formalization (namespace `COC`), one or more files per blueprint module |
-| `CharpentierOrtegaCerda/Osgood/` | Osgood's lemma in two variables, vendored from Geoffrey Irving's [`ray`](https://github.com/girving/ray) (Apache-2.0, commit 53f1708), pruned and ported to v4.36.0 |
-| `blueprint/` | the blueprint: `README.md` (scope, design, mathematical route, module table, dependency graph) and one detailed doc per module (M00–M12) |
-| `reviews/` | independent referee reports on the blueprint and scaffold (rv1–rv6) |
+| `CharpentierOrtegaCerda/Osgood/` | Osgood's lemma in two variables, vendored from Geoffrey Irving's [`ray`](https://github.com/girving/ray) (Apache-2.0, commit 53f1708), pruned and ported |
+| `VENDORED.md` | the files adapted from other projects, with their sources |
+| `blueprint/` | the blueprint: `README.md` (scope, design, mathematical route, module table, dependency graph) and one detailed doc per module (M00–M15) |
+| `reviews/` | independent referee reports on the blueprint and the statements (rv1–rv8) |
 | `comparator/` | main statements, comparator configuration and log |
 | `NOTEBOOK.md` | errata, gaps and simplifications found in the paper; formalization divergences |
 | `fixed/charpentier_ortega_fixed.pdf` | the corrected paper (its TeX source, the version with the changes marked in red and the audit are kept locally) |
 | `formalization.yaml` | metadata ([formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) v0.4) |
-| `scripts/` | statement-freeze check, challenge generator, blueprint statement sync, worktree helper, comparator sandbox wrapper |
+| `scripts/` | blueprint statement sync, and the scripts of AnalysisToolkit (builds under a memory cap, challenge generator, statement checks, comparator) |
 
 | Module | Lean | Content |
 |---|---|---|
@@ -74,22 +83,31 @@ replaces Andersson's minimal-`L²` solution operator and Stokes' formula on `Δ 
 | M08 | `Lemma4.lean` | Lemma 4 (divisor form) |
 | M09 | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 |
 | M10 | `Theorem1.lean` | Theorem 1; Rudin's and Chee's theorems |
-| M11 | `SectionIII.lean` | Rudin's theorem with lower bound; cores of Proposition 2 and Theorem 3 |
-| M12 | `Examples.lean`, `Examples/` | Blaschke condition, finite-area example, lens area, Amar's example |
+| M11 | `SectionIII.lean` | Rudin's theorem in `D²` with lower bound; first, conditional forms of Proposition 2 and Theorem 3 |
+| M12 | `Examples.lean`, `Examples/` | Blaschke condition, finite-area example, lens area, Amar's example, infinite-area example |
+| M13 | `Rudin/`, `Proposition2.lean` | Proposition 2 and Rudin's theorem in `Dⁿ` |
+| M14 | `Cousin/` | Cousin problems in the bidisc; every divisor is principal |
+| M15 | `Factorization/`, `VanishingOrder.lean`, `Theorem3.lean` | factorization without common factors, multiplicities, Theorem 3 |
 
 ## Building
 
-Lean `v4.36.0`, Mathlib `v4.36.0`:
+Lean `v4.37.0-rc2`, with [AnalysisToolkit](https://github.com/joaquimortega/AnalysisToolkit) `v0.4.0`, which brings Tau Ceti and
+Mathlib:
 
 ```sh
 lake exe cache get
 lake build
-COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json   # see comparator/README.md
+scripts/run_comparator.sh   # see comparator/README.md
 ```
 
 ## Quality pass (Tau Ceti filters)
 
-Final pass (November 2026) on the whole library `CharpentierOrtegaCerda/` (7,864 lines in 33 files, 405
+**December 2026** (54 files, 13,249 lines, 623 declarations). The mechanical filters
+below pass again on the final tree: no warning in the build, no error in `#lint`, standard axioms only, no declaration over 100
+lines. Duplicates: Montel's theorem now comes from AnalysisToolkit, and the two copies of the logarithm of `∏ (1 - a/ζ)` were joined
+in `OneVar/RootLog.lean`. The statements of the nine first main theorems did not change.
+
+**November 2026**, on the first version of the library `CharpentierOrtegaCerda/` (7,864 lines in 33 files, 405
 declarations; the vendored Osgood files included). Mechanical filters, all passing on the final tree:
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds (`grep`);
@@ -129,4 +147,5 @@ Quality pass:
 
 Formalized with Claude (Anthropic) in Claude Code, directed by J. Ortega-Cerdà: a coordinating session, blueprint and
 referee agents, and implementation by cheaper models in parallel git worktrees (`formalization.yaml`). Osgood's lemma
-is adapted from Geoffrey Irving's `ray` library (Apache-2.0). License: Apache-2.0.
+is adapted from Geoffrey Irving's `ray` library (Apache-2.0). The proofs of Section 3 and of the new examples are adapted from
+the formalization of J. Ortega-Cerdà's thesis (`VENDORED.md`). License: Apache-2.0.

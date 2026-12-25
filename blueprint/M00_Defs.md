@@ -57,16 +57,16 @@ a relative neighbourhood of `T²` in `D̄²`. So "`E` does not meet a neighbourh
 "`h ≠ 0` on some `corner r`".
 
 ```lean
-def IsBoundedHolomorphicOn (f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
+def IsBoundedHolomorphicOn (f : E → ℂ) (U : Set E) : Prop :=
   DifferentiableOn ℂ f U ∧ ∃ C : ℝ, ∀ z ∈ U, ‖f z‖ ≤ C
 ```
 `f ∈ H^∞(U)`. On open `U ⊆ ℂ²`, complex Fréchet differentiability = holomorphy (Osgood/Hartogs; M01).
 
 ```lean
-def SameDivisorOn (f h : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
-  ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ (∀ z ∈ U, g z ≠ 0) ∧ ∀ z ∈ U, f z = g z * h z
-def DivisorLEOn (h f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
-  ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ ∀ z ∈ U, f z = g z * h z
+def SameDivisorOn (f h : E → ℂ) (U : Set E) : Prop :=
+  ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ (∀ z ∈ U, g z ≠ 0) ∧ ∀ z ∈ U, f z = g z * h z
+def DivisorLEOn (h f : E → ℂ) (U : Set E) : Prop :=
+  ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ ∀ z ∈ U, f z = g z * h z
 ```
 *Faithfulness.* (a) **Every divisor of `D²` is principal**: `D²` is Stein and `H²(D², ℤ) = 0`, so the
 second Cousin problem is solvable; a divisor `E = Σ m_j V_j` is `div(h)` for some `h ∈ O(D²)`, `h ≢ 0`
@@ -365,7 +365,7 @@ see M06 §2 and the notebook item G below.
 ## 5. Notebook items
 
 * **D (divisor encoding)**, pp. 327–328, TeX 144–156, 323–325: divisors are encoded by defining
-  functions (Cousin II on `D²`, used not formalized); "same divisor" by a holomorphic unit quotient;
+  functions (Cousin II on `D²`; formalized since December 2026, M14); "same divisor" by a holomorphic unit quotient;
   `Supp E` by the zero set; slice masses by zero counts.
 * **S (normalization)**, N4–N6 (pp. 331, 332, 343): the formalization fixes
   `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂) := zeroCount (h(·, z₂)) r`, i.e. `θ_E = (i/π)∂∂̄ log|h|` and `∫θ_jj` read as

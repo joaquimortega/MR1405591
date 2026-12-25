@@ -2,15 +2,23 @@
   "challenge_module": "COCChallenge",
   "solution_module": "COCSolution",
   "theorem_names": [
+    "COC.theorem1",
+    "COC.theorem1'",
     "COC.lemma1",
     "COC.lemma2_jensen",
     "COC.lemma2",
     "COC.lemma3",
     "COC.lemma4",
-    "COC.theorem1'",
-    "COC.theorem1",
     "COC.chee",
-    "COC.rudin"
+    "COC.rudin",
+    "COC.proposition2",
+    "COC.proposition2_bidisc",
+    "COC.rudin_polydisc",
+    "COC.theorem3",
+    "COC.amar_example",
+    "COC.Cousin.divisor_principal",
+    "COC.Examples.infiniteArea_example",
+    "COC.Examples.exists_innerFunction_not_finiteBlaschke"
   ],
   "permitted_axioms": [
     "propext",

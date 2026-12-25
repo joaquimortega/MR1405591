@@ -14,21 +14,24 @@ P. Charpentier and J. Ortega-Cerdà, *On the zero sets of bounded holomorphic fu
 bidisc*, Pacific J. Math. **174** (1996), no. 2, 327–346 (MR1405591).
 
 This file imports only `Mathlib` and contains every definition that appears in the statements of
-the main theorems.  It is copied verbatim into `COCChallenge.lean` (the self-contained file
-checked by `comparator`), so it must stay free of project imports.
+the main theorems, except those on Cousin data (`Cousin/Defs.lean`) and on inner functions
+(`Examples/InfiniteArea.lean`).  They are copied into `COCChallenge.lean`, the self-contained file
+checked by `comparator`.
 
 Conventions (see `blueprint/M00_Defs.md`):
 
 * Mathlib's norm on `ℂ × ℂ` is the sup norm, so `Metric.ball (0 : ℂ × ℂ) 1` is the bidisc
   `D² = D × D` and `Metric.ball (0 : ℂ × ℂ) R` is the polydisc `D_R × D_R`.
+* In the same way, `Metric.ball (0 : Fin n → ℂ) 1` is the polydisc `Dⁿ`.
 * *Holomorphic* on an open set `U ⊆ ℂ × ℂ` means `DifferentiableOn ℂ f U` (complex Fréchet
   differentiability; equivalent to analyticity by Osgood's lemma).
 * *Divisors.*  Mathlib has no currents and no analytic sets in several variables.  A divisor of
   `D²` is encoded by a holomorphic defining function `h` (every divisor of `D²` is the divisor of
-  a holomorphic function, by the solution of the second Cousin problem on `D²`; this fact is used,
-  not formalized).  Two holomorphic functions define the same divisor on `U` iff their quotient is
-  a holomorphic unit on `U` (`SameDivisorOn`).  The support `Supp E` of the divisor of `h` is the
-  zero set of `h`.  The masses of the slices of the current of integration `θ_E`,
+  a holomorphic function, by the solution of the second Cousin problem on `D²`: see
+  `divisor_principal` in `Cousin/Two.lean`).  Two holomorphic functions define the same divisor
+  on `U` iff their quotient is a holomorphic unit on `U` (`SameDivisorOn`).  The multiplicity of
+  the divisor of `h` at a point is `vanishingOrder`.  The support `Supp E` of the divisor of `h` is
+  the zero set of `h`.  The masses of the slices of the current of integration `θ_E`,
   `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂)`, are the numbers of zeros of the slice `h(·, z₂)` in the disc `D_r`,
   counted with multiplicity (`zeroCount`).
 -/
@@ -49,21 +52,34 @@ boundary `T²` in the bidisc. -/
 def corner (r : ℝ) : Set (ℂ × ℂ) :=
   {z | r < ‖z.1‖ ∧ ‖z.1‖ < 1 ∧ r < ‖z.2‖ ∧ ‖z.2‖ < 1}
 
+section Divisors
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
 /-- `f ∈ H^∞(U)`: `f` is holomorphic and bounded on `U`. -/
-def IsBoundedHolomorphicOn (f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
+def IsBoundedHolomorphicOn (f : E → ℂ) (U : Set E) : Prop :=
   DifferentiableOn ℂ f U ∧ ∃ C : ℝ, ∀ z ∈ U, ‖f z‖ ≤ C
 
 /-- `f` and `h` define the same divisor on `U`: `f = g * h` on `U` for a holomorphic function `g`
 without zeros on `U`. -/
-def SameDivisorOn (f h : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
-  ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ (∀ z ∈ U, g z ≠ 0) ∧ ∀ z ∈ U, f z = g z * h z
+def SameDivisorOn (f h : E → ℂ) (U : Set E) : Prop :=
+  ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ (∀ z ∈ U, g z ≠ 0) ∧ ∀ z ∈ U, f z = g z * h z
 
 /-- The divisor of `h` is contained in the divisor of `f` on `U` (with multiplicities):
 `f = g * h` on `U` for a holomorphic function `g`.  The relation is meaningful only for `f ≢ 0`:
 `DivisorLEOn h 0 U` holds for every `h` (take `g = 0`), so a statement of the form
 `∃ f, … ∧ DivisorLEOn F f U` is trivial unless it also excludes `f = 0`. -/
-def DivisorLEOn (h f : ℂ × ℂ → ℂ) (U : Set (ℂ × ℂ)) : Prop :=
-  ∃ g : ℂ × ℂ → ℂ, DifferentiableOn ℂ g U ∧ ∀ z ∈ U, f z = g z * h z
+def DivisorLEOn (h f : E → ℂ) (U : Set E) : Prop :=
+  ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ ∀ z ∈ U, f z = g z * h z
+
+/-- The order of vanishing of `f` at `p`, for `f` holomorphic near `p`: the smallest order of the
+zero at `t = 0` of the restrictions `t ↦ f (p + t v)` to the complex lines through `p`.  It is the
+degree of the first nonzero homogeneous term of the Taylor series of `f` at `p`, that is, the
+multiplicity at `p` of the divisor of `f`; it is `0` if `f p ≠ 0` and `⊤` if `f = 0` near `p`. -/
+def vanishingOrder (f : E → ℂ) (p : E) : ℕ∞ :=
+  ⨅ v : E, analyticOrderAt (fun t : ℂ ↦ f (p + t • v)) 0
+
+end Divisors
 
 /-- The number of zeros of `g : ℂ → ℂ` in the open disc `D_ρ = {|w| < ρ}`, counted with
 multiplicity.  (Only meaningful when `g` has finitely many zeros there and is not locally zero;

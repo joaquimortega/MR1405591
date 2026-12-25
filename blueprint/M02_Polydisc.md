@@ -114,17 +114,6 @@ theorem norm_le_of_forall_mem_sphere_of_differentiableAt {E : Type*} [NormedAddC
     [NormedSpace ℂ E] {g : ℂ → E} {r C : ℝ}
     (hg : ∀ w : ℂ, ‖w‖ ≤ r → DifferentiableAt ℂ g w) (hC : ∀ w : ℂ, ‖w‖ = r → ‖g w‖ ≤ C)
     {w : ℂ} (hw : ‖w‖ ≤ r) : ‖g w‖ ≤ C
-
-theorem norm_sub_le_of_ball {g : ℂ → ℂ} {c : ℂ} {r C : ℝ} (hr : 0 < r)
-    (hg : ∀ w ∈ closedBall c (2 * r), DifferentiableAt ℂ g w)
-    (hC : ∀ w ∈ closedBall c (2 * r), ‖g w‖ ≤ C) {a a' : ℂ} (ha : a ∈ ball c r)
-    (ha' : a' ∈ ball c r) : ‖g a - g a'‖ ≤ C / r * ‖a - a'‖
-
-theorem norm_sub_le_of_polydisc {g : ℂ × ℂ → ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
-    (hg : DifferentiableOn ℂ g U) {x : ℂ × ℂ} {r C : ℝ} (hr : 0 < r)
-    (hsub : closedBall x (2 * r) ⊆ U) (hC : ∀ y ∈ closedBall x (2 * r), ‖g y‖ ≤ C)
-    {y y' : ℂ × ℂ} (hy : y ∈ ball x r) (hy' : y' ∈ ball x r) :
-    ‖g y - g y'‖ ≤ 2 * (C / r) * ‖y - y'‖
 ```
 
 `CharpentierOrtegaCerda/Polydisc/Harnack.lean`:
@@ -730,6 +719,10 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter ... := by
   `ℂ × ℂ` directly but only gives the topological boundary.
 
 ## Implementation notes
+
+**December 2026.** Montel's theorem (3.7) is now deduced from `AnalysisToolkit.exists_tendstoLocallyUniformlyOn_of_ultrafilter`, the
+same statement for locally bounded families in a normed space of finite dimension. The proof in 3.6 and 3.7 and its Lipschitz lemmas
+were removed from the library.
 
 All `sorry`s of `Polydisc.lean`, `Polydisc/Slices.lean` and `Polydisc/Harnack.lean` are proved from the
 compiled drafts, adapted to the frozen contract: `norm_le_of_forall_mem_torus` has no `hr₁ hr₂`

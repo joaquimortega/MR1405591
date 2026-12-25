@@ -18,8 +18,8 @@ Depends on:
 Used by: nothing. These are end results that illustrate the main theorems.
 
 **Scope (README §1, §3.8).** Formalized: the elementary claims of the finite-area example and of Amar's example.
-The Bergman function in Amar's example (`f ∈ L²(D) ∩ H(D)` with non-Blaschke zeros) is a **hypothesis**; its
-existence (Horowitz) is not formalized. The infinite-area example is not formalized (§5, G6).
+In the statements of `Examples.lean` the function `f` of Amar's example is a hypothesis; it is constructed, and the hypothesis
+removed, in addition A at the end (`amar_example`). The infinite-area example is in addition B.
 
 ---
 
@@ -401,8 +401,8 @@ Risky steps.
   [Ru2]": the citation is not verified (fixed/SOURCE_DIFFERENCES.md, bibliography). The estimate follows from the
   area sub-mean-value property: `|f(z)| ≤ ‖f‖_{L²}/(√π (1 − |z|))`. The constant `4` is not sharp but is valid for
   Lebesgue measure (sharp `π^{-1/2}`) and for normalized area measure (sharp `1`). We use Lebesgue measure.
-* **G6 (infinite-area example, p. 329, TeX 212–231). Not formalized.**
-  - It needs Frostman's theorem ([Ga, Thm 6.6]: for an inner `g`, `(g − w)/(1 − w̄g)` is a Blaschke product for
+* **G6 (infinite-area example, p. 329, TeX 212–231).** Formalized without Frostman's theorem: addition B (`infiniteArea_example`).
+  - The paper's argument needs Frostman's theorem ([Ga, Thm 6.6]: for an inner `g`, `(g − w)/(1 − w̄g)` is a Blaschke product for
     `w` outside a set of logarithmic capacity `0`), the notion of capacity, inner functions, and Wirtinger's
     formula "area of a complex curve = sum of the areas of its projections with multiplicity".
   - The part that *is* elementary is trivial. `h(z) = z₂ − g(z₁)/2` is itself bounded and holomorphic and has no
@@ -415,8 +415,7 @@ Risky steps.
 * **G8 (Amar's example, "`V = Z(h)`").** The Blaschke argument needs either distinct zeros of `f` (set level,
   `amar_not_zeroSet`, plus `f ≢ 0`) or equality of divisors (`amar_not_divisor`, multiplicities). It must also
   count both square roots `±√a_i` of each zero. One root suffices, since `1 − |√a| ≥ (1 − |a|)/2`.
-* **D1.** The existence of a Bergman-space function with non-Blaschke zeros (Horowitz) is a hypothesis of the
-  formal statements, as in the paper.
+* **D1.** In `amar_not_zeroSet` and `amar_not_divisor` the function `f` (Horowitz) is a hypothesis; `amar_example` (addition A) has none.
 
 ---
 
@@ -440,3 +439,49 @@ All declarations of `Examples.lean` are proved (no `sorry`), statements unchange
 - Lens bounds: reduction to real `a` by `z ↦ c z`, `c = conj a / |a|`
   (`rotation`, measure preserving); rectangles via `Complex.volume_preserving_equiv_real_prod`.
   `Λ ⊆ (2t-1,1) × (-2√ε, 2√ε)` and `(1-3ε/2, 1-ε/2) × (-√(3ε)/2, √(3ε)/2) ⊆ Λ`, `t = |a|`.
+
+---
+
+# Addition of December 2026: the examples without hypotheses
+
+## A. Amar's function
+```lean
+theorem exists_amar_function :
+    ∃ (f : ℂ → ℂ) (a : ℕ → ℂ) (L : ℝ), DifferentiableOn ℂ f (ball 0 1) ∧
+      (∃ w ∈ ball (0 : ℂ) 1, f w ≠ 0) ∧ 0 ≤ L ∧
+      (∫⁻ w in ball (0 : ℂ) 1, ENNReal.ofReal (‖f w‖ ^ 2)) ≤ ENNReal.ofReal (L ^ 2) ∧
+      Function.Injective a ∧ (∀ i, a i ∈ ball (0 : ℂ) 1) ∧ (∀ i, f (a i) = 0) ∧
+      ¬ Summable (fun i ↦ 1 - ‖a i‖)
+
+theorem amar_example :
+    ∃ f : ℂ → ℂ, DifferentiableOn ℂ f (ball 0 1) ∧ (∃ w ∈ ball (0 : ℂ) 1, f w ≠ 0) ∧
+      ∫⁻ w in ball (0 : ℂ) 1, ENNReal.ofReal (‖f w‖ ^ 2) < ∞ ∧
+      (∃ a : ℕ → ℂ, Function.Injective a ∧ (∀ i, a i ∈ ball (0 : ℂ) 1) ∧ (∀ i, f (a i) = 0) ∧
+        ¬ Summable fun i ↦ 1 - ‖a i‖) ∧
+      ∃ g k : ℂ × ℂ → ℂ, (∀ z, g z = f ((z.1 + z.2 ^ 2) / 2)) ∧
+        (∀ z, k z = g z * (z.2 ^ 2 - z.1) ^ 2) ∧ DifferentiableOn ℂ g (ball 0 1) ∧
+        (¬ ∃ h : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn h (ball 0 1) ∧
+          {z ∈ ball (0 : ℂ × ℂ) 1 | h z = 0} = {z ∈ ball (0 : ℂ × ℂ) 1 | g z = 0}) ∧
+        (¬ ∃ h : ℂ × ℂ → ℂ, IsBoundedHolomorphicOn h (ball 0 1) ∧
+          SameDivisorOn h g (ball 0 1)) ∧
+        IsBoundedHolomorphicOn k (ball 0 1) ∧ (∃ z ∈ ball (0 : ℂ × ℂ) 1, k z ≠ 0) ∧
+        DivisorLEOn g k (ball 0 1) ∧
+        ∀ z ∈ ball (0 : ℂ × ℂ) 1, 0 < ‖z.1‖ → ‖z.1‖ = ‖z.2‖ →
+          vanishingOrder g z = vanishingOrder k z
+```
+Lean: `Examples/{CircleSum,AmarFunction}.lean`, adapted from the formalization of the thesis (`VENDORED.md`); `amar_example` is new.
+
+`f(z) = ∏_{k≥0}(1 + (3/2) z^{4^k})`.
+1. The product converges locally uniformly in `D`, so `f` is holomorphic, and `f(0) = 1`.
+2. `∏_{k<N} = ∑_S (3/2)^{|S|} z^{e(S)}`, `S ⊆ {0,…,N-1}`, `e(S) = ∑_{k∈S}4^k`, with different exponents. The monomials are orthogonal on circles (`CircleSum.lean`), so the square of the `L²` norm is `π∑_S (9/4)^{|S|}/(e(S)+1)`. The sets with largest element `k` contribute at most
+   `(9/4)4^{-k}(1+9/4)^k`, and `13/4 < 4`: the norms of the partial products are bounded, and so is the one of `f`, by Fatou's lemma.
+3. For each `k` the `4^k` roots of `z^{4^k} = -2/3` are zeros of `f`, of modulus `(2/3)^{4^{-k}}`, and `1 - (2/3)^x ≥ x/3` for `0 ≤ x ≤ 1`. So each `k` contributes at least `1/3` to `∑(1-|a_i|)`, which diverges. Roots of different `k` have different moduli.
+4. `amar_example`: `amar_not_zeroSet`, `amar_isBoundedHolomorphicOn`, `amar_divisorLE` and `amar_sameDivisorOn` with this `f`. The multiplicities on `Δ₀` agree because `z₂² ≠ z₁` there.
+
+## B. The infinite-area example
+Lean: `Examples/{InfiniteAreaParseval,InfiniteArea}.lean`, same source. `infiniteArea_example`: `g` inner and not a finite Blaschke product; `E = {z₂ = g(z₁)/2}` is the zero set of a bounded function, `|z₂| ≤ 1/2` on `E`, and `∫_D (1 + |g′|²/4) = ∞`, which is the area of
+`E` (Wirtinger; the identification with a Hausdorff measure is not formalized). `exists_innerFunction_not_finiteBlaschke`: `exp(-(1+z)/(1-z))` is such a function.
+
+*Proof.* Suppose `d = ∫_D|g′|² < ∞`. For `z ∈ D`, `φ_z(η) = (z-η)/(1-z̄η)`, `0 < r < 1` and `h(η) = g(rφ_z(η)) - g(rz)`, Parseval's identity gives `mean_T|h|² ≤ 4^N max_{|η|=1/2}|h|² + d/(π(N+1))` for every `N`. For large `N` the second term is small, and for `|z|` near 1 the first one is small, because `(1-|z|)|g′(z)| → 0`.
+As `mean_T|g(rφ_z)|² = |g(rz)|² + mean_T|h|²` tends to `|g(z)|²` plus this small quantity, and to 1 when `r → 1`, `|g| → 1` uniformly at the circle. So `g` has finitely many zeros, and if `P` is their Blaschke product, `g/P` and `P/g` are at most 1 in modulus by the maximum principle: `g` is a finite Blaschke product. ∎
+The paper quotes Frostman's theorem [Ga, Thm 6.6] instead.

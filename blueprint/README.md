@@ -17,8 +17,8 @@ p. 329; Proposition 2 p. 329; Theorem 3 and its Remarks (Amar's example) pp. 330
 Lemma 1 pp. 331–332; Lemma 2 pp. 332–333; Theorem 1′ p. 334; §2.1 and Lemma 3 pp. 334–340; §2.2 and Lemma 4
 pp. 341–344; §2.3 "End of the proof of Theorem 1′" p. 345; §3 Proposition 2 and Theorem 3 pp. 345–346.
 
-**Lean project.** Library `CharpentierOrtegaCerda`, namespace `COC`, Lean/Mathlib **v4.36.0** (latest stable release;
-`.lake/packages` is a symlink to the shared prebuilt Mathlib `~/.lean-packages/v4.36.0-mathlib-fc4f59e5`).
+**Lean project.** Library `CharpentierOrtegaCerda`, namespace `COC`, Lean **v4.37.0-rc2** with AnalysisToolkit v0.4.0, Tau Ceti
+and Mathlib (the first version: Lean/Mathlib v4.36.0).
 - `CharpentierOrtegaCerda/Defs.lean`: statement-level definitions (imports only Mathlib; copied into the comparator
   challenge). **Coordinator-owned; do not change** without asking.
 - `CharpentierOrtegaCerda/{Osgood,Polydisc,OneVar}.lean`: the infrastructure contract (now proved; `OneVar.lean`
@@ -45,6 +45,10 @@ provenance line ("copied from `../MR1682065/...`, namespace `OCS` → `COC`").
 6. `comparator` check of the main results against the self-contained `COCChallenge.lean`.
 7. `formalization.yaml`, `NOTEBOOK.md`, corrected TeX in `fixed/` (only the clean PDF is committed).
 
+**Update (2026-12-25).** Three modules were added: M13 (Proposition 2 and Rudin's theorem in `Dⁿ`), M14 (Cousin problems, every
+divisor of `D²` is principal) and M15 (Theorem 3), and an addition to M12 (Amar's function, infinite area). They replace the
+conditional results of M11. The project uses Lean v4.37.0-rc2 and AnalysisToolkit v0.4.0. §§2–4 below describe the first version.
+
 **Status (2026-11-26):** the formalization is **complete**: no `sorry`, no `axiom`, the library builds warning-free,
 `comparator` accepts the 9 main results against `COCChallenge.lean`, the quality pass (removal of duplicates and
 unused hypotheses, renames) is done, and every file is a Lean `module`. The module docs M00–M12 quote the current
@@ -70,15 +74,14 @@ establishes; the Blaschke integral `∫ δ|θ| < ∞` is obtained in the paper t
 (explicit boundary values of a solution, divisor form, *proved by a different argument*, §3 below), Lemma 4 (divisor
 form, regularized situation), Theorem 1′ (divisor form), the end of the proof of Theorem 1′ (§2.3), the Remarks after
 Theorem 1 (Rudin's theorem and Chee's theorem for `n = 2` follow from Theorem 1), Rudin's theorem with the lower bound
-near `T²` that §3 uses, the analytic core of Proposition 2 (`n = 2`) and Theorem 3, and the examples whose claims are
-elementary (finite-area example, Amar's example).
+near `T²` that §3 uses, and the examples whose claims are elementary (finite-area example, Amar's example). Since December 2026
+also Proposition 2 for every `n`, Theorem 3, the infinite-area example and "every divisor of `D²` is principal".
 
 Not formalized (recorded in `NOTEBOOK.md`): Theorem 1′, Lemma 3 and Lemma 4 for general currents (Andersson's kernel,
 Stokes on `Δ`, convolution regularization, Green function of the bidisc, weak limits of psh functions); the Blaschke
-integral of Lemma 2 ([Ch1]); Proposition 2 for `n ≥ 3` (needs Rudin's theorem in `Dⁿ`, cited); the decomposition of a
-divisor into irreducible components and the determinant-set argument of §3 (taken as hypotheses in `prop2_core`,
-`theorem3_core`, which are **not** listed as "Proposition 2"/"Theorem 3" among the main results); the infinite-area
-example (Garnett, Thm 6.6); the existence of the Bergman function in Amar's example (taken as a hypothesis).
+integral of Lemma 2 ([Ch1]); Remark 1 after Theorem 3 (N-08); for `n ≥ 3`, that every divisor of `Dⁿ` is principal. The first
+version took the decomposition into irreducible components as a hypothesis (`prop2_core`, `theorem3_core`, M11 §3); M13 and M15 do
+not need it.
 
 ## 2. Global design decisions (binding for every module)
 
@@ -180,7 +183,7 @@ each `D_{r_m}` — the module doc decides.)
 `η_i(t) = (1 + r)/2 + (1 − r)t/2`, after replacing `r` by `max r 0`) and Zarantonello–Chee varieties for `n = 2`
 (`|z₂| ≤ η(|z₁|)` on the zero set in `{|z_i| ≥ r}`; take `η₁(t) = r' + (1 − r')t`, `η₂(t) = max(t, (1 + η(η₁ t))/2)`).
 
-**3.7 §3 (M12).** `rudin`: Rudin's theorem with `|f| ≥ c > 0` on a smaller corner, the fact the paper uses without proof
+**3.7 §3 (M11).** `rudin`: Rudin's theorem with `|f| ≥ c > 0` on a smaller corner, the fact the paper uses without proof
 in Proposition 2 ("moreover `1/h₂` is bounded in a neighbourhood of `Tⁿ`"). Lower bound: on `T²`, (★) gives
 `|h_n E_n| ≥ ((r_n − r)/r_n)^{M+N}`-type bounds; the maximum principle for `1/(h e_n)` on the product of annuli
 `{r' ≤ |z_i| ≤ r_n}` (four boundary tori) and the limit give the bound on `corner r'`. `prop2_core` (`n = 2`): given
@@ -188,11 +191,12 @@ in Proposition 2 ("moreover `1/h₂` is bounded in a neighbourhood of `Tⁿ`"). 
 (`norm_le_of_forall_mem_corner`). `theorem3_core`: given `F = F′F″`, `h = h′h″`, `F′ ∼ h′`, `F″` zero-free on the tori
 `|z₁| = |z₂| = t ∈ (r, 1)`: `f = f₂ h` with `f₂` from Theorem 1.
 
-**3.8 Examples (M13).** (a) Finite-area example (p. 328): if `Σ(1 − |a_i|) = ∞`, no bounded holomorphic `f` on `D²` has
+**3.8 Examples (M12).** (a) Finite-area example (p. 328): if `Σ(1 − |a_i|) = ∞`, no bounded holomorphic `f` on `D²` has
 zero set exactly `⋃_i {z₁ + z₂ = 2a_i}` (restrict to the diagonal; Blaschke condition for bounded functions in `D`,
 from Mathlib's Jensen formula). Optionally the area estimate `|D ∩ D(2a, 1)| ≍ (1 − |a|)^{3/2}`. (b) Amar's example
 (pp. 330–331): the Bergman estimate `|f(z)| ≤ 4‖f‖_{L²(D)}(1 − |z|²)⁻¹`, `|k| ≤ 16‖f‖_{L²(D)}`, and the non-existence of
-a bounded `h` with zero set `Z(g)` when the zeros of `f` are not Blaschke; the existence of such an `f` is a hypothesis.
+a bounded `h` with zero set `Z(g)` when the zeros of `f` are not Blaschke; the existence of such an `f` is a
+hypothesis (removed in December 2026: `amar_example`).
 
 
 **3.9 Corrections made during the blueprint phase** (the module docs give the details).
@@ -226,7 +230,7 @@ a bounded `h` with zero set `Z(g)` when the zeros of `f` are not Blaschke; the e
   (`f((z₁+z₂)/2)(z₁ − z₂)²` with `f` a Bergman function with non-Blaschke zeros); formalized: `E` is not the zero set
   of a bounded function (with the `a_i` distinct).
 
-## 4. Main statements (binding; verbatim in the scaffold and in `comparator/statements.lean`)
+## 4. Main statements (binding; verbatim in the scaffold; the present list is `comparator/challenge.json`)
 
 The coordinator wrote stub files with the main statements (all compile, proofs `sorry`): `lemma1` (`Lemma1.lean`),
 `lemma2_jensen`, `lemma2` (`Lemma2.lean`), `lemma3` (`Lemma3.lean`), `lemma4` and the internal `lemma4_strong`
@@ -251,7 +255,10 @@ with a proposed fix — do not silently change it.
 | M09 | `M09_Theorem1Prime.md` | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 | p. 334, p. 345 |
 | M10 | `M10_Theorem1.md` | `Theorem1.lean` | Theorem 1, Remarks (Rudin, Chee for `n = 2`) | pp. 328, 334 |
 | M11 | `M11_SectionIII.md` | `SectionIII.lean` | `rudin` (lower bound), `prop2_core`, `theorem3_core` | pp. 329–330, 345–346 |
-| M12 | `M12_Examples.md` | `Examples.lean`, `Examples/{LocalL2,Blaschke,Bergman,Amar,Lens}.lean` | finite-area example, Amar's example | pp. 328–331 |
+| M12 | `M12_Examples.md` | `Examples.lean`, `Examples/` | finite-area example, Amar's example, infinite-area example | pp. 328–331 |
+| M13 | `M13_Proposition2.md` | `Rudin/`, `Proposition2.lean` | Proposition 2 and Rudin's theorem in `Dⁿ` | pp. 327, 329, 345 |
+| M14 | `M14_Cousin.md` | `Cousin/` | Cousin problems in the bidisc, `divisor_principal` | (used on p. 331) |
+| M15 | `M15_Theorem3.md` | `Factorization/`, `VanishingOrder.lean`, `Theorem3.lean` | Theorem 3 | pp. 330, 345–346 |
 
 (The numbering of §3 above follows an earlier draft: §3.1 = M05, §3.2 = M06, §3.3 = M07 with the tools of M04,
 §3.4 = M08, §3.5 = M09, §3.6 = M10, §3.7 = M11, §3.8 = M12.)
@@ -271,7 +278,10 @@ M08 ◄─ M07
 M09 ◄─ M08
 M10 ◄─ M06 M09
 M11 ◄─ M10
-M12 ◄─ M00 M03 (+ Mathlib Jensen)
+M12 ◄─ M00 M03 M15 (+ Mathlib Jensen; M15 only for `vanishingOrder` in Amar's example)
+M13 ◄─ M00 M03 M04
+M14 ◄─ M00 M04
+M15 ◄─ M00 M01 M03 M10 M11 M14
 ```
 
 (Only direct imports between modules are listed; M09 reaches M02, M03, M04 through M08, M11 reaches everything through M10.)

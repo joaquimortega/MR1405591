@@ -67,6 +67,7 @@ theorem eqOn_of_eventuallyEq_codiscreteWithin {f g : ℂ → ℂ} {U : Set ℂ} 
 theorem finprod_sub_zpow_eq_eval {d : ℂ → ℤ} (hd : d.support.Finite) (hd0 : 0 ≤ d) :
     (∏ᶠ u, (· - u) ^ d u) = fun w ↦
       (∏ u ∈ hd.toFinset, (Polynomial.X - Polynomial.C u) ^ (d u).toNat).eval w := by
+  change Function.factorizedRational d = _
   rw [Function.FactorizedRational.finprod_eq_fun hd]
   ext w
   rw [Polynomial.eval_prod, finprod_eq_prod_of_mulSupport_subset (s := hd.toFinset)]
@@ -184,9 +185,9 @@ theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
   -- extraction
   obtain ⟨e, he, he0, heq⟩ := gan.meromorphicOn.extract_zeros_poles
     (fun u ↦ by
-      rw [(gan u u.2).meromorphicOrderAt_eq]
+      rw [(gan u u.property).meromorphicOrderAt_eq]
       intro h
-      exact hfin u u.2 (by simpa using h)) hDfin
+      exact hfin u u.property (by simpa using h)) hDfin
   set P : Polynomial ℂ := ∏ u ∈ hDfin.toFinset, (Polynomial.X - Polynomial.C u) ^ (D u).toNat
   have hPeval := finprod_sub_zpow_eq_eval hDfin hD0
   have hPmonic : P.Monic :=
@@ -196,7 +197,9 @@ theorem exists_eq_polynomial_mul {g : ℂ → ℂ} {s R : ℝ} (hsR : s < R)
     refine eqOn_of_eventuallyEq_codiscreteWithin hUo gan.continuousOn
       (P.continuous.continuousOn.mul he.continuousOn) ?_
     filter_upwards [heq] with w hw
-    rw [hw, hPeval]
+    rw [hw]
+    change (∏ᶠ u, (· - u) ^ D u) w • e w = _
+    rw [hPeval]
     rfl
   have hroots : ∀ a ∈ P.roots, ‖a‖ ≤ s := by
     intro a ha

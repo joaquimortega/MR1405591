@@ -167,11 +167,11 @@ theorem summable_order_mul {g : ℂ → ℂ} {C : ℝ} (hg : AnalyticOnNhd ℂ g
     Summable (fun a : ball (0 : ℂ) 1 ↦ (analyticOrderNatAt g a : ℝ) * (1 - ‖(a : ℂ)‖)) := by
   refine summable_of_sum_le (c := Real.log C - Real.log ‖meromorphicTrailingCoeffAt g 0‖ +
     analyticOrderNatAt g 0) (fun a ↦ ?_) fun S ↦ ?_
-  · exact mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (mem_ball_zero_iff.1 a.2).le)
+  · exact mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (mem_ball_zero_iff.1 a.property).le)
   · have := sum_order_mul_le hg hC hC1 (S.map (Function.Embedding.subtype _))
       (fun u hu ↦ by
         obtain ⟨a, _, rfl⟩ := Finset.mem_map.1 hu
-        exact a.2)
+        exact a.property)
     rwa [Finset.sum_map] at this
 
 end COC

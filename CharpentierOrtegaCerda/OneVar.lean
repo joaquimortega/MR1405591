@@ -8,6 +8,7 @@ module
 public import CharpentierOrtegaCerda.OneVar.Factorization
 public import CharpentierOrtegaCerda.OneVar.Jensen
 public import CharpentierOrtegaCerda.OneVar.LocalConstancy
+public import CharpentierOrtegaCerda.OneVar.RootLog
 
 /-!
 # M03 — One-variable tools: zero counts, factorization, Jensen on annuli
@@ -30,6 +31,7 @@ contract statements live in the files below (namespace `COC`).
 * `OneVar/LocalConstancy.lean`:
   - `eventually_zeroCount_eq`, `eventually_zeroCount_eq_snd`: local constancy of the zero count
     of a slice under perturbation of the slice and of the radius.
+* `OneVar/RootLog.lean`: `rootLog`, the logarithm of `∏ (1 - a / ζ)`.
 -/
 
 @[expose] public section

@@ -15,7 +15,7 @@ project:
     neighbourhood of the distinguished boundary T²) and Chee's answer to Zarantonello's question.
 
     Formalized at the divisor level: a divisor of D² is given by a holomorphic defining function h
-    (every divisor of D² is principal; used, not formalized), and "the divisor of a bounded
+    (every divisor of D² given by local equations has one: `Cousin.divisor_principal`), and "the divisor of a bounded
     holomorphic function" means ∃ f ∈ H^∞(D²) with f = g·h, g a holomorphic unit. The paper's
     statements for general closed positive (1,1)-currents (Theorem 1′, Lemmas 3–4) are formalized
     in their specialisation to currents of divisors.
@@ -38,10 +38,18 @@ project:
     hypothesis (c)) and Montel's theorem in two variables in ultrafilter form. The lower bound near T²
     in Rudin's theorem uses the minimum principle on slices factorized as polynomial × unit.
 
+    Section 3 is proved without irreducible components. Proposition 2 for every n: the quotient
+    F/h is z^m e^g near Tⁿ, and g is a holomorphic function of Dⁿ plus a bounded one, because the
+    zeros and poles of its slices are bounded in number (Hankel determinants, Baire); h = 1 gives
+    Rudin's theorem in Dⁿ. Theorem 3: a global factorization F B = h A without common factors
+    (Weierstrass preparation, second Cousin problem in the bidisc by Cousin's method), A without
+    zeros on Δ_r away from the origin (Hurwitz on the discs that foliate {|z₁| = |z₂|}), and Theorem 1 for A.
+
     The formalization was directed by one of the authors of the paper (J. Ortega-Cerdà). Errata,
     gaps and simplifications found in the source are recorded in NOTEBOOK.md.
   authors:
-    - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code (first version)"
+    - "Claude Opus 5.6 (Anthropic), Claude Code (Section 3 and the examples without hypotheses)"
     - "Joaquim Ortega-Cerdà (direction)"
   responsible_maintainers:
     - "Joaquim Ortega-Cerdà"
@@ -57,7 +65,7 @@ sources:
       - "Joaquim Ortega-Cerdà"
     id: "Pacific J. Math. 174 (1996), no. 2, 327–346; MR1405591"
     type: "article"
-    location: "Theorem 1, Remark 1, Lemmas 1–4, Theorem 1′, §2.3; analytic cores of Proposition 2 (n = 2) and Theorem 3; the examples of §1"
+    location: "Theorem 1, Remark 1, Lemmas 1–4, Theorem 1′, §2.3; Proposition 2; Theorem 3; the examples"
     relationship: "formalizes"
     note: >-
       The printed version is the main source; the authors' TeX preprint (mathematically identical:
@@ -73,7 +81,7 @@ sources:
     type: "article"
     location: "Rudin's theorem, used in §3 for Dⁿ"
     relationship: "background"
-    note: "Formalized for n = 2 as a corollary of Theorem 1, with the lower bound near T² that §3 uses (`rudin`); the case n ≥ 3 is not formalized."
+    note: "Formalized for every n, with the lower bound near Tⁿ that §3 uses, by a different proof (`rudin_polydisc`); for n = 2 also with the methods of Lemma 4 and Theorem 1′ (`rudin`). The article was not consulted."
     author_endorsement: "n/a"
   - title: "Sur la formule de Jensen et les zéros des fonctions holomorphes dans le polydisque"
     authors:
@@ -100,12 +108,20 @@ related_formalizations:
     note: >-
       Geoffrey Irving's `ray` library (Apache-2.0). Its proof of Osgood's lemma
       (Ray/Hartogs/Osgood.lean and the needed part of Ray/Misc/Multilinear.lean, commit 53f1708) is
-      vendored, pruned and ported to Lean/Mathlib v4.36.0 in CharpentierOrtegaCerda/Osgood/.
+      vendored, pruned and ported in CharpentierOrtegaCerda/Osgood/.
+  - id: "J. Ortega-Cerdà, thesis (MR2714969), Lean formalization, commit 0aead2f"
+    relationship: "builds-on"
+    note: >-
+      The Cousin problems, the factorization without common factors, Rudin's theorem in Dⁿ, Amar's
+      function and the infinite-area example are adapted from it (VENDORED.md).
+  - id: "https://github.com/joaquimortega/AnalysisToolkit"
+    relationship: "builds-on"
+    note: "Dependency, v0.4.0; it brings Tau Ceti and Mathlib. Montel's theorem in ultrafilter form is used from it."
   - id: "https://github.com/joaquimortega/MR1682065"
     relationship: "builds-on"
     note: >-
-      Ortega-Cerdà–Seip (1999), Lean formalization: the ultrafilter form of Montel's theorem was
-      adapted to two variables, and a local L² mean-value lemma was copied with provenance line.
+      Ortega-Cerdà–Seip (1999), Lean formalization: a local L² mean-value lemma was copied with
+      provenance line.
   - id: "https://github.com/joaquimortega/MR2006561"
     relationship: "builds-on"
     note: "Marco–Massaneda–Ortega-Cerdà (2003), Lean formalization; same workflow, scripts and conventions."
@@ -116,20 +132,19 @@ classification:
 
 status:
   scope: >-
-    Section 2 at the divisor level and the analytic part of Section 3 for n = 2.
+    The paper at the divisor level.
       - Proved: Theorem 1; Lemma 1; Lemma 2 (identity (6) and the torus-mean bounds); Lemma 3 and
         Lemma 4 (divisor form, regularized situation); Theorem 1′ (divisor form; (c) in torus-mean
         form) with the limit argument of §2.3; Remark 1 after Theorem 1 (Rudin's and Chee's theorems
-        for n = 2); Rudin's theorem with a lower bound near T²; the analytic cores of Proposition 2
-        (n = 2) and Theorem 3 (with the decomposition into irreducible components as hypotheses);
-        the finite-area example (corrected form), the lens-area estimate and Amar's example (with the
-        existence of the Bergman function as hypothesis).
+        for n = 2); Proposition 2 and Rudin's theorem with a lower bound near Tⁿ for every n; Theorem 3
+        (equal multiplicities on Δ_r); every divisor of D² is principal; the finite-area example
+        (corrected form), the infinite-area example, the lens-area estimate and Amar's example.
       - Not formalized: Theorem 1′ and Lemmas 3–4 for general currents; the Blaschke integral of
-        Lemma 2 ([Ch1]); Proposition 2 for n ≥ 3; irreducible components and determinant sets in §3;
-        the infinite-area example.
-      - 7,864 lines in CharpentierOrtegaCerda/ (33 files, 405 declarations, including 831 lines
+        Lemma 2 ([Ch1]); Remark 1 after Theorem 3 (unproved in the paper for α > 0); for n ≥ 3, that
+        every divisor of Dⁿ is principal.
+      - 13,249 lines in CharpentierOrtegaCerda/ (54 files, 623 declarations, including 831 lines
         vendored from `ray`); no sorry, no axiom, no native_decide; warning-free build with
-        Lean/Mathlib v4.36.0 and the Mathlib standard linter set; every file is a Lean module (final
+        Lean v4.37.0-rc2 and the Mathlib standard linter set; every file is a Lean module (final
         Tau Ceti quality pass, see README).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -189,14 +204,62 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "COC.proposition2"
+      file: "CharpentierOrtegaCerda/Proposition2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.proposition2_bidisc"
+      file: "CharpentierOrtegaCerda/Proposition2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.rudin_polydisc"
+      file: "CharpentierOrtegaCerda/Proposition2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.theorem3"
+      file: "CharpentierOrtegaCerda/Theorem3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.amar_example"
+      file: "CharpentierOrtegaCerda/Examples/AmarFunction.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.Cousin.divisor_principal"
+      file: "CharpentierOrtegaCerda/Cousin/Two.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.Examples.infiniteArea_example"
+      file: "CharpentierOrtegaCerda/Examples/InfiniteArea.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.Examples.exists_innerFunction_not_finiteBlaschke"
+      file: "CharpentierOrtegaCerda/Examples/InfiniteArea.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
 
 automation:
   methods:
     - method: "agent"
-      models: ["claude-opus-5-5", "claude-sonnet-5-5"]
+      models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5-6"]
       framework: "Claude Code"
       tool_setup: >-
-        A coordinating Claude Code session (Opus) wrote the definitions, the infrastructure contract
+        First version: a coordinating Claude Code session (Opus) wrote the definitions, the infrastructure contract
         and the main statements, and delegated work to background subagents, each with shell access
         to Lean/Lake and the Mathlib sources: a source-comparison agent (printed PDF vs TeX), six
         blueprint authors (module docs with detailed proofs and compiling scaffolds), six independent
@@ -208,7 +271,7 @@ automation:
         scripts/check_statements.py (freeze check against the tag scaffold-reviewed) and building.
         Verification: `lake comparator` (bwrap sandbox).
       cost:
-        wall_time: "about 8 hours elapsed (2026-11-25 22:00 to 2026-11-26 06:00 CET), including a 3-hour pause for a usage limit"
+        wall_time: "first version: about 8 hours elapsed (2026-11-25 22:00 to 2026-11-26 06:00 CET), including a 3-hour pause for a usage limit"
         hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
       prompting_notes: >-
         The user asked for: an update to the latest Lean version; a blueprint/scaffold separated in
@@ -226,8 +289,12 @@ automation:
     the disc; a maximum principle on an empty corner), fixed before the freeze. The referees found
     no false main statement and one vacuous helper (`theorem3_core`, satisfied by f = 0), replaced
     by an exact-divisor statement. The statements were frozen at the tag scaffold-reviewed; the only
-    later changes are five approved helper changes in the quality pass (scripts/check_statements.py).
+    later changes were five approved helper changes in the quality pass.
     Most implementations started from proofs already compiled by the referees.
+
+    Second version (December 2026, Claude Opus 5.6, one session with two reviewers, Claude Sonnet):
+    port to Lean v4.37.0-rc2, proofs adapted from the formalization of the thesis, new
+    statements of Proposition 2, Theorem 3 and Amar's example, reviewed before and after.
 
 fidelity:
   divergences: >-
@@ -240,22 +307,22 @@ fidelity:
        integral (via [Ch1]) is not formalized, and hypothesis (c) of Theorem 1′ is the torus-mean
        bound (D-05). Hypothesis (a) of Theorem 1′ is "h has no zeros on the tori" and (b) is required
        on the tori only (D-06).
-    3. Section 3: Proposition 2 for n = 2 only; the decomposition into irreducible components, the
-       identity theorem for components and the determinant-set argument are hypotheses of
-       `prop2_core`/`theorem3_core`, which are therefore not listed as main results (D-07).
+    3. Section 3: divisors of Dⁿ are given by global functions (proved to be no restriction for
+       n = 2 only); "X = Y on Δ_r" is read as equal multiplicities at the points of Δ_r; the proofs do
+       not use irreducible components (D-07).
     4. Rudin's theorem is stated with a corner hypothesis and the lower bound near T² used in §3;
        `chee` allows r = 0 (D-08). The finite-area example is formalized in corrected form; the
-       existence of a Bergman function with non-Blaschke zeros is a hypothesis of Amar's example; the
-       infinite-area example is not formalized (D-09).
+       area in the infinite-area example is ∫_D (1 + |g′|²/4) (D-09).
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "Independent Claude agents (six referees on the blueprint and scaffold, against the page images): reviews/rv1–rv6"
+    - "Independent Claude agents (statements of the second version, and the final state): reviews/rv7, rv8"
     - "Independent Claude agent (page-by-page comparison of the TeX preprint with the printed version)"
     - "Independent Claude agent (audit of the corrected paper against the notebook)"
   notes: >-
-    Full referee reports are in reviews/ (rv1–rv6; rv6 is the reconciliation audit of interfaces,
+    Full referee reports are in reviews/ (rv1–rv6: first version; rv7, rv8: second version; rv6 is the reconciliation audit of interfaces,
     duplicates and imports). The errata of the paper are in NOTEBOOK.md, each with its confirmation
     status; a corrected version of the paper (and a version with the changes in red) was produced
     locally; only the clean PDF is in the repository.

@@ -20,6 +20,11 @@ is the current of a divisor `E` with defining function `h`, `θ = i∂∂̄ log|
 `zeroCount (fun w ↦ h (w, z₂)) r`, and torus means are `torusAverage`. "Formalizes" means that the Lean declaration
 states the corrected form; it does not mean that its proof is complete (see the status line).
 
+**Update (2026-12-25).** Proposition 2 for every `n`, Theorem 3 and Amar's example are now proved without the hypotheses of
+the first version (D-07, D-09): `proposition2`, `rudin_polydisc`, `theorem3`, `amar_example`. Also new: every divisor of
+`D²` is principal (`divisor_principal`) and the infinite-area example (`infiniteArea_example`). The main list has 17
+theorems. The project moved to Lean v4.37.0-rc2, Tau Ceti and AnalysisToolkit.
+
 **Status (2026-11-26): the formalization is complete** at the divisor level (D-01). The library
 `CharpentierOrtegaCerda` has no `sorry`, and every statement named in a *Lean* field below is proved. The nine main
 results (`theorem1`, `theorem1'`, `lemma1`, `lemma2_jensen`, `lemma2`, `lemma3`, `lemma4`, `chee`, `rudin`) depend only
@@ -90,7 +95,8 @@ found during the implementation will be logged as I-01, I-02, … in the last se
 - **N-34 (G), Lemma 4, p. 343.** The vanishing of the `Δ`-term is justified only by "the support of `θ^ε₁₂`", which
   does not make the integrand vanish; Stokes' formula on `Δ ∩ {|ξ₁| = |ξ₂| > r₁}` repairs it.
 - **N-46 (G), Proposition 2, p. 345.** The proof uses Rudin's theorem with "`1/h₂` bounded in a neighbourhood of
-  `Tⁿ`", which is not part of Rudin's theorem as quoted on p. 327 (formalized for `n = 2`: `rudin`).
+  `Tⁿ`", which is not part of Rudin's theorem as quoted on p. 327 (proved with the lower
+  bound for every `n`: `rudin_polydisc`; for `n = 2` also `rudin`).
 - **N-06, N-07 (G), statements of Proposition 2 and Theorem 3.** `X ∩ ϑ(Tⁿ) = Y ∩ ϑ(Tⁿ)` and `X|Δ_r = Y|Δ_r` must
   include multiplicities for the proofs to give the stated conclusions.
 - **N-14, N-17, N-37 (E/T, constants).** The bare slice masses `∫θ_jj` are the zero counts of Lemma 1 only up to a
@@ -116,9 +122,10 @@ theorem on hypersurfaces, no several-variable Cauchy theory and no analytic sets
 - the slice masses `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂)` are the numbers of zeros of `h(·, z₂)` in `D_r` (`zeroCount`), so no
   normalizing constant enters (cf. N-14);
 - "`E` is the divisor of a bounded holomorphic function" is `∃ f ∈ H^∞(D²)`, `f = g h` with `g` a holomorphic unit
-  (`SameDivisorOn`); "a negative solution `u` of `i∂∂̄u = θ_E`" is such an `f` with `|f| ≤ 1` (`u = log|f|`).
+  (`SameDivisorOn`).
 
-Every divisor of `D²` is principal (second Cousin problem); this is used, not formalized. *Lean:* `Defs.lean`
+Every divisor of `D²` is principal (second Cousin problem). Since 2026-12-25 this is proved: `divisor_principal`, for
+divisors given by local equations (Cousin data). For `Dⁿ`, `n ≥ 3`, it is part of the encoding. *Lean:* `Defs.lean`
 (`zeroCount`, `torusAverage`, `SameDivisorOn`, `DivisorLEOn`, `IsBoundedHolomorphicOn`, `IsRadiusCurve`,
 `AvoidsTori`, `torus`, `corner`). *Status:* M00 §5 (D); M05 L1-D1; rv1 (faithfulness of the definitions); rv4 §1.4.
 
@@ -171,18 +178,24 @@ and its proof applies `theorem1'_of_pos` (radii in `(0,1)`, needed for the dilat
 exists because `r^i_n → 1` (cf. N-42). With these hypotheses and D-05, `theorem1'` is a special case of the paper's
 Theorem 1′ for divisors. *Status:* M09 §5 (D, D); rv4 §1.1, §1.4, m1 (adopted); rv6 §4.
 
-**D-07 (Section 3).** Proposition 2 is formalized for `n = 2` only: for `n ≥ 3` its proof uses Rudin's theorem in
-`Dⁿ` with the lower bound of N-46 ([Ru1], cited, not proved in the paper; Theorem 1 is for `D²` only, Remark 2 after
-Theorem 1). The decomposition of a divisor into irreducible components, the identity theorem for components and the
-determinant-set argument of Theorem 3 are not formalized: `prop2_core` and `theorem3_core` take the resulting
-factorizations of the defining functions (`F = F′F″`, `h = h′h″`, `F′ ∼ h′`) as hypotheses and formalize the analytic
-part; they are not listed as "Proposition 2" and "Theorem 3" among the main results. The conclusion of Theorem 3, "`X`
-is contained in a divisor associated to a bounded holomorphic function", presupposes `f ≢ 0` (`0` has no divisor), and
-"`Y` the divisor associated to `h`" presupposes `h ≢ 0`; since `DivisorLEOn F 0` holds for every `F`, a literal
-transcription would be trivially true. So `theorem3_core` states the exact divisor produced by the proof,
-`div f = X + Y″` (`SameDivisorOn f (F·h″)`), and `theorem3_core'` the paper's wording, with `h ≢ 0` and `f ≢ 0` (from
-`theorem3_core` and the identity theorem in `ℂ²`, `exists_mul_ne_zero_of_ne_zero`). *Lean:* `rudin`, `prop2_core`,
-`theorem3_core`, `theorem3_core'`. *Status:* M11 §5 (D1, G9); rv5 B1, N-rv5-1.
+**D-07 (Section 3).** *First version (November 2026):* Proposition 2 only for `n = 2`, and the decomposition into
+irreducible components a hypothesis (`F = F′F″`, `h = h′h″`, `F′ ∼ h′`): `prop2_core`, `theorem3_core`, `theorem3_core'`. These
+remain in the library, but nothing depends on them.
+
+*Now* both statements of the paper are proved without these hypotheses, by arguments without irreducible components:
+- `proposition2` (every `n`, any neighbourhood of `Tⁿ`; `proposition2_bidisc` in `ℂ × ℂ`). The quotient `q = F/h` near `Tⁿ`
+  is `z^m e^g`; the number of zeros and poles of its slices is bounded (Hankel determinants and Baire's theorem), so the negative
+  Laurent parts of `g` are bounded, and `g` is a holomorphic function of `Dⁿ` plus a bounded one. For `h = 1` this is Rudin's
+  theorem in `Dⁿ` with the lower bound of N-46 (`rudin_polydisc`). So nothing is quoted from [Ru1]. *Reason for the change:*
+  Mathlib has no irreducible components of analytic sets, and Rudin's theorem had to be proved anyway.
+- `theorem3`: hypothesis "`X` and `Y` have the same multiplicity at each point of `Δ_r`", reading (ii) of N-07, with
+  `vanishingOrder`; `theorem3_of_le` needs only `≤`. The splitting `X = X′ + X″` is replaced by a global factorization
+  `F B = h A` without common factors; `div A` is what `X` has in excess over `Y`. `A` has no zeros on `Δ_r` away from the origin (N-48), so
+  Theorem 1 applies to `A` as the paper applies it to `X″`, and `f = ah`.
+
+A divisor of `Dⁿ` is given by a global function `F`; this is proved for `n = 2` (D-01) and part of the encoding for `n ≥ 3`. The
+conclusion of Theorem 3 presupposes `f ≢ 0` (`0` has no divisor) and "`Y` the divisor associated to `h`" presupposes `h ≢ 0`;
+both are explicit in `theorem3`. *Status:* M11 §5 (D1, G9); M13, M15; rv5 B1, N-rv5-1; rv7.
 
 **D-08 (Remark 1 after Theorem 1 and Rudin's theorem).** `theorem1_of_corner` is Rudin's theorem in `D²` in corner
 form ("`h ≠ 0` on `{r < |z₁|, |z₂| < 1}`", `r < 1`), equivalent to "`E` does not meet a neighbourhood of `T²`" by
@@ -196,17 +209,22 @@ Theorem 1 is obtained with the explicit bound `|f| ≤ 1`. *Lean:* `theorem1_of_
 `finiteArea_example` (`E` is not the zero set of a bounded holomorphic function; `a_i` distinct), with
 `finiteArea_core` and `finiteArea_vanishing`. Of "the area of `E` is comparable to `Σ(1−|a_i|)^{3/2}`" only the planar
 lens estimate is formalized (Mathlib's `ℂ × ℂ` carries the sup metric, so Hausdorff area in `ℂ²` is not available;
-N-04). Not formalized: the infinite-area example (Frostman's theorem [Ga, Thm 6.6], logarithmic capacity, Wirtinger's
-formula; N-05) and the results quoted from [Ch1], [Ch2], [Ch3]. In Amar's example the existence of
-`f ∈ L²(D) ∩ H(D)` with non-Blaschke zeros (Horowitz) is a hypothesis, as in the paper. *Lean:* `finiteArea_example`,
+N-04). The results quoted from [Ch1], [Ch2], [Ch3] are not formalized. Since 2026-12-25:
+- Amar's example has no hypothesis: `f(z) = ∏_{k≥0}(1 + (3/2)z^{4^k})` is in `L²(D) ∩ H(D)` and its zeros do not satisfy the
+  Blaschke condition (`exists_amar_function`, `amar_example`). The paper quotes the existence of `f` (Horowitz).
+  `amar_not_zeroSet` and `amar_not_divisor` are the statements for an arbitrary such `f`.
+- The infinite-area example is proved (`infiniteArea_example`), with the area written as `∫_D (1 + |g′|²/4)` (Wirtinger's
+  formula; the identification with a Hausdorff measure is not formalized). `exists_innerFunction_not_finiteBlaschke` gives a `g`.
+
+*Lean:* `finiteArea_example`,
 `finiteArea_core`, `finiteArea_vanishing`, `volume_ball_inter_ball_le`, `le_volume_ball_inter_ball`,
-`amar_not_zeroSet`, `amar_not_divisor`. *Status:* M12 §5 (G3, G4, G6, D1); rv5.
+`amar_not_zeroSet`, `amar_not_divisor`, `amar_example`, `infiniteArea_example`. *Status:* M12 §5 (G3, G4, G6, D1); rv5; rv7.
 
 **D-10 (infrastructure that the paper uses without comment).** The paper uses several-variable holomorphy of
 parametric integrals and of locally uniform limits without comment; the formalization supplies Osgood's lemma once
 (vendored from `ray`, Apache-2.0; only its two-variable Cauchy-series part, since every function it is applied to is
-continuous). The maximum principle is used in its distinguished-boundary form (on tori); Montel's theorem is formalized by
-equicontinuity on polydiscs and finite nets; the local constancy of zero counts (Lemma 1) is obtained through Jensen's
+continuous). The maximum principle is used in its distinguished-boundary form (on tori); Montel's theorem is taken
+from AnalysisToolkit (in the first version: equicontinuity on polydiscs and finite nets); the local constancy of zero counts (Lemma 1) is obtained through Jensen's
 formula and the continuity of circle means; the argument principle of Lemma 1 (TeX l. 326–338) is formalized but not
 used by the route. The contract corrections of the blueprint phase (M02 P1–P5, M03 E and S items) concern formal
 statements, not the paper (README §3.9). *Lean:* `osgood`, `differentiableOn_of_separately`,
@@ -320,8 +338,10 @@ rv1.
   that the hypothesis of Theorem 1 does not imply finite area. "`‖f₂(z)‖ ≤ ½`" means `|f₂(z)| ≤ ½`. The area statement
   is Wirtinger's formula (the area of a complex curve is the sum of the areas of its projections, with
   multiplicity). The theorem number in [Ga] was not checked.
+- **Simplification (S):** Frostman's theorem is not needed for the infinite area. If `∫_D|g′|² < ∞`, Parseval's identity for
+  `g ∘ φ_z` gives `|g| → 1` uniformly at the circle, so `g` is a finite Blaschke product (M12, addition B).
 - **Status:** M12 G6; SD §4.
-- **Lean:** none (not formalized; D-09).
+- **Lean:** `infiniteArea_example`, `exists_innerFunction_not_finiteBlaschke` (D-09).
 - **TeX:** none.
 
 ### N-06 (G) — p. 329: Proposition 2, "`X ∩ ϑ(Tⁿ) = Y ∩ ϑ(Tⁿ)`"
@@ -333,8 +353,7 @@ rv1.
   uses `X′ = Y′` with multiplicities (`Z(f) = X″ + Y′ = X`, l. 1154–1161). With equal supports only, the components of
   `X′` and `Y′` match with possibly different multiplicities, and `Z(f₂h/h₂) = X` fails.
 - **Status:** M11 G4; rv5 (confirmed).
-- **Lean:** `prop2_core` (hypothesis `SameDivisorOn F' h'` on `D²`, the outcome of the identity-theorem step, N-45;
-  D-07).
+- **Lean:** `proposition2` (hypothesis `SameDivisorOn F h` on `U ∩ Dⁿ`: equality of divisors, with multiplicities; D-07).
 - **TeX:** l. 250: `then $X$ is the divisor associated to some bounded holomorphic function` → `(as divisors on
   $\vartheta(\Bbb{T}^{n})$, i.e. with multiplicities) then $X$ is the divisor associated to some bounded holomorphic
   function`
@@ -352,8 +371,8 @@ rv1.
   satisfies it (N-12).
 - **Status:** M11 G5; rv5 (confirmed). That reading (i) still gives the set-level conclusion was added while
   compiling.
-- **Lean:** `theorem3_core`, `theorem3_core'` (hypothesis `SameDivisorOn F' h'` on `D²`, the outcome of N-47–N-49;
-  D-07).
+- **Lean:** `theorem3` (hypothesis (ii): `vanishingOrder F z = vanishingOrder h z` at the points `z` of `Δ_r`), `theorem3_of_le`.
+  The formal proof confirms that (ii) is enough (D-07).
 - **TeX:** l. 261: `=|z_{2}|<1\}$. Then` → `=|z_{2}|<1\}$ (i.e. $\Supp X\cap\Delta_r=\Supp Y\cap\Delta_r$, with the same
   multiplicities at the points of $\Delta_r$). Then`
 
@@ -407,7 +426,7 @@ rv1.
 - **Status:** M12 G8, D1; rv5 (confirmed). The divisor reading of `Z` (consistent with l. 295 and §3) was added
   while compiling.
 - **Lean:** `amar_not_divisor` (divisor level), `amar_not_zeroSet` (set level: distinct zeros, `f ≢ 0`),
-  `amar_zeroSet`, `amar_divisorLE`.
+  `amar_zeroSet`, `amar_divisorLE`; `amar_example` (without hypotheses).
 - **TeX:** l. 279: `where $Z(g)$ denotes the zero set of $g$.` → `where $Z(g)$ denotes the zero set of $g$, with
   multiplicities.`
 
@@ -931,8 +950,8 @@ rv1.
     multiplicities). "Bounded" uses `|f| ≤ ‖f₂‖ ‖h‖/c` near `Tⁿ` (N-46) and the maximum principle "bounded near `Tⁿ`
     ⇒ bounded on `Dⁿ`", which is not mentioned.
 - **Status:** M11 G2, G8; rv5 (confirmed).
-- **Lean:** `prop2_core` (`f := f₂·h′·g₃⁻¹`; the identity-theorem step is replaced by the hypothesis
-  `SameDivisorOn F' h'`, D-07), `norm_le_of_forall_mem_corner`.
+- **Lean:** `proposition2`, by an argument without components (D-07); its last step is the maximum principle on `Dⁿ`
+  (`Rudin.norm_le_of_le_on_corner`).
 - **TeX:**
   - l. 1153: `As this is an open set, they coincide along the` → `As $A_k\cap\vartheta(\Bbb{T}^n)$ is a non-empty open
     subset of the irreducible set $A_k$, they coincide along the`
@@ -948,10 +967,11 @@ rv1.
   factor). For `n = 2` the formalization obtains it (`rudin`) from the divisor form of Lemmas 3 and 4: on a corner the
   dilated solutions satisfy `|h e_n| ≥ c > 0` uniformly in `n`, by factoring each slice `H(·, z₂) = P·e`, the minimum
   principle for the unit and `|P(w)| ≥ (|w| − s)^{deg P}`, once in each variable. For `n ≥ 3` it must come from
-  Rudin's construction [Ru1] (not checked here); Proposition 2 for `n ≥ 3` depends on it (D-07).
+  Rudin's construction [Ru1] (not checked here). For every `n` it is now proved by another argument (D-07, M13);
+  the footnote below, which is the one of the corrected PDF, is from before that.
 - **Status:** SD-H4; M11 G1, G9, S1, S2; M10 §5 (D, `theorem1_of_corner` has no lower bound); rv5 (confirmed; the
   constant of `rudin` checked).
-- **Lean:** `rudin` (Rudin's theorem in `D²`, corner form, with `c ≤ |f|` on a smaller corner), `lemma4_corner`,
+- **Lean:** `rudin_polydisc` (every `n`), `rudin` (Rudin's theorem in `D²`, corner form, with `c ≤ |f|` on a smaller corner), `lemma4_corner`,
   `le_norm_mul_of_corner`, `le_norm_mul_of_sphere`.
 - **TeX:** l. 1157: `$\Bbb{T}^n$, so finally` → `$\Bbb{T}^n$,\footnote{This lower bound is not part of Rudin's
   theorem as recalled in the introduction. For $n=2$ it can be deduced from the explicit boundary values of
@@ -974,7 +994,7 @@ rv1.
     `{z₁z₂ = 0}`, which N-48 needs: for `r < 0` the component `{z₂ = 0}` meets `Δ` only at the origin.
 - **Status:** SD-H2; M11 G3, G11, G6 (the axes); rv5 (confirmed on the render: "`Δ ∩ ϑ(T²)`" and "`C_k`", l. 1167).
   The reduction to `r ≥ 0` was added while compiling.
-- **Lean:** `theorem3_core` (hypothesis `hF''Δ`: `F″ ≠ 0` on `Δ_r`, any `r < 1`), `theorem1`.
+- **Lean:** `theorem3` (any `r < 1`; the proof uses only the points of `Δ_r` other than the origin), `theorem1`.
 - **TeX:**
   - l. 1165: `Let $X$ be a divisor in $D^2$, as in the proof of proposition` → `Let $X$ be a divisor in $D^2$; we may
     assume $r\geq 0$. As in the proof of proposition`
@@ -996,7 +1016,10 @@ rv1.
   be about `Δ_r`, not `Δ`: `{z₁ = 2z₂²}` meets `Δ` in a curve and the isolated point `0`.
 - **Status:** M11 G6; rv5 (confirmed: the correct argument is the minimum principle for the harmonic function
   `log|z₁/z₂|` on `A_k`); `Δ` → `Δ_r` added after the audit of the corrected version (`fixed/AUDIT.md`, P2).
-- **Lean:** none (replaced by the hypothesis `SameDivisorOn F' h'`, D-07).
+- **Simplification (S):** no component and no harmonic function are needed. `Δ` is the union of the complex discs
+  `{z₁ = e^{iτ}c z₂}`, `|c| = 1`. If `A(p) = 0`, `p ∈ Δ`, `p ≠ 0`, the number of zeros of `A` near `p` in these discs does not
+  change for small `τ` (Hurwitz), so `A` vanishes at points of `Δ` near `p`, different from `p`.
+- **Lean:** `frequently_eq_zero_of_norm_eq`.
 - **TeX:**
   - l. 1170: `the intersection with $\Delta$ must` → `the intersection with $\Delta_r$ must`
   - l. 1171: `be a curve $\gamma_k$. It can not be a point because $\{1>|z_1|>|z_2|\}$` → `be a curve $\gamma_k$ (or
@@ -1016,7 +1039,10 @@ rv1.
   multiplicities.
 - **Status:** M11 G7; rv5 (confirmed); the last sentence ("determinant set in `A_k`") adjusted after the audit of
   the corrected version (`fixed/AUDIT.md`, P1).
-- **Lean:** none (replaced by the hypothesis `SameDivisorOn F' h'`, D-07).
+- **Simplification (S):** with `F B = h A` without common factors, take `q ∈ Δ_r` with `A(q) = 0` and `B(q) ≠ 0` (N-48; the common
+  zeros are isolated). Then the multiplicity of `X` at `q` is larger than the one of `Y`, against the hypothesis. The matching of
+  components and the determinant set are not needed.
+- **Lean:** `vanishingOrder_add_one_le`, `exists_coprime_factorization`, `theorem3`.
 - **TeX:**
   - l. 1174: `that the intersection of $Y_k$ with $\Delta$ is $\gamma_k$ by the` → `that $Y_k$ contains
     infinitely many points of $\gamma_k$ accumulating at a regular point of $A_k$, by the`
@@ -1081,3 +1107,11 @@ dropped (a radius `0` on the curve forces the corresponding count to be `0`). `t
 (it was kept alive by a `have _ := h` workaround, now removed); `divisor_apply_eq_analyticOrderNatAt` lost an unneeded
 hypothesis; the unused `torusAverage_swap`, `one_sub_pow_le_norm_eval` and the Mathlib restatement `mem_sphere_closed`
 were removed. Listed in `scripts/check_statements.py` (`APPROVED`). No main statement changed after the freeze.
+
+**I-06 (December 2026, generalized definitions).** `IsBoundedHolomorphicOn`, `SameDivisorOn` and `DivisorLEOn` are now stated for
+functions on a complex normed space, so that they also apply to `Dⁿ`; for `ℂ × ℂ` they are the old ones. The text of the
+nine first main theorems did not change.
+
+**I-07 (review rv7).** The first form of `amar_example` did not say that the zeros of `f` violate the Blaschke condition; added.
+The docstrings of `proposition2` and `rudin_polydisc` now say that the divisor is given by a global function, which is proved only
+for `n = 2`.

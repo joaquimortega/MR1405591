@@ -9,6 +9,7 @@ public import CharpentierOrtegaCerda.Basic
 public import CharpentierOrtegaCerda.Osgood
 public import CharpentierOrtegaCerda.Polydisc.Harnack
 public import CharpentierOrtegaCerda.Polydisc.Slices
+public import AnalysisToolkit.PaleyWiener.NormalFamily
 
 /-!
 # M02 — Holomorphic functions on polydiscs (interface)
@@ -105,77 +106,15 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter {ι : Type*} (𝒰 : Ult
     {M : ℂ × ℂ → ℝ} (hM : ContinuousOn M U) (hFM : ∀ i, ∀ z ∈ U, ‖F i z‖ ≤ M z) :
     ∃ f : ℂ × ℂ → ℂ, DifferentiableOn ℂ f U ∧ (∀ z ∈ U, ‖f z‖ ≤ M z) ∧
       TendstoLocallyUniformlyOn F f (𝒰 : Filter ι) U := by
-  classical
-  have hlim : ∀ z ∈ U, ∃ x : ℂ, ‖x‖ ≤ M z ∧ Tendsto (fun i ↦ F i z) (𝒰 : Filter ι) (𝓝 x) := by
-    intro z hz
-    obtain ⟨x, hx, hle⟩ := (isCompact_closedBall (0 : ℂ) (M z)).ultrafilter_le_nhds'
-      (Ultrafilter.map (fun i ↦ F i z) 𝒰)
-      (Ultrafilter.mem_map.2 (Filter.univ_mem' fun i ↦ by
-        simpa [mem_closedBall_zero_iff] using hFM i z hz))
-    exact ⟨x, by simpa [mem_closedBall_zero_iff] using hx, hle⟩
-  choose! H hHM hHt using hlim
-  have hTLU : TendstoLocallyUniformlyOn F H (𝒰 : Filter ι) U := by
-    rw [Metric.tendstoLocallyUniformlyOn_iff]
-    intro ε hε x hx
-    obtain ⟨R, hR, hRU⟩ := Metric.isOpen_iff.1 hU x hx
-    set r := R / 3 with hrdef
-    have hr : 0 < r := by positivity
-    have hcl : closedBall x (2 * r) ⊆ U :=
-      (closedBall_subset_ball (by rw [hrdef]; linarith)).trans hRU
-    have hbr : ball x r ⊆ U := (ball_subset_ball (by rw [hrdef]; linarith)).trans hRU
-    obtain ⟨C, hC⟩ := (isCompact_closedBall x (2 * r)).exists_bound_of_continuousOn (hM.mono hcl)
-    have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC x (mem_closedBall_self (by positivity)))
-    set L := 2 * (C / r)
-    have hL : 0 ≤ L := by positivity
-    have hFC : ∀ i, ∀ y ∈ closedBall x (2 * r), ‖F i y‖ ≤ C := fun i y hy ↦
-      (hFM i y (hcl hy)).trans ((le_abs_self _).trans (by simpa using hC y hy))
-    have hlipF : ∀ i, ∀ y ∈ ball x r, ∀ y' ∈ ball x r, ‖F i y - F i y'‖ ≤ L * ‖y - y'‖ :=
-      fun i y hy y' hy' ↦ norm_sub_le_of_polydisc hU (hF i) hr hcl (hFC i) hy hy'
-    have hlipH : ∀ y ∈ ball x r, ∀ y' ∈ ball x r, ‖H y - H y'‖ ≤ L * ‖y - y'‖ := by
-      intro y hy y' hy'
-      have ht := ((hHt y (hbr hy)).sub (hHt y' (hbr hy'))).norm
-      exact le_of_tendsto ht (Filter.Eventually.of_forall fun i ↦ hlipF i y hy y' hy')
-    set δ := ε / (3 * (L + 1)) with hδdef
-    have hδ : 0 < δ := by positivity
-    have hLδ : L * δ ≤ ε / 3 := by
-      have e : L * δ = ε / 3 * (L / (L + 1)) := by
-        rw [hδdef]; field_simp
-      rw [e]
-      exact mul_le_of_le_one_right (by positivity) ((div_le_one (by positivity)).2 (by linarith))
-    obtain ⟨T, hTs, hTf, hcover⟩ :=
-      finite_cover_balls_of_compact (isCompact_closedBall x (r / 2)) hδ
-    have hTr : ∀ y ∈ T, y ∈ ball x r := fun y hy ↦
-      closedBall_subset_ball (by linarith) (hTs hy)
-    have hev : ∀ᶠ i in (𝒰 : Filter ι), ∀ y ∈ T, dist (H y) (F i y) < ε / 3 := by
-      rw [hTf.eventually_all]
-      intro y hy
-      filter_upwards [Metric.tendsto_nhds.1 (hHt y (hbr (hTr y hy))) (ε / 3) (by positivity)]
-        with i hi
-      rwa [dist_comm]
-    refine ⟨ball x (r / 2), mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (by positivity)), ?_⟩
-    filter_upwards [hev] with i hi y hy
-    obtain ⟨y₀, hy₀T, hyy₀⟩ : ∃ y₀ ∈ T, y ∈ ball y₀ δ := by
-      simpa using hcover (ball_subset_closedBall hy)
-    have hyr : y ∈ ball x r := ball_subset_ball (by linarith) hy
-    have hy₀r := hTr y₀ hy₀T
-    have hd : ‖y - y₀‖ < δ := by rw [← dist_eq_norm]; exact hyy₀
-    have hd' : ‖y₀ - y‖ < δ := by rw [norm_sub_rev]; exact hd
-    have e1 : dist (H y) (H y₀) ≤ ε / 3 := by
-      rw [dist_eq_norm]
-      calc ‖H y - H y₀‖ ≤ L * ‖y - y₀‖ := hlipH y hyr y₀ hy₀r
-        _ ≤ L * δ := by gcongr
-        _ ≤ ε / 3 := hLδ
-    have e3 : dist (F i y₀) (F i y) ≤ ε / 3 := by
-      rw [dist_eq_norm]
-      calc ‖F i y₀ - F i y‖ ≤ L * ‖y₀ - y‖ := hlipF i y₀ hy₀r y hyr
-        _ ≤ L * δ := by gcongr
-        _ ≤ ε / 3 := hLδ
-    have e2 := hi y₀ hy₀T
-    calc dist (H y) (F i y) ≤ dist (H y) (H y₀) + dist (H y₀) (F i y₀) + dist (F i y₀) (F i y) :=
-          dist_triangle4 _ _ _ _
-      _ < ε := by linarith
-  exact ⟨H, differentiableOn_of_tendstoLocallyUniformlyOn hU
-    (Filter.Eventually.of_forall hF) hTLU, hHM, hTLU⟩
+  have hb : TauCeti.IsLocallyBoundedOn F U :=
+    TauCeti.isLocallyBoundedOn_def.2 fun K hK hKc ↦ by
+      obtain ⟨C, hC⟩ := hKc.exists_bound_of_continuousOn (hM.mono hK)
+      exact ⟨C, fun i z hz ↦
+        (hFM i z (hK hz)).trans ((le_abs_self _).trans (by simpa using hC z hz))⟩
+  obtain ⟨f, hf, hT⟩ :=
+    AnalysisToolkit.exists_tendstoLocallyUniformlyOn_of_ultrafilter 𝒰 hU hF hb
+  exact ⟨f, hf, fun z hz ↦ le_of_tendsto (hT.tendsto_at hz).norm
+    (.of_forall fun i ↦ hFM i z hz), hT⟩
 
 /-- **Harnack's inequality for `log |e|` on a polydisc.**  Let `e` be holomorphic and zero-free on
 the polydisc `D_R × D_R` with `log |e| ≤ B` there.  Then on the closed polydisc of radius

@@ -28,9 +28,9 @@ blueprint `M12_Examples.md`.
 * **Amar's example**: the Bergman estimate, the bound `|k| ≤ 16 ‖f‖_{L²(D)}` for
   `k(z) = f((z₁ + z₂²)/2) (z₂² - z₁)²`, the zero set and divisor relations of `k` and
   `g(z) = f((z₁ + z₂²)/2)`, and the non-existence of a bounded `h` with `Z(h) = Z(g)` (set level
-  and divisor level).  The existence of `f ∈ L²(D) ∩ H(D)` with non-Blaschke zeros is a
-  hypothesis, not formalized.
-* The infinite-area example (p. 329, [Ga, Thm 6.6]) is not formalized.
+  and divisor level), for every `f ∈ L²(D) ∩ H(D)` with non-Blaschke zeros.  Such an `f` is
+  constructed in `Examples/AmarFunction.lean`, where `amar_example` has no hypothesis.
+* The infinite-area example (p. 329, [Ga, Thm 6.6]) is in `Examples/InfiniteArea.lean`.
 
 The `L²(D)` norm is that of Lebesgue measure on `ℂ`: `‖f‖²_{L²(D)} = ∫⁻_{D} |f|²`; statements
 take an upper bound `L ≥ 0` of `‖f‖_{L²(D)}` (no junk values).
@@ -316,7 +316,7 @@ theorem amar_not_divisor {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 
       rwa [csq_sq] at this
     have : ∀ a : ball (0 : ℂ) 1, (analyticOrderNatAt f a : ℝ) * (1 - ‖(a : ℂ)‖) = 0 := fun a ↦ by
       have : analyticOrderAt f a = ⊤ := analyticOrderAt_eq_top.2
-        (by filter_upwards [isOpen_ball.mem_nhds a.2] with w hw using hf0 w hw)
+        (by filter_upwards [isOpen_ball.mem_nhds a.property] with w hw using hf0 w hw)
       simp [analyticOrderNatAt, this]
     simp only [this]
     exact summable_zero
@@ -326,19 +326,19 @@ theorem amar_not_divisor {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 
       fun ζ hζ ↦ hHa.analyticOrderAt_ne_top_of_isPreconnected
         (convex_ball (0 : ℂ) 1).isPreconnected hζ₀ hζ
         ((hHa ζ₀ hζ₀).analyticOrderAt_eq_zero.2 hne ▸ ENat.zero_ne_top)
-    let ι : ball (0 : ℂ) 1 → ball (0 : ℂ) 1 := fun a ↦ ⟨csq a, hcsq a a.2⟩
+    let ι : ball (0 : ℂ) 1 → ball (0 : ℂ) 1 := fun a ↦ ⟨csq a, hcsq a a.property⟩
     have hι : Function.Injective ι := fun a b hab ↦
       Subtype.ext (csq_injective (congrArg Subtype.val hab))
     have hsum := ((summable_blaschke hHd hHC).comp_injective hι).mul_left 2
     refine hB (Summable.of_nonneg_of_le (fun a ↦ ?_) (fun a ↦ ?_) hsum)
-    · exact mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (mem_ball_zero_iff.1 a.2).le)
+    · exact mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (mem_ball_zero_iff.1 a.property).le)
     · have hle := analyticOrderAt_le_of_eq_mul hfa hUa (fun ξ hξ ↦ hu0 _ (mapsTo_sq_id hξ))
-        hHf (hcsq a a.2)
+        hHf (hcsq a a.property)
       rw [csq_sq] at hle
       have hn : analyticOrderNatAt f a ≤ analyticOrderNatAt (fun ξ : ℂ ↦ h (ξ ^ 2, ξ)) (csq a) :=
-        ENat.toNat_le_toNat hle (hfin _ (hcsq a a.2))
-      have h1 := one_sub_norm_le_two_mul_csq a (mem_ball_zero_iff.1 a.2)
-      have h2 : 0 ≤ 1 - ‖(a : ℂ)‖ := sub_nonneg.2 (mem_ball_zero_iff.1 a.2).le
+        ENat.toNat_le_toNat hle (hfin _ (hcsq a a.property))
+      have h1 := one_sub_norm_le_two_mul_csq a (mem_ball_zero_iff.1 a.property)
+      have h2 : 0 ≤ 1 - ‖(a : ℂ)‖ := sub_nonneg.2 (mem_ball_zero_iff.1 a.property).le
       simp only [Function.comp_apply, ι]
       calc (analyticOrderNatAt f a : ℝ) * (1 - ‖(a : ℂ)‖)
           ≤ (analyticOrderNatAt (fun ξ : ℂ ↦ h (ξ ^ 2, ξ)) (csq a) : ℝ) *

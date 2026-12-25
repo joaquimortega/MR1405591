@@ -12,3 +12,5 @@ fixed/*
 
 # Scratch files
 scratch/
+STATE.md
+__pycache__/

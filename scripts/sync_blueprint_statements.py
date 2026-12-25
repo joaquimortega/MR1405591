@@ -39,6 +39,9 @@ FILES = {
     "M10": ["Theorem1.lean"],
     "M11": ["SectionIII.lean"],
     "M12": ["Examples.lean", "Examples/"],
+    "M13": ["Proposition2.lean", "Rudin/"],
+    "M14": ["Cousin/"],
+    "M15": ["Theorem3.lean", "VanishingOrder.lean", "Factorization/"],
 }
 
 KW = r"(?:theorem|lemma|def|abbrev|structure|instance|inductive|class)"
