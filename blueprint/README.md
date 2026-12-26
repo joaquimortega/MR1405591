@@ -49,6 +49,8 @@ provenance line ("copied from `../MR1682065/...`, namespace `OCS` → `COC`").
 divisor of `D²` is principal) and M15 (Theorem 3), and an addition to M12 (Amar's function, infinite area). They replace the
 conditional results of M11. The project uses Lean v4.37.0-rc2 and AnalysisToolkit v0.4.0. §§2–4 below describe the first version.
 
+**Update (2026-12-26).** M16 was added (Theorem 1′ and Lemmas 3, 4 for general currents).
+
 **Status (2026-11-26):** the formalization is **complete**: no `sorry`, no `axiom`, the library builds warning-free,
 `comparator` accepts the 9 main results against `COCChallenge.lean`, the quality pass (removal of duplicates and
 unused hypotheses, renames) is done, and every file is a Lean `module`. The module docs M00–M12 quote the current
@@ -61,7 +63,7 @@ differences are listed in §3.9.
 ## 1. Scope (decided with the author, 2026-11-25)
 
 The paper works with closed positive (1,1)-currents θ. Mathlib has no currents, no Stokes theorem on hypersurfaces, no
-several-variable Cauchy theory and no analytic sets. The formalization is at the **divisor level**:
+several-variable Cauchy theory and no analytic sets. The first version is at the **divisor level**:
 
 - A divisor `E` of `D²` is given by a holomorphic defining function `h` (the paper does the same in Lemmas 1, 2:
   "As E is a divisor in D², there is an holomorphic function h such that defines E"); `θ = θ_E`.
@@ -70,16 +72,18 @@ several-variable Cauchy theory and no analytic sets. The formalization is at the
 - "a negative solution `u` of `i∂∂̄u = θ_E`" = `f` with `|f| ≤ 1`, `SameDivisorOn f h` (`u = log |f|`).
 
 Formalized (divisor level): Theorem 1, Lemma 1, Lemma 2 (in the "torus means of `log |h|`" form that its proof
-establishes; the Blaschke integral `∫ δ|θ| < ∞` is obtained in the paper through [Ch1] and is not formalized), Lemma 3
+establishes, and also the Blaschke condition `∫ δ|θ| < ∞`, which the paper obtains through [Ch1] and the formalization by
+Jensen's formula on the slices, M06 §6), Lemma 3
 (explicit boundary values of a solution, divisor form, *proved by a different argument*, §3 below), Lemma 4 (divisor
 form, regularized situation), Theorem 1′ (divisor form), the end of the proof of Theorem 1′ (§2.3), the Remarks after
 Theorem 1 (Rudin's theorem and Chee's theorem for `n = 2` follow from Theorem 1), Rudin's theorem with the lower bound
 near `T²` that §3 uses, and the examples whose claims are elementary (finite-area example, Amar's example). Since December 2026
 also Proposition 2 for every `n`, Theorem 3, the infinite-area example and "every divisor of `D²` is principal".
 
-Not formalized (recorded in `NOTEBOOK.md`): Theorem 1′, Lemma 3 and Lemma 4 for general currents (Andersson's kernel,
-Stokes on `Δ`, convolution regularization, Green function of the bidisc, weak limits of psh functions); the Blaschke
-integral of Lemma 2 ([Ch1]); Remark 1 after Theorem 3 (N-08); for `n ≥ 3`, that every divisor of `Dⁿ` is principal. The first
+Since 26 December 2026 also Theorem 1′, Lemma 3 and Lemma 4 for general currents and forms (M16); the plan below is the one of the
+first version, for divisors.
+
+Not formalized (recorded in `NOTEBOOK.md`): Remark 1 after Theorem 3 (N-08); for `n ≥ 3`, that every divisor of `Dⁿ` is principal. The first
 version took the decomposition into irreducible components as a hypothesis (`prop2_core`, `theorem3_core`, M11 §3); M13 and M15 do
 not need it.
 
@@ -121,8 +125,8 @@ mean by `M log(η₁(t_{i+1})/η₁(t_i))` (the count is `M` at the *corner* rad
 the paper's "just like before"; notebook), and similarly for the second radius. Summing gives the identity (C):
 `I(t) − I(t₀) = M log(η₁(t)/η₁(t₀)) + N log(η₂(t)/η₂(t₀)) ≤ M log(1/η₁(t₀)) + N log(1/η₂(t₀))`, where `I(t)` is the mean
 of `log |h|` over `T_t`. Monotonicity of torus means in each radius (subharmonicity of `log |h(·, z₂)|`) gives the bound
-for `T_r × T_r`. The paper then invokes [Ch1] to get `∫ δ|θ| < ∞`; we stop at the torus-mean bound, which is what the
-limit argument of §2.3 actually needs (§3.5 below).
+for `T_r × T_r`. The paper then invokes [Ch1] to get `∫ δ|θ| < ∞`. The limit argument of §2.3 needs only the torus-mean
+bound (§3.5 below); the Blaschke condition is proved separately, on the slices (`lemma2_blaschke`, M06 §6).
 
 **3.3 Lemma 3, divisor form (M08) — the key new argument.** Setting: `H` holomorphic on `D_R × D_R` (`R > 1`), without
 zeros on the product of annuli `A = A₁ × A₂`, `A_i = {s < |z| < R}` (`s < 1`). (This is the paper's regularized
@@ -249,7 +253,7 @@ with a proposed fix — do not silently change it.
 | M03 | `M03_OneVar.md` | `OneVar.lean`, `OneVar/Factorization.lean`, `OneVar/Jensen.lean`, `OneVar/LocalConstancy.lean` | factorization, argument principle, local constancy of zero counts, Jensen on annuli | — |
 | M04 | `M04_Laurent.md` | `Laurent.lean`, `Laurent/Parametric.lean`, `Laurent/Projection.lean`, `Laurent/TwoVar.lean`, `Laurent/Log.lean` | Laurent projections `P^±` (one variable, parameters), two-variable versions, log on a product of annuli | (replaces pp. 334–340) |
 | M05 | `M05_Lemma1.md` | `Lemma1.lean` | Lemma 1 | pp. 331–332 |
-| M06 | `M06_Lemma2.md` | `Lemma2.lean`, `Lemma2/Jensen.lean`, `Lemma2/Torus.lean` | Lemma 2: identity (C), torus-mean bounds | pp. 332–333 |
+| M06 | `M06_Lemma2.md` | `Lemma2.lean`, `Lemma2/Jensen.lean`, `Lemma2/Torus.lean`, `Blaschke/` | Lemma 2: identity (C), torus-mean bounds, Blaschke condition | pp. 332–333 |
 | M07 | `M07_Lemma3.md` | `Lemma3.lean`, `Lemma3/Slice.lean` | Lemma 3 (divisor form, (★)) | pp. 334–340 |
 | M08 | `M08_Lemma4.md` | `Lemma4.lean` | Lemma 4 (divisor form) | pp. 341–344 |
 | M09 | `M09_Theorem1Prime.md` | `Theorem1Prime.lean` | Theorem 1′ (divisor form), §2.3 | p. 334, p. 345 |
@@ -259,6 +263,7 @@ with a proposed fix — do not silently change it.
 | M13 | `M13_Proposition2.md` | `Rudin/`, `Proposition2.lean` | Proposition 2 and Rudin's theorem in `Dⁿ` | pp. 327, 329, 345 |
 | M14 | `M14_Cousin.md` | `Cousin/` | Cousin problems in the bidisc, `divisor_principal` | (used on p. 331) |
 | M15 | `M15_Theorem3.md` | `Factorization/`, `VanishingOrder.lean`, `Theorem3.lean` | Theorem 3 | pp. 330, 345–346 |
+| M16 | `M16_Currents.md` | `Currents.lean`, `Currents/`, `ZeroSetsBidisk/` | Theorem 1′, Lemmas 3, 4 for currents and forms | pp. 334–345 |
 
 (The numbering of §3 above follows an earlier draft: §3.1 = M05, §3.2 = M06, §3.3 = M07 with the tools of M04,
 §3.4 = M08, §3.5 = M09, §3.6 = M10, §3.7 = M11, §3.8 = M12.)
@@ -282,6 +287,7 @@ M12 ◄─ M00 M03 M15 (+ Mathlib Jensen; M15 only for `vanishingOrder` in Amar'
 M13 ◄─ M00 M03 M04
 M14 ◄─ M00 M04
 M15 ◄─ M00 M01 M03 M10 M11 M14
+M16 ◄─ M00 M01 (+ `ZeroSetsBidisk`)
 ```
 
 (Only direct imports between modules are listed; M09 reaches M02, M03, M04 through M08, M11 reaches everything through M10.)

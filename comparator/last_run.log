@@ -1,28 +1,32 @@
 Resolving dependencies
 Building COCChallenge
 ⚠ [18399/18401] Replayed COCChallenge
-warning: COCChallenge.lean:126:8: declaration uses `sorry`
-warning: COCChallenge.lean:155:8: declaration uses `sorry`
-warning: COCChallenge.lean:170:8: declaration uses `sorry`
-warning: COCChallenge.lean:203:8: declaration uses `sorry`
-warning: COCChallenge.lean:240:8: declaration uses `sorry`
-warning: COCChallenge.lean:270:8: declaration uses `sorry`
-warning: COCChallenge.lean:302:8: declaration uses `sorry`
-warning: COCChallenge.lean:310:8: declaration uses `sorry`
-warning: COCChallenge.lean:338:8: declaration uses `sorry`
-warning: COCChallenge.lean:418:8: declaration uses `sorry`
-warning: COCChallenge.lean:449:8: declaration uses `sorry`
-warning: COCChallenge.lean:487:8: declaration uses `sorry`
-warning: COCChallenge.lean:495:8: declaration uses `sorry`
-warning: COCChallenge.lean:506:8: declaration uses `sorry`
-warning: COCChallenge.lean:545:8: declaration uses `sorry`
-warning: COCChallenge.lean:596:8: declaration uses `sorry`
-warning: COCChallenge.lean:607:8: declaration uses `sorry`
+warning: COCChallenge.lean:130:8: declaration uses `sorry`
+warning: COCChallenge.lean:159:8: declaration uses `sorry`
+warning: COCChallenge.lean:175:8: declaration uses `sorry`
+warning: COCChallenge.lean:358:8: declaration uses `sorry`
+warning: COCChallenge.lean:393:8: declaration uses `sorry`
+warning: COCChallenge.lean:430:8: declaration uses `sorry`
+warning: COCChallenge.lean:460:8: declaration uses `sorry`
+warning: COCChallenge.lean:540:8: declaration uses `sorry`
+warning: COCChallenge.lean:556:8: declaration uses `sorry`
+warning: COCChallenge.lean:565:8: declaration uses `sorry`
+warning: COCChallenge.lean:594:8: declaration uses `sorry`
+warning: COCChallenge.lean:602:8: declaration uses `sorry`
+warning: COCChallenge.lean:630:8: declaration uses `sorry`
+warning: COCChallenge.lean:710:8: declaration uses `sorry`
+warning: COCChallenge.lean:741:8: declaration uses `sorry`
+warning: COCChallenge.lean:779:8: declaration uses `sorry`
+warning: COCChallenge.lean:787:8: declaration uses `sorry`
+warning: COCChallenge.lean:798:8: declaration uses `sorry`
+warning: COCChallenge.lean:837:8: declaration uses `sorry`
+warning: COCChallenge.lean:888:8: declaration uses `sorry`
+warning: COCChallenge.lean:899:8: declaration uses `sorry`
 Build completed successfully (18401 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.theorem1, COC.theorem1', COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.chee, COC.rudin, COC.proposition2, COC.proposition2_bidisc, COC.rudin_polydisc, COC.theorem3, COC.amar_example, COC.Cousin.divisor_principal, COC.Examples.infiniteArea_example, COC.Examples.exists_innerFunction_not_finiteBlaschke, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCChallenge
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.theorem1, COC.theorem1', COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma2_blaschke, COC.lemma3, COC.lemma4, COC.theorem1'_current, COC.lemma3_current, COC.lemma4_current, COC.chee, COC.rudin, COC.proposition2, COC.proposition2_bidisc, COC.rudin_polydisc, COC.theorem3, COC.amar_example, COC.Cousin.divisor_principal, COC.Examples.infiniteArea_example, COC.Examples.exists_innerFunction_not_finiteBlaschke, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCChallenge
 Building COCSolution
-Build completed successfully (20016 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.theorem1, COC.theorem1', COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma3, COC.lemma4, COC.chee, COC.rudin, COC.proposition2, COC.proposition2_bidisc, COC.rudin_polydisc, COC.theorem3, COC.amar_example, COC.Cousin.divisor_principal, COC.Examples.infiniteArea_example, COC.Examples.exists_innerFunction_not_finiteBlaschke, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCSolution
+Build completed successfully (20727 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, COC.theorem1, COC.theorem1', COC.lemma1, COC.lemma2_jensen, COC.lemma2, COC.lemma2_blaschke, COC.lemma3, COC.lemma4, COC.theorem1'_current, COC.lemma3_current, COC.lemma4_current, COC.chee, COC.rudin, COC.proposition2, COC.proposition2_bidisc, COC.rudin_polydisc, COC.theorem3, COC.amar_example, COC.Cousin.divisor_principal, COC.Examples.infiniteArea_example, COC.Examples.exists_innerFunction_not_finiteBlaschke, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from COCSolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!

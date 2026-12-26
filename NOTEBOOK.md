@@ -16,7 +16,7 @@ changes.
 **Conventions.** `D` is the unit disc, `D_r` the disc of radius `r`, `T_r` the circle of radius `r`, `T = T_1`;
 `D² = D × D`, `T²` its distinguished boundary, "the tori" are the sets `T_{r₁} × T_{r₂}`. `θ = i Σ θ_ij dξ_i ∧ dξ̄_j`
 is the current of a divisor `E` with defining function `h`, `θ = i∂∂̄ log|h|` (TeX l. 324). `Δ = {|ξ₁| = |ξ₂|}`,
-`Δ_r = {r < |z₁| = |z₂| < 1}`. In the formalization (D-01) the slice mass `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂)` is the zero count
+`Δ_r = {r < |z₁| = |z₂| < 1}`. In the formalization (D-01; for general currents see D-02) the slice mass `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂)` is the zero count
 `zeroCount (fun w ↦ h (w, z₂)) r`, and torus means are `torusAverage`. "Formalizes" means that the Lean declaration
 states the corrected form; it does not mean that its proof is complete (see the status line).
 
@@ -24,6 +24,13 @@ states the corrected form; it does not mean that its proof is complete (see the 
 the first version (D-07, D-09): `proposition2`, `rudin_polydisc`, `theorem3`, `amar_example`. Also new: every divisor of
 `D²` is principal (`divisor_principal`) and the infinite-area example (`infiniteArea_example`). The main list has 17
 theorems. The project moved to Lean v4.37.0-rc2, Tau Ceti and AnalysisToolkit.
+
+**Update (2026-12-26).** Theorem 1′ and Lemmas 3 and 4 are now proved also in the generality of the paper, for closed
+positive currents and closed real forms: `theorem1'_current`, `lemma3_current`, `lemma4_current` (M16, D-02). The sign of the
+`Δ`-term is settled (N-30). The main list had 20 theorems.
+
+**Update (2026-12-26).** Lemma 2 is now complete: the Blaschke condition `∫ δ|θ| < ∞` is proved, in terms of the slices of the
+current (`lemma2_blaschke`, D-05). The main list has 21 theorems.
 
 **Status (2026-11-26): the formalization is complete** at the divisor level (D-01). The library
 `CharpentierOrtegaCerda` has no `sorry`, and every statement named in a *Lean* field below is proved. The nine main
@@ -116,7 +123,7 @@ found during the implementation will be logged as I-01, I-02, … in the last se
 
 **D-01 (divisor level).** The paper works with closed positive (1,1)-currents `θ`. Mathlib has no currents, no Stokes
 theorem on hypersurfaces, no several-variable Cauchy theory and no analytic sets. With the author's agreement
-(2026-11-25) the formalization is at the level of divisors:
+(2026-11-25) the formalization is at the level of divisors (for Theorem 1′ and Lemmas 3, 4 there are also the general forms, D-02):
 - a divisor `E` of `D²` is given by a holomorphic defining function `h` (as in the proofs of Lemmas 1 and 2,
   pp. 331–332), and `Supp E` is the zero set of `h`;
 - the slice masses `∫_{|ξ₁|<r} θ₁₁(ξ₁, z₂)` are the numbers of zeros of `h(·, z₂)` in `D_r` (`zeroCount`), so no
@@ -129,10 +136,19 @@ divisors given by local equations (Cousin data). For `Dⁿ`, `n ≥ 3`, it is pa
 (`zeroCount`, `torusAverage`, `SameDivisorOn`, `DivisorLEOn`, `IsBoundedHolomorphicOn`, `IsRadiusCurve`,
 `AvoidsTori`, `torus`, `corner`). *Status:* M00 §5 (D); M05 L1-D1; rv1 (faithfulness of the definitions); rv4 §1.4.
 
-**D-02 (Theorem 1′, Lemmas 3 and 4 for general currents are not formalized).** Only their specialisations to currents
-of divisors are formalized (`theorem1'`, `lemma3`, `lemma4`): Andersson's kernel, Stokes on `Δ`, convolution
-regularization, the Green function of the bidisc and weak limits of plurisubharmonic functions are not needed there.
-The gaps of the printed proofs of Lemmas 3 and 4 (N-26, N-30, N-34, N-38, N-40) are recorded, not repaired in Lean.
+**D-02 (Theorem 1′, Lemmas 3 and 4 for general currents).** *First version (November 2026):* only their specialisations to
+currents of divisors (`theorem1'`, `lemma3`, `lemma4`). *Since 2026-12-26* also the general statements: `theorem1'_current`,
+`lemma3_current`, `lemma4_current` (M16), copied from the formalization of the thesis, where they are Theorem 2.1′ and Lemmas
+2.5, 2.6. The proof of Lemma 3 is another one: Fourier series on `T²` in place of Andersson's kernel and Stokes' formula. The
+proof of Lemma 4 follows the paper (regularization, Lemma 3, a formula of Jensen type, limit), with (25) replaced by that
+formula. Readings: a current is given by its coefficients; the slices exist for almost every `z`, so (b) and (b′) are for almost
+every `z`; (c) is stated with `θ₁₁ + θ₂₂`, comparable to `|θ|`; `C^∞(D̄²)` means restrictions of functions of `C^∞(ℂ²)`; the
+`Δ`-term is written as an integral over `T² = ∂Δ` (N-30). The masses in (b), (b′), (c), (c′) are taken with Lebesgue
+measure: with the reading of N-14 (zero counts for a divisor) `M` is multiplied by `π/2`, which changes only the constant `C`. "Negative
+solution" means a locally integrable function `u` with `u ≤ 0` almost everywhere and `i∂∂̄u = θ` in the sense of distributions; that `u` is
+almost everywhere equal to a plurisubharmonic function is not stated. The equality of the integral over `T²` with the integral over `Δ`
+(Stokes' formula) is by hand, not in Lean. The divisor forms are proved independently. The slices of
+`i∂∂̄ log|h|` are given by the zeros (`ZB.ae_slice_eq`); the deduction of the divisor forms from the general ones is not formalized here.
 *Status:* M07 §5 (D); M08 §5 (D); rv6 §4.
 
 **D-03 (Lemma 3 by a Laurent-series argument).** At the divisor level the boundary values of Lemma 3 are obtained
@@ -149,12 +165,19 @@ interpretation, not a step of the formal proof. *Status:* M04 §5 (D); M07 §5 (
 `L¹` bound (ii) is replaced by the normalization of the unit at the origin, `E(0) = exp(−∫_{T²} log|H| dσ)`; this is
 what the limiting argument of §2.3 needs, with hypothesis (c) of Theorem 1′ in the form of D-05. Since
 `u(0) = log|H(0)| − ∫_{T²} log|H| dσ − M log 2` can be `−∞`, this normalizes the unit, it does not bound `u` below.
+The general statement, with the hypotheses of the paper, is `lemma4_current`.
 *Status:* M08 §5 (D); rv2 M08-1; rv4 §1.4.
 
 **D-05 (Lemma 2 and hypothesis (c) of Theorem 1′).** Lemma 2 is formalized in the form its proof establishes: the
 means of `log|h|` over the tori `T_{η₁(t)} × T_{η₂(t)}` and `T_r × T_r` are bounded above (`lemma2`, with identity (6)
 as `lemma2_jensen`). The paper's conclusion, the Blaschke condition `∫ δ_{∂D²}|θ| < ∞`, follows from this by [Ch1]
-(TeX l. 379–382), which is not formalized. `lemma2` assumes the hypotheses of Theorem 1 (`IsRadiusCurve`,
+(TeX l. 379–382). The formalization does not use [Ch1]: `lemma2_blaschke` proves the condition with Jensen's formula in one
+variable on the slices (code of the formalization of the thesis, `Blaschke/`). For `θ = i∂∂̄ log|h|` and its slices it gives
+`∫ (1 - |ζ_j|) θ_jj < ∞`, `j = 1, 2`, which is stronger than the paper's condition, and hence
+`∫ δ (θ₁₁ + θ₂₂) < ∞`; this is comparable to `∫ δ|θ|`, since `2|θ₁₂| ≤ θ₁₁ + θ₂₂` (this comparison is by hand, not
+in Lean). The proof compares, on almost every slice `h(w, ·)`, the zeros counted with `log(r/max(|ζ|, b))` with the
+circle means of radii `b` and `r`, integrates in `w` over a disc of radius `R`, bounds the two integrals of the means by
+the torus `T_{η₁} × T_{η₂}` near `T²` (`≤ C`, by `lemma2`) and by a fixed torus of the curve, and lets `R, r → 1`. `lemma2` assumes the hypotheses of Theorem 1 (`IsRadiusCurve`,
 `AvoidsTori`), not the conclusion of Lemma 1; the paper's proof uses them anyway, to build the sets `S_i` (N-19);
 `lemma2_jensen` assumes the counts on the tori only.
 
@@ -165,6 +188,7 @@ Lemma 2 (TeX l. 379–382). Hence `theorem1'` is a special case of Theorem 1′ 
 conclusion of Theorem 1′ implies formal (c): if `f = g h` with `|f| ≤ 1`, the means of `log|h|` are at most
 `−log|g(0)|`. So formal (c) is necessary. It is a property of the divisor: changing the defining function by a unit
 `g` shifts every mean by the constant `log|g(0)|`, so no "suitable" choice of `h` is needed.
+The general statement, with the hypotheses of the paper, is `theorem1'_current`.
 *Status:* M06 L2-D1, L2-D2; M09 §5 (D); M10 §5 (G); rv3 (faithfulness of `lemma2`); rv4 m3 (this justification
 replaces an appeal to [Ch1] in the direction the paper does not cite); rv6 §4.
 
@@ -176,7 +200,8 @@ for its regularization); under formal (a) the two are equivalent, by the local c
 (`eventually_zeroCount_eq`). The radii `r^i_n` range over `[0,1)`, as printed: `theorem1'` takes `r_i n ∈ Ico 0 1`,
 and its proof applies `theorem1'_of_pos` (radii in `(0,1)`, needed for the dilation) to a tail of the sequences, which
 exists because `r^i_n → 1` (cf. N-42). With these hypotheses and D-05, `theorem1'` is a special case of the paper's
-Theorem 1′ for divisors. *Status:* M09 §5 (D, D); rv4 §1.1, §1.4, m1 (adopted); rv6 §4.
+Theorem 1′ for divisors. The general statement, with the hypotheses of the paper, is `theorem1'_current`.
+*Status:* M09 §5 (D, D); rv4 §1.1, §1.4, m1 (adopted); rv6 §4.
 
 **D-07 (Section 3).** *First version (November 2026):* Proposition 2 only for `n = 2`, and the decomposition into
 irreducible components a hypothesis (`F = F′F″`, `h = h′h″`, `F′ ∼ h′`): `prop2_core`, `theorem3_core`, `theorem3_core'`. These
@@ -659,7 +684,7 @@ rv1.
 - **Correct:** "`∧ θ(ξ₁, ξ₂)`", as in (22) and (23) (l. 888, 911, 997), and `|ξ_j| < 1`, as in (22) and (23) (l. 890, 894,
   912, 915, 992, 994). The domains are immaterial for coefficients in `C^∞(D̄²)` (circles have measure 0).
 - **Status:** SD-E13, SD-H1; M07 §5 (E13, H1; confirmed on the render).
-- **Lean:** `lemma3` (divisor form; the zeros of the slices lie in `|a| ≤ s < 1`, D-03).
+- **Lean:** `lemma3` (divisor form; the zeros of the slices lie in `|a| ≤ s < 1`, D-03). `lemma3_current` (over `|ζ| < 1`).
 - **TeX:**
   - l. 535: `\log(1-\ov{\xi_2}z_2)\theta(\xi_1,\xi_2))` → `\log(1-\ov{\xi_2}z_2)\wedge\theta(\xi_1,\xi_2))`
   - l. 536: `\int_{|\xi_1|\leq 1}` → `\int_{|\xi_1|< 1}`
@@ -685,8 +710,8 @@ rv1.
      affected: the boundary formula on `T²` was checked independently (and its divisor form is proved in Lean). Not
      changed in the corrected version, since the kernel `m₀` would have to be re-derived.
 - **Status:** M07 §5 (G 1, 2, 3, 5); rv2 §1.8 (the divisor form re-derived independently).
-- **Lean:** none (Lemma 3 for currents is not formalized, D-02; the divisor form `lemma3` is formalized by another route,
-  D-03, N-31).
+- **Lean:** `lemma3_current`, by a proof in which these steps do not occur (M16 §2: a potential smooth up to the boundary is
+  constructed, which repairs step 4); the divisor form `lemma3` by a third route (D-03, N-31).
 - **TeX:** none (the paper itself says "formally"; a repair would be a rewrite).
 
 ### N-27 (T) — p. 336: `I₁K₁(∂̄₂u)`
@@ -712,20 +737,27 @@ rv1.
 - **Lean:** none.
 - **TeX:** l. 877: `d\xi_1\wedge d\xi_1-` → `d\xi_1\wedge d\ov{\xi_1}-`
 
-### N-30 (G) — pp. 339–342: the orientation of `Δ`
+### N-30 (E) — pp. 339–342: the orientation of `Δ`
 - **Printed:** the `Δ`-terms of (20) and (21) come from Stokes' formula on `{|ξ₂| < |ξ₁|}` (l. 770–791) and on
   `{|ξ₁| < |ξ₂|}` (l. 867–879), which induce opposite orientations on `Δ`. (22), Lemma 3 and (23) carry
   "`$-\frac 1{2\pi^2}\;\mbox{Re}\;\left\{ i \int_{\xi\in\Delta} d(\log(1-\xi_1\ov{z_1}) \log(1-\ov{\xi_2}z_2) \wedge \theta)\right\}$`"
   (l. 886–888, 533–535, 996–998). The orientation of `Δ` is never specified.
-- **Correct:** the sign of the `Δ`-term depends on that orientation. A quick recomputation in SD (orienting `Δ` as
-  `∂{|ξ₂| < |ξ₁|}` throughout) gives the coefficient `+1/2π²`; this was not checked independently, and no sign is
-  changed here. Immaterial: the paper only uses that the `Δ`-term is `∫_Δ d(·)` of a form, and shows that it vanishes
-  (N-34); at the divisor level it vanishes because `θ_H = 0` near `T²` (D-03).
-- **Status:** SD-S1 (flagged, low–medium confidence); M07 §5 (G4, S1); M08 §5 (S1).
-- **Lean:** none (moot at the divisor level).
+- **Correct:** the sign depends on that orientation. As printed, (18)–(21) hold with `Δ` oriented as the boundary of `{|ξ₂| < |ξ₁|}`
+  (in (21) too: the two changes of sign cancel). On `T²`, `dξ₁/(z₁−ξ₁) = −d log(1−ξ₁z̄₁)` and `dξ̄₂/(z̄₂−ξ̄₂) = −d log(1−ξ̄₂z₂)`, so
+  the sum of the `Δ`-terms of (20) and (21) is `−∫_Δ d(log·log∧θ)`. This minus sign is lost in (22): with the orientation of (18)–(21) the
+  coefficient in (22), Lemma 3 and (23) is `+1/2π²`. The printed `−1/2π²` is right for the opposite orientation. Checked by hand and
+  numerically (rv9). Immaterial: the paper only uses that the `Δ`-term is `∫_Δ d(·)` of a form, and shows that it vanishes (N-34); at the
+  divisor level it vanishes because `θ_H = 0` near `T²` (D-03).
+- **Status:** SD-S1 (flagged, low–medium confidence); M07 §5 (G4, S1); M08 §5 (S1); rv9 (confirmed).
+- **Lean:** `lemma3_current` (2026-12-26) settles the sign: the boundary values are those with
+  `+(1/2π²) Re ∫_{T²} log(1−ξ̄₁z₁) log(1−ξ₂z̄₂) (a − ā) dφ₁dφ₂`, `a = ξ₁ξ̄₂θ₁₂`. By Stokes' formula (by hand, M16 §2.4) this is
+  `+(1/2π²) Re{i∫_Δ d(…)}` for `Δ` oriented as the boundary of `{|ξ₂| < |ξ₁|}`, the orientation of Stokes' formula in (18)–(21): for it the
+  printed sign is wrong; it is right for the opposite orientation. It confirms the computation in SD.
 - **TeX:** l. 767: `|\xi_1|=|\xi_2|\}$. Also, we will` → `|\xi_1|=|\xi_2|\}$.\footnote{The sign of the integrals
-  over $\Delta$ below depends on the orientation of $\Delta$; it plays no role, since the $\Delta$-term of
-  lemma~\ref{Szego} vanishes in the proof of lemma~\ref{Rudin}.} Also, we will`
+  over $\Delta$ depends on the orientation of $\Delta$. In lemma~\ref{Szego}, (\ref{17}) and (\ref{18}), $\Delta$ is
+  oriented as the boundary of $\{|\xi_1|<|\xi_2|\}$; for the orientation as the boundary of $\{|\xi_2|<|\xi_1|\}$,
+  which is the one in Stokes' formula below and in (\ref{13})--(\ref{16}), the sign of the $\Delta$-term has to be $+$. It plays no role in the
+  sequel, since this term vanishes in the proof of lemma~\ref{Rudin}.} Also, we will`
 
 ### N-31 (S) — Lemmas 3 and 4 at the divisor level: a Laurent-series argument
 - **Remark:** for `θ = θ_H`, `H` holomorphic on `D_R²` (`R > 1`) and zero-free on a product of annuli
@@ -758,7 +790,7 @@ rv1.
   `$\{|z|<\frac 12\}$`."
 - **Correct:** in `ℂ² = ℝ⁴`, `χ_ε(z) = ε^{−4} χ(z/ε)`, so that `∫χ_ε = 1` (as printed `∫χ_ε = ε³`, and `θ^ε → 0`).
 - **Status:** SD-N3; M08 §5 (N3, confirmed).
-- **Lean:** none (the regularization is not formalized, D-02).
+- **Lean:** the regularization in `Currents/Lemma26Smooth.lean` (D-02).
 - **TeX:** l. 963: `\frac 1\varepsilon\chi\left(\frac` → `\frac 1{\varepsilon^4}\chi\left(\frac`
 
 ### N-33 (T) — Lemma 4, pp. 342–343: cosmetic slips
@@ -787,7 +819,7 @@ rv1.
   `∫_{Δ∩{ρ>r₁}} d(L ∧ θ^ε) = 0`.
 - **Status:** SD-H7; M08 §5 (H7; its fix was marked as an unverified sketch). The restriction to tori and the limit
   `ρ′ → 1` were checked while compiling. Moot at the divisor level (`θ_H = 0` near `T²`, D-03).
-- **Lean:** none (D-02).
+- **Lean:** in `lemma4_current` the term is an integral over `T²`, where `θ^ε₁₂ = 0`: it vanishes at once (D-02).
 - **TeX:** l. 1001: `Because of the support of $\theta_{12}^\varepsilon$ the third integral` → `By Stokes' formula on
   $\Delta\cap\{r_1<|\xi_1|=|\xi_2|<\rho\}$, $\rho\to1$, whose boundary tori contribute nothing (on a torus
   $|\xi_1|=|\xi_2|=$const only $\theta_{12}^\varepsilon$ and $\theta_{21}^\varepsilon$ contribute, and they vanish
@@ -819,7 +851,8 @@ rv1.
   says the change of normalization costs "a factor 2 at most"; that holds if `∫θ_jj` means `∫θ_jj dλ`
   (`i dξ ∧ dξ̄ = 2dλ`). With the reading that makes Lemma 1 correct (N-14) the factor is `π`. Either way it is
   absorbed in `C`.
-- **Lean:** `lemma4_strong` (`|HE| ≤ 2^M` on `D²`; N-31).
+- **Lean:** `lemma4_strong` (`|HE| ≤ 2^M` on `D²`; N-31). `lemma4_current` (`u ≤ C₀M`, `C₀ = 2 log 2/π`, for masses
+  with Lebesgue measure: the same constant `log 2`).
 - **TeX:**
   - l. 1025: `\frac{\log 2}{\pi}` → `\log 2`
   - l. 1026: `\int_{\axu\leq 1}\theta_{11}(\xi_1,z_2)` → `\int_{\axu< 1}\theta^\varepsilon_{11}(\xi_1,z_2)`
@@ -832,7 +865,7 @@ rv1.
   (b′)), and `∫_{D²} δ_{∂D²}|θ^ε| ≤ C₄A` with `C₄` universal (from (c′): `δ_{∂D²}` changes by a bounded factor on the
   support of the mollifier and under the dilation by `1 − ε`). Both are routine.
 - **Status:** SD-H5 (its first and third points); M08 §5 (H5).
-- **Lean:** none (D-02, D-04).
+- **Lean:** `lemma4_current` (D-02).
 - **TeX:**
   - l. 1062: `So finally,` → `So finally, since $\int_D\theta^\varepsilon_{11}(\xi_1,z_2)\le M$ for $z_2\in\Bbb{T}$
     and $\varepsilon$ small, by (b'),`
@@ -848,7 +881,7 @@ rv1.
 - **Why:** at `z = (½, 0)`, `a = ¾`, `b = 1`: the printed expression is `100/49`, the true value is
   `100/49 + 128/343`.
 - **Status:** SD-N1 (sympy); M08 §5 (N1); recomputed with sympy while compiling (rv2 does not discuss it).
-- **Lean:** none (D-02).
+- **Lean:** none (`lemma4_current` does not use this function, D-02).
 - **TeX:** l. 1088: `\Delta f=4\frac{` → `\Delta f\geq 4\frac{`
 
 ### N-40 (G) — pp. 344–345: the weak limits (end of Lemma 4 and of §2.3)
@@ -869,7 +902,9 @@ rv1.
   the pointwise limit: no Hurwitz theorem and no limit of `1/e_n` are needed.
 - **Status:** M09 §5 (G, S); rv4 §3 (Step C), §5 (confirmed); README §3.9.
 - **Lean:** `exists_limit_unit`, `exists_tendsto_of_eventually_bounded`, `exp_le_norm_of_harnack`,
-  `exists_tendstoLocallyUniformlyOn_of_ultrafilter`, `harnack_log_norm`, `theorem1'_of_pos`.
+  `exists_tendstoLocallyUniformlyOn_of_ultrafilter`, `harnack_log_norm`, `theorem1'_of_pos`. For currents: `lemma4_current`, `theorem1'_current`. The differences of the
+  solutions and a fixed potential are pluriharmonic and bounded in `L¹`, so a subsequence (an ultrafilter in §2.3) converges locally
+  uniformly; no compactness of plurisubharmonic functions is used (`Currents/LemmaK.lean`).
 - **TeX:** l. 1112: `$v$ is a plurisubharmonic function` → `$v$ is a plurisubharmonic function\footnote{More
   precisely, $v$ is a.e. equal to a plurisubharmonic function: a sequence of plurisubharmonic functions which is
   bounded in $L^1(D^2)$ and uniformly bounded from above has a subsequence converging in $L^1_{\rm loc}(D^2)$ to a
@@ -885,7 +920,7 @@ rv1.
   (confirmed). Reclassified while compiling (not referee-checked): SD, M08 and M09 call "`v ≤ M`" an error; it is
   true (`C = log 2 < 1`, under the normalization of N-14) but unproved as written, hence G. The TeX change they
   propose is kept, as the minimal one consistent with the text.
-- **Lean:** none (D-04: `lemma4_strong` gives `|HE| ≤ 2^M` directly).
+- **Lean:** `lemma4_current` (`u = v − C₀M`); at the divisor level `lemma4_strong` gives `|HE| ≤ 2^M` directly (D-04).
 - **TeX:**
   - l. 1114: `M$ follows` → `CM$ follows`
   - l. 1114: `$u=v-M$` → `$u=v-CM$`
@@ -905,7 +940,7 @@ rv1.
 - **Status:** M09 §5 (G); rv4 §3 (the closedness remark), §5 (confirmed).
 - **Lean:** `dilate`, `zeroCount_comp_mul` (exact rescaling of the counts), `torusAverage_comp_dilate`,
   `theorem1'_of_pos`, `theorem1'` (tail of the sequences; D-06). The convergence `θⁿ → θ` is not used: the units are
-  rescaled back and the limit is taken in the original coordinates.
+  rescaled back and the limit is taken in the original coordinates. For currents: the pull-back with the factors `r^i_n r^j_n` is `Currents/PullBack.lean`.
 - **TeX:** l. 1121: `then $\theta^n=\theta(r_n^1\xi_1,r_n^2\xi_2)$ is a dilated current` → `then
   $\theta^n=\delta_n^*\theta$, the pull-back of $\theta$ by $\delta_n(\xi)=(r_n^1\xi_1,r_n^2\xi_2)$ (we may assume
   $r_n^i>0$), is a dilated current`
@@ -924,7 +959,8 @@ rv1.
 - **Status:** SD-H5 (its second point); M09 §5 (G); M08 §5 (H5); rv4 §3 (scaling computation confirmed), §5.
 - **Lean:** `exists_annuli_ne_zero` (zero-free annuli by compactness, `s = s(n)`), `zeroCount_comp_mul` ((b′) needed
   on `T²` only, exact), `torusAverage_comp_dilate` ((c′) replaced by an exact identity for the torus means, D-05),
-  `exists_unit_polydisc`, `exists_unit_of_torus`.
+  `exists_unit_polydisc`, `exists_unit_of_torus`. For currents: `theorem1'_current` proves (a′), (b′), (c′) for the pull-backs, with
+  `4A` for radii `≥ ½`.
 - **TeX:** l. 1124: `of lemma~\ref{Rudin}. So we have` → `of lemma~\ref{Rudin}, with $r=r(n)$ close to $1$ in (a')
   and (b') (by the compactness of $\Bbb{T}_{r_n^1}\times\Bbb{T}_{r_n^2}$; the constant $C$ of lemma~\ref{Rudin} does
   not depend on $r$) and with $A$ replaced by $(\min_i r_n^i)^{-2}A\le 2A$ in (c') for $n$ large. So we have`

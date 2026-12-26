@@ -11,7 +11,9 @@ different files: they only set how Lean names the auxiliary proofs and computes 
 definitions (a hint for the unfolding, which is not part of their meaning), and add nothing.
 -/
 
+namespace Blaschke end Blaschke
 namespace Complex end Complex
+namespace ComplexOrder end ComplexOrder
 namespace ContDiff end ContDiff
 namespace ENNReal end ENNReal
 namespace Filter end Filter
@@ -19,8 +21,10 @@ namespace MeasureTheory end MeasureTheory
 namespace Metric end Metric
 namespace NNReal end NNReal
 namespace Polynomial end Polynomial
+namespace ProbabilityTheory end ProbabilityTheory
 namespace Real end Real
 namespace Set end Set
+namespace TopologicalSpace end TopologicalSpace
 namespace Topology end Topology
 
 run_cmd do
@@ -166,11 +170,197 @@ theorem lemma2_jensen {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (bal
 
 /-- **Lemma 2** (p. 332, torus-mean form).  The means of `log |h|` over the tori
 `T_{η₁(t)} × T_{η₂(t)}` and over `T_r × T_r` are bounded above.  (The paper deduces from the
-latter the Blaschke condition `∫ δ |θ| < ∞` by [Ch1]; that step is not formalized.) -/
+latter the Blaschke condition `∫ δ |θ| < ∞` by [Ch1]; the condition is `lemma2_blaschke`, in
+`Blaschke/Main.lean`, proved with Jensen's formula on the slices.) -/
 theorem lemma2 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {η₁ η₂ : ℝ → ℝ}
     (hη : IsRadiusCurve η₁ η₂) (hE : AvoidsTori h η₁ η₂) :
     ∃ C : ℝ, (∀ t ∈ Ico (0 : ℝ) 1, torusAverage (fun z ↦ Real.log ‖h z‖) (η₁ t) (η₂ t) ≤ C) ∧
       ∀ r ∈ Ico (0 : ℝ) 1, torusAverage (fun z ↦ Real.log ‖h z‖) r r ≤ C := by
+  sorry
+
+end COC
+
+end
+
+end
+
+run_cmd do
+  let source := `ZeroSetsBidisk.Defs
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+@[expose] public noncomputable section
+
+open MeasureTheory Metric Set TopologicalSpace ProbabilityTheory
+
+open scoped ENNReal Topology ComplexConjugate ComplexOrder Distributions
+
+namespace ZB
+
+/-- The unit disc `D` of `ℂ`. -/
+def disc : Set ℂ := ball 0 1
+
+/-- The bidisc `D² = {z ∈ ℂ² : |z₁| < 1, |z₂| < 1}`, as an open set. -/
+def bidisc : Opens (ℂ × ℂ) := ⟨disc ×ˢ disc, isOpen_ball.prod isOpen_ball⟩
+
+/-- The direction of the coordinate `z_j` in `ℂ²`. -/
+def dir (j : Fin 2) : ℂ × ℂ := if j = 0 then (1, 0) else (0, 1)
+
+/-- The derivative `∂_j φ = (∂φ/∂x_j - i ∂φ/∂y_j) / 2`. -/
+def dz (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) : ℂ :=
+  (fderiv ℝ φ z (dir j) - Complex.I * fderiv ℝ φ z (Complex.I • dir j)) / 2
+
+/-- The derivative `∂̄_j φ = (∂φ/∂x_j + i ∂φ/∂y_j) / 2`. -/
+def dzbar (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) : ℂ :=
+  (fderiv ℝ φ z (dir j) + Complex.I * fderiv ℝ φ z (Complex.I • dir j)) / 2
+
+/-- `∂_j φ` as a test function of the bidisc. -/
+def testDz (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) : 𝓓(bidisc, ℂ) where
+  toFun := dz j φ
+  contDiff' := by
+    have h : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fderiv ℝ φ) := φ.contDiff.fderiv_right (by simp)
+    exact ((h.clm_apply contDiff_const).sub
+      (contDiff_const.mul (h.clm_apply contDiff_const))).div_const 2
+  hasCompactSupport' := (φ.hasCompactSupport.fderiv ℝ).mono fun z hz h ↦ hz (by simp [dz, h])
+  tsupport_subset' := by
+    have h : Function.support (dz j φ) ⊆ Function.support (fderiv ℝ φ) :=
+      fun z hz h ↦ hz (by simp [dz, h])
+    exact (closure_mono h).trans ((tsupport_fderiv_subset ℝ).trans φ.tsupport_subset)
+
+/-- `∂̄_j φ` as a test function of the bidisc. -/
+def testDzbar (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) : 𝓓(bidisc, ℂ) where
+  toFun := dzbar j φ
+  contDiff' := by
+    have h : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fderiv ℝ φ) := φ.contDiff.fderiv_right (by simp)
+    exact ((h.clm_apply contDiff_const).add
+      (contDiff_const.mul (h.clm_apply contDiff_const))).div_const 2
+  hasCompactSupport' := (φ.hasCompactSupport.fderiv ℝ).mono fun z hz h ↦ hz (by simp [dzbar, h])
+  tsupport_subset' := by
+    have h : Function.support (dzbar j φ) ⊆ Function.support (fderiv ℝ φ) :=
+      fun z hz h ↦ hz (by simp [dzbar, h])
+    exact (closure_mono h).trans ((tsupport_fderiv_subset ℝ).trans φ.tsupport_subset)
+
+/-- A closed positive `(1,1)`-current `Θ = i ∑ θ_jk dz_j ∧ dz̄_k` on the bidisc. -/
+structure ClosedPositiveCurrent where
+  /-- The coefficients `θ_jk`, as linear functionals on test functions. -/
+  coeff : Fin 2 → Fin 2 → 𝓓(bidisc, ℂ) →ₗ[ℂ] ℂ
+  /-- Positivity: `∑ ξ_j ξ̄_k θ_jk` is a positive distribution for every `ξ ∈ ℂ²`. -/
+  nonneg : ∀ φ : 𝓓(bidisc, ℂ), (∀ z, 0 ≤ φ z) → ∀ ξ : Fin 2 → ℂ,
+    0 ≤ ∑ j, ∑ k, ξ j * conj (ξ k) * coeff j k φ
+  /-- `∂Θ = 0`: `∂_l θ_jk = ∂_j θ_lk`. -/
+  closed_dz : ∀ (j k l : Fin 2) (φ : 𝓓(bidisc, ℂ)),
+    coeff j k (testDz l φ) = coeff l k (testDz j φ)
+  /-- `∂̄Θ = 0`: `∂̄_l θ_jk = ∂̄_k θ_jl`. -/
+  closed_dzbar : ∀ (j k l : Fin 2) (φ : 𝓓(bidisc, ℂ)),
+    coeff j k (testDzbar l φ) = coeff j l (testDzbar k φ)
+
+/-- `u` is a solution of the equation `i ∂∂̄u = Θ` on the bidisc, in the sense of distributions. -/
+structure IsSolution (Θ : ClosedPositiveCurrent) (u : ℂ × ℂ → ℝ) : Prop where
+  /-- `u` is locally integrable on the bidisc. -/
+  locallyIntegrableOn : LocallyIntegrableOn u bidisc
+  /-- `θ_jk = ∂_j ∂̄_k u` as distributions. -/
+  coeff_eq : ∀ (j k : Fin 2) (φ : 𝓓(bidisc, ℂ)),
+    Θ.coeff j k φ = ∫ z in (bidisc : Set (ℂ × ℂ)), (u z : ℂ) * dz j (dzbar k φ) z
+
+/-- A measurable family `w ↦ κ w` of measures on the disc, finite on compact subsets of the disc,
+such that `∫_K κ w (K) dm(w) < ∞` for every compact `K ⊆ D`. -/
+structure IsSliceKernel (κ : Kernel ℂ ℂ) : Prop where
+  /-- The measures live on the disc. -/
+  measure_compl : ∀ w, κ w discᶜ = 0
+  /-- The measures are locally finite on the disc. -/
+  lt_top : ∀ w, ∀ K ⊆ disc, IsCompact K → κ w K < ∞
+  /-- Local integrability in the parameter. -/
+  lintegral_lt_top : ∀ K ⊆ disc, IsCompact K → ∫⁻ w in K, κ w K < ∞
+
+/-- The slices of `θ₁₁` and `θ₂₂`: `κ₁ z₂` is the measure `θ₁₁(·, z₂)` and `κ₂ z₁` is the measure
+`θ₂₂(z₁, ·)`. -/
+structure IsSlicing (Θ : ClosedPositiveCurrent) (κ₁ κ₂ : Kernel ℂ ℂ) : Prop where
+  /-- `κ₁` is a slice kernel. -/
+  left : IsSliceKernel κ₁
+  /-- `κ₂` is a slice kernel. -/
+  right : IsSliceKernel κ₂
+  /-- `θ₁₁ = ∫ θ₁₁(·, z₂) dm(z₂)`. -/
+  coeff_left : ∀ φ : 𝓓(bidisc, ℂ),
+    Θ.coeff 0 0 φ = ∫ z₂ in disc, ∫ ζ, φ (ζ, z₂) ∂(κ₁ z₂)
+  /-- `θ₂₂ = ∫ θ₂₂(z₁, ·) dm(z₁)`. -/
+  coeff_right : ∀ φ : 𝓓(bidisc, ℂ),
+    Θ.coeff 1 1 φ = ∫ z₁ in disc, ∫ ζ, φ (z₁, ζ) ∂(κ₂ z₁)
+
+end ZB
+
+end
+
+end
+
+run_cmd do
+  let source := `CharpentierOrtegaCerda.Currents.Defs
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+@[expose] public noncomputable section
+
+open MeasureTheory Metric Set ProbabilityTheory
+
+open scoped ENNReal ComplexConjugate Distributions
+
+namespace COC.Currents
+
+/-- The support of `θ₁₂` does not meet the open set `U`. -/
+def VanishesOn (Θ : ZB.ClosedPositiveCurrent) (U : Set (ℂ × ℂ)) : Prop :=
+  ∀ φ : 𝓓(ZB.bidisc, ℂ), tsupport φ ⊆ U → Θ.coeff 0 1 φ = 0
+
+/-- The mass `∫ δ (θ₁₁ + θ₂₂)`, where `δ(z) = min (1 - |z₁|) (1 - |z₂|)` is the distance to the
+boundary of the bidisc, in terms of the slices of the current. It is comparable to the mass
+`∫ δ |Θ|` of the thesis, because `2 |θ₁₂| ≤ θ₁₁ + θ₂₂`. -/
+def blaschkeMass (κ₁ κ₂ : Kernel ℂ ℂ) : ℝ≥0∞ :=
+  (∫⁻ w in ZB.disc, ∫⁻ ζ, ENNReal.ofReal (min (1 - ‖ζ‖) (1 - ‖w‖)) ∂κ₁ w) +
+    ∫⁻ w in ZB.disc, ∫⁻ ζ, ENNReal.ofReal (min (1 - ‖w‖) (1 - ‖ζ‖)) ∂κ₂ w
+
+/-- The coefficient `θ_jk = ∂_j ∂̄_k u` of `i∂∂̄u`, for a smooth function `u`. -/
+def leviCoeff (u : ℂ × ℂ → ℝ) (j k : Fin 2) : ℂ × ℂ → ℂ := ZB.dz j (ZB.dzbar k fun z ↦ (u z : ℂ))
+
+end COC.Currents
+
+end
+
+end
+
+run_cmd do
+  let source := `CharpentierOrtegaCerda.Blaschke.Main
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+open MeasureTheory Metric Set Filter ProbabilityTheory Real
+
+open scoped ENNReal Topology
+
+public noncomputable section
+
+namespace COC
+
+open Blaschke
+
+variable {Θ : ZB.ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ}
+
+/-- **Lemma 2** (p. 332), the Blaschke condition: with `δ` the distance to the boundary of the
+bidisc, `∫ δ |θ| < ∞`, in terms of the slices of the current `θ = i∂∂̄ log |h|`: `κ₁ z₂` and `κ₂ z₁`
+are the slices `θ₁₁(·, z₂)` and `θ₂₂(z₁, ·)`; `θ` and its slices exist for every such `h`
+(`ZB.isSolution_logCurrent`, `ZB.exists_isSlicing`). The third conclusion is
+`∫ δ (θ₁₁ + θ₂₂) < ∞`, which is comparable to the integral of the paper, since `2 |θ₁₂| ≤ θ₁₁ + θ₂₂`
+by positivity (the comparison is not formalized); the first two, `∫ (1 - |ζ_j|) θ_jj < ∞`, are
+stronger. -/
+theorem lemma2_blaschke {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {η₁ η₂ : ℝ → ℝ}
+    (hη : IsRadiusCurve η₁ η₂) (hE : AvoidsTori h η₁ η₂)
+    (hΘ : ZB.IsSolution Θ fun z ↦ Real.log ‖h z‖) (hκ : ZB.IsSlicing Θ κ₁ κ₂) :
+    (∫⁻ w in ZB.disc, ∫⁻ ζ, ENNReal.ofReal (1 - ‖ζ‖) ∂κ₁ w) < ⊤ ∧
+      (∫⁻ w in ZB.disc, ∫⁻ ζ, ENNReal.ofReal (1 - ‖ζ‖) ∂κ₂ w) < ⊤ ∧
+        Currents.blaschkeMass κ₁ κ₂ < ⊤ := by
   sorry
 
 end COC
@@ -276,6 +466,108 @@ theorem theorem1' {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 
     (hc : ∃ A : ℝ, ∀ n, torusAverage (fun z ↦ Real.log ‖h z‖) (r₁ n) (r₂ n) ≤ A) :
     ∃ f : ℂ × ℂ → ℂ, DifferentiableOn ℂ f (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ × ℂ) 1, ‖f z‖ ≤ 1) ∧
       SameDivisorOn f h (ball 0 1) := by
+  sorry
+
+end COC
+
+end
+
+end
+
+run_cmd do
+  let source := `CharpentierOrtegaCerda.Currents.FormDefs
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+@[expose] public noncomputable section
+
+open MeasureTheory Metric Set
+
+open scoped ContDiff ComplexConjugate
+
+namespace COC.Currents
+
+/-- `Θ = i ∑ θ_jk dz_j ∧ dz̄_k` is a closed real `(1,1)`-form with coefficients in `C^∞(D̄²)`, the
+restrictions to the closed bidisc of the functions of `C^∞(ℂ²)`. -/
+structure IsClosedRealForm (θ : Fin 2 → Fin 2 → ℂ × ℂ → ℂ) : Prop where
+  /-- The coefficients are smooth. -/
+  contDiff : ∀ j k, ContDiff ℝ ∞ (θ j k)
+  /-- The form is real. -/
+  conj_symm : ∀ j k, ∀ z ∈ closedBall (0 : ℂ × ℂ) 1, conj (θ j k z) = θ k j z
+  /-- The form is closed: `∂_l θ_jk = ∂_j θ_lk`. The condition `∂̄_l θ_jk = ∂̄_k θ_jl` follows. -/
+  closed : ∀ j k l, ∀ z ∈ closedBall (0 : ℂ × ℂ) 1, ZB.dz l (θ j k) z = ZB.dz j (θ l k) z
+
+/-- `slicePotential` for a form `θ`. -/
+def formSlicePotential (θ : Fin 2 → Fin 2 → ℂ × ℂ → ℂ) (z : ℂ × ℂ) : ℝ :=
+  2 / Real.pi * ((∫ ζ in ZB.disc, Real.log ‖1 - conj ζ * z.1‖ * (θ 0 0 (ζ, z.2)).re) +
+    ∫ ζ in ZB.disc, Real.log ‖1 - conj ζ * z.2‖ * (θ 1 1 (z.1, ζ)).re)
+
+/-- `torusTerm` for a form `θ`. -/
+def formTorusTerm (θ : Fin 2 → Fin 2 → ℂ × ℂ → ℂ) (z : ℂ × ℂ) : ℝ :=
+  1 / (2 * Real.pi ^ 2) * (∫ s₁ in (0)..(2 * Real.pi), ∫ s₂ in (0)..(2 * Real.pi),
+    Complex.log (1 - conj (circleMap 0 1 s₁) * z.1) *
+      Complex.log (1 - circleMap 0 1 s₂ * conj z.2) *
+      (circleMap 0 1 s₁ * conj (circleMap 0 1 s₂) * θ 0 1 (circleMap 0 1 s₁, circleMap 0 1 s₂) -
+        conj (circleMap 0 1 s₁ * conj (circleMap 0 1 s₂) *
+          θ 0 1 (circleMap 0 1 s₁, circleMap 0 1 s₂)))).re
+
+end COC.Currents
+
+end
+
+end
+
+run_cmd do
+  let source := `CharpentierOrtegaCerda.Currents
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Metric Set Filter Topology ProbabilityTheory
+
+open scoped ENNReal NNReal ContDiff
+
+namespace COC
+
+/-- **Theorem 1′** for closed positive currents, with the bound in `L¹(D²)` that its proof
+gives. Hypotheses: (a) `θ₁₂` vanishes near the tori `T_{r¹_n} × T_{r²_n}`; (b) near these tori the
+masses of the slices are at most `M`; (c) `∫ δ |θ| ≤ A`. -/
+theorem theorem1'_current : ∃ C : ℝ≥0, ∀ (Θ : ZB.ClosedPositiveCurrent) (κ₁ κ₂ : Kernel ℂ ℂ)
+    (r₁ r₂ : ℕ → ℝ) (M A : ℝ≥0), ZB.IsSlicing Θ κ₁ κ₂ → (∀ n, r₁ n < 1) → (∀ n, r₂ n < 1) →
+      Tendsto r₁ atTop (𝓝 1) → Tendsto r₂ atTop (𝓝 1) →
+        (∀ n, ∃ U : Set (ℂ × ℂ), IsOpen U ∧ torus (r₁ n) (r₂ n) ⊆ U ∧
+          Currents.VanishesOn Θ U) →
+        (∀ n, ∃ U : Set (ℂ × ℂ), IsOpen U ∧ torus (r₁ n) (r₂ n) ⊆ U ∧
+          ∀ᵐ z ∂volume.restrict U, κ₁ z.2 (ball 0 (r₁ n)) + κ₂ z.1 (ball 0 (r₂ n)) ≤ M) →
+        Currents.blaschkeMass κ₁ κ₂ ≤ A → ∃ u, ZB.IsSolution Θ u ∧
+          (∀ᵐ z ∂volume.restrict (ZB.bidisc : Set (ℂ × ℂ)), u z ≤ 0) ∧
+            ∫⁻ z in (ZB.bidisc : Set (ℂ × ℂ)), ‖u z‖ₑ ≤ C * (M + A) := by
+  sorry
+
+/-- **Lemma 3** for every closed real `(1,1)`-form `θ` with coefficients in `C^∞(D̄²)`: the
+equation `i∂∂̄v = θ` has a solution, smooth up to the boundary, with explicit values on the torus.
+The sign of the term over `Δ = {|ξ₁| = |ξ₂|}` is corrected; as the form integrated there is exact,
+the term is written as an integral over the torus `∂Δ` (`Currents.formTorusTerm`). -/
+theorem lemma3_current {θ : Fin 2 → Fin 2 → ℂ × ℂ → ℂ} (hθ : Currents.IsClosedRealForm θ) :
+    ∃ v : ℂ × ℂ → ℝ, ContDiffOn ℝ ∞ v (closedBall 0 1) ∧
+      (∀ z ∈ ball (0 : ℂ × ℂ) 1, ∀ j k, Currents.leviCoeff v j k z = θ j k z) ∧
+        ∀ z ∈ torus 1 1, v z = Currents.formSlicePotential θ z + Currents.formTorusTerm θ z := by
+  sorry
+
+/-- **Lemma 4** (Rudin's theorem with bounds) for closed positive currents. Hypotheses: (a') `θ₁₂`
+vanishes in `{|z₁| > r, |z₂| > r}`; (b') there the masses of the slices are at most `M`; (c')
+`∫ δ |θ| ≤ A`. The constant is absolute. -/
+theorem lemma4_current : ∃ C : ℝ≥0, ∀ (Θ : ZB.ClosedPositiveCurrent) (κ₁ κ₂ : Kernel ℂ ℂ) (r : ℝ)
+    (M A : ℝ≥0), ZB.IsSlicing Θ κ₁ κ₂ → r < 1 → Currents.VanishesOn Θ (corner r) →
+      (∀ᵐ z ∂volume.restrict (corner r), κ₁ z.2 ZB.disc + κ₂ z.1 ZB.disc ≤ M) →
+        Currents.blaschkeMass κ₁ κ₂ ≤ A → ∃ u, ZB.IsSolution Θ u ∧
+          (∀ᵐ z ∂volume.restrict (ZB.bidisc : Set (ℂ × ℂ)), u z ≤ 0) ∧
+            ∫⁻ z in (ZB.bidisc : Set (ℂ × ℂ)), ‖u z‖ₑ ≤ C * (M + A) := by
   sorry
 
 end COC

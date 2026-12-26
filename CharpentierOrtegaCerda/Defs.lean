@@ -14,9 +14,10 @@ P. Charpentier and J. Ortega-Cerdà, *On the zero sets of bounded holomorphic fu
 bidisc*, Pacific J. Math. **174** (1996), no. 2, 327–346 (MR1405591).
 
 This file imports only `Mathlib` and contains every definition that appears in the statements of
-the main theorems, except those on Cousin data (`Cousin/Defs.lean`) and on inner functions
-(`Examples/InfiniteArea.lean`).  They are copied into `COCChallenge.lean`, the self-contained file
-checked by `comparator`.
+the main theorems, except those on Cousin data (`Cousin/Defs.lean`), on inner functions
+(`Examples/InfiniteArea.lean`) and on currents and forms (`ZeroSetsBidisk/Defs.lean`,
+`Currents/Defs.lean`, `Currents/FormDefs.lean`).  They are copied into `COCChallenge.lean`, the
+self-contained file checked by `comparator`.
 
 Conventions (see `blueprint/M00_Defs.md`):
 

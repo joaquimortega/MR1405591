@@ -190,7 +190,7 @@ A single file, `Lemma4.lean`, of 150–220 lines. Risky steps:
 
 - **D (divergence).** (ii) `‖u‖_{L¹(D²)} ≤ C(M + A)` is replaced by the normalization
   `E(0) = exp(−∫_{T²} log|H| dσ)`. The `L¹(T²)`, `L¹(∂D²)`, `L¹(D²)` estimates ((24), (25)), the
-  regularization and the weak limit are not formalized. The limit is done in M09 by Montel plus
+  regularization and the weak limit are not formalized here (for currents see M16). The limit is done in M09 by Montel plus
   Harnack.
 - **S (simplification, sharp constant).** At the divisor level the paper's bound
   `u^ε ≤ (log 2/π){…}` is exact. It gives `|H E| ≤ 2^M` with `M` the sup of the slice counts on
@@ -210,7 +210,7 @@ A single file, `Lemma4.lean`, of 150–220 lines. Risky steps:
   harmless.
 - **H7** (p. 343, T 1001–1013): the first equality `∫_Δ = ∫_{Δ∖{ρ>r₁}}` is justified only by "the
   support of `θ^ε₁₂`"; on `Δ ∩ {ρ > r₁}` the integrand need not vanish pointwise.
-  - *Fix for currents (unverified sketch, not formalized):* apply Stokes on `Δ ∩ {ρ > r₁}`. Its boundary consists of the tori `ρ = r₁`
+  - *Fix for currents (N-34; in `lemma4_current` the term is over `T²` and vanishes at once):* apply Stokes on `Δ ∩ {ρ > r₁}`. Its boundary consists of the tori `ρ = r₁`
     and `ρ = 1`; at `ρ = 1` the log singularity at `ξ = z` needs an excision.
   - On a torus `|ξ₁| = |ξ₂| = const` only the `θ₁₂`, `θ₂₁` components restrict nontrivially, and
     these vanish for `|ξ₁|, |ξ₂| ≥ r₁`. So the whole `Δ`-term vanishes.

@@ -26,3 +26,12 @@ name = "COCChallenge"
 
 [[lean_lib]]
 name = "COCSolution"
+
+# Closed positive currents of the bidisc: library of the formalization of MR1611181 (see VENDORED.md).
+[[lean_lib]]
+name = "ZeroSetsBidisk"
+globs = ["ZeroSetsBidisk.+"]
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500

@@ -13,9 +13,11 @@ public import CharpentierOrtegaCerda.Polydisc
 public import CharpentierOrtegaCerda.Laurent
 public import CharpentierOrtegaCerda.Lemma1
 public import CharpentierOrtegaCerda.Lemma2
+public import CharpentierOrtegaCerda.Blaschke.Main
 public import CharpentierOrtegaCerda.Lemma3
 public import CharpentierOrtegaCerda.Lemma4
 public import CharpentierOrtegaCerda.Theorem1Prime
+public import CharpentierOrtegaCerda.Currents
 public import CharpentierOrtegaCerda.Theorem1
 public import CharpentierOrtegaCerda.SectionIII
 public import CharpentierOrtegaCerda.VanishingOrder

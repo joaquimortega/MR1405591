@@ -50,7 +50,7 @@ TeX, `fixed/SOURCE_DIFFERENCES.md`).
 ## 2. Formal statements
 
 Divisor level (README §1): `f = h` is the defining function; `θ₁₁`-masses are zero counts. The Blaschke condition
-`∫ δ|θ| < ∞` and the reduction to it via [Ch1] are **not formalized**: `lemma2` is the torus-mean form
+`∫ δ|θ| < ∞` is a separate theorem, `lemma2_blaschke` (§6), which does not use [Ch1]; `lemma2` is the torus-mean form
 `sup_t I(t) < ∞`, `sup_{r<1} ∫_{T_r × T_r} log|h| < ∞`, which is what the proof establishes and what Theorem 1′ (c)
 needs. `I(t) := torusAverage (fun z ↦ Real.log ‖h z‖) (η₁ t) (η₂ t)` is the normalised mean over
 `T_{η₁(t)} × T_{η₂(t)}`. Note the Lean conventions: `Real.log 0 = 0`, and `Real.circleAverage f c R = 0` when `f` is
@@ -557,9 +557,9 @@ the statement of `OneVar/Jensen.lean`, whose author can use the Appendix proof.)
 
 ## 5. Notebook items
 
-* **L2-D1 (D, p. 332, TeX 371–383).** The Blaschke condition `∫_{D²} δ|θ| < ∞` and its derivation from
-  `sup_{r<1} ∫_{T_r×T_r} log|f| dσ < ∞` "by [Ch1]" are not formalized; `lemma2` stops at the torus-mean bounds, which is
-  what Theorem 1′ (c) needs.
+* **L2-D1 (D, p. 332, TeX 371–383).** The paper derives the Blaschke condition `∫_{D²} δ|θ| < ∞` from
+  `sup_{r<1} ∫_{T_r×T_r} log|f| dσ < ∞` "by [Ch1]". `lemma2` stops at the torus-mean bounds, which is what the divisor
+  form of Theorem 1′ (c) needs; the Blaschke condition is `lemma2_blaschke`, proved by another route (§6).
 * **L2-D2 (D, p. 332, TeX 361–370).** Lemma 2 assumes the conclusion of Lemma 1 and "the support of `θ` does not
   intersect `ϑ_t`"; the proof really uses the hypothesis of Theorem 1 (the tori avoid `Supp θ`) to build the `S_i`. The
   formal `lemma2` assumes Theorem 1's hypotheses; `lemma2_jensen` assumes the counts on the tori only.
@@ -786,3 +786,25 @@ Proofs are the referee's compiled ones (`scratch/rv3/`), with these deviations:
 * B11, B12, B19: the explicit-`u`, separate-`have` forms of the rv3 glue are used (the literal transcription times
   out); C6 is the no-positivity version of the referee's review of M05–M06.
 * Flexible `simp` in A2 replaced by `min_le_iff.2`/`le_max_iff.2`; two unused `set ... with` names removed.
+
+## 6. The Blaschke condition (`Blaschke/`, `lemma2_blaschke`)
+
+The code comes from the formalization of the thesis (`VENDORED.md`). Hypotheses: those of Theorem 1, a current `θ` with
+`i∂∂̄ log|h| = θ` (`ZB.IsSolution`) and its slices `κ₁, κ₂` (`ZB.IsSlicing`). Conclusion: `∫ (1 - |ζ_j|) θ_jj < ∞`,
+`j = 1, 2`, and `∫ δ (θ₁₁ + θ₂₂) < ∞` (`Currents.blaschkeMass`).
+
+By Lelong–Poincaré (`ZB.ae_slice_eq`), `κ₂ w = (π/2) Σ ord_a h(w, ·) δ_a` for almost every `w`. It is enough to treat one
+variable; the other one follows by exchanging the variables.
+
+1. **Jensen between two radii** (`Jensen.lean`): for `0 < b ≤ r < 1` and a slice `g = h(w, ·)`,
+   `∫ log(r / max(|ζ|, b)) κ₂ w = (π/2) (M_r g - M_b g)`, where `M_ρ` is the mean of `log|g|` on the circle of radius `ρ`.
+2. **Deficit** (`Deficit.lean`): take `S ≥ log|h|` on a compact polydisc and write `D(t, ρ)` for the integral of
+   `S - log|h|` over `T_t × T_ρ`. On a torus without zeros `D` is given by the torus mean; monotonicity of circle means in
+   the other variable gives `D(t, r) ≥ 4π² (S - C)` for `t ≤ R` if the mean on `T_R × T_r` is at most `C`; an upper bound of
+   `D(t, b)` comes from a fixed torus `T_a × T_b` of the curve, on which the slices have `M` zeros.
+3. **Integration** (`Slices.lean`): integrate 1 in `w` over `|w| < R` in polar coordinates. The terms with `S` cancel and
+   `∫_{|w|<R} ∫ log(r / max(|ζ|, b)) κ₂ w ≤ (π/2) (π (C - I_{ab}) + 2π M)`, uniformly in `R` and `r`, where `I_{ab}` is
+   the mean on `T_a × T_b`.
+4. **Limit** (`Main.lean`): take `(R, r) = (η₁(τ_n), η₂(τ_n)) → (1, 1)`, with `C` from `lemma2`; Fatou gives
+   `∫_D ∫ log(1 / max(|ζ|, b)) κ₂ w < ∞`, and `log(1 / max(x, b)) ≥ min(1, log(1/b)) (1 - x)`.
+

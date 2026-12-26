@@ -14,11 +14,11 @@ project:
     divisor of a bounded holomorphic function. It contains Rudin's theorem (divisors avoiding a
     neighbourhood of the distinguished boundary T²) and Chee's answer to Zarantonello's question.
 
-    Formalized at the divisor level: a divisor of D² is given by a holomorphic defining function h
+    Theorem 1 and the results on zeros are formalized for divisors: a divisor of D² is given by a holomorphic defining function h
     (every divisor of D² given by local equations has one: `Cousin.divisor_principal`), and "the divisor of a bounded
     holomorphic function" means ∃ f ∈ H^∞(D²) with f = g·h, g a holomorphic unit. The paper's
-    statements for general closed positive (1,1)-currents (Theorem 1′, Lemmas 3–4) are formalized
-    in their specialisation to currents of divisors.
+    statements for general closed positive (1,1)-currents and closed real forms (Theorem 1′,
+    Lemmas 3–4) are formalized in that generality and in their specialisation to divisors.
 
     Techniques. Two-variable holomorphy is obtained from one-variable results by Osgood's lemma
     (continuous + separately holomorphic ⇒ holomorphic; vendored from G. Irving's `ray`). Zero counts
@@ -32,7 +32,7 @@ project:
     connected sets, descent), Laurent projections P^± defined by circle averages, and the operator
     identity I − P₁⁺P₂⁺ + P₁⁻P₂⁻ = P₁⁻ + P₂⁻ on T², which gives the explicit boundary values
     log|H| + Re G = Σ log|z₁ − a| + Σ log|z₂ − b| and the bound |H e^G| ≤ 2^{M+N} (Lemma 4) by the
-    maximum principle on polydiscs; this replaces Andersson's minimal-L² solution operator and
+    maximum principle on polydiscs; for divisors this replaces Andersson's minimal-L² solution operator and
     Stokes' formula on Δ = {|ξ₁| = |ξ₂|}. Theorem 1′ follows by dilation, two-sided local bounds
     (maximum principle on the tori, Harnack's inequality for log|e| normalized at the origin by
     hypothesis (c)) and Montel's theorem in two variables in ultrafilter form. The lower bound near T²
@@ -44,6 +44,10 @@ project:
     Rudin's theorem in Dⁿ. Theorem 3: a global factorization F B = h A without common factors
     (Weierstrass preparation, second Cousin problem in the bidisc by Cousin's method), A without
     zeros on Δ_r away from the origin (Hurwitz on the discs that foliate {|z₁| = |z₂|}), and Theorem 1 for A.
+
+    For general forms, Lemma 3: a potential smooth up to the boundary (homotopy formula and two Cauchy
+    transforms) and Fourier series on T². For currents, Lemma 4 and Theorem 1′: regularization, a formula
+    of Jensen type in the bidisc, compactness of pluriharmonic functions bounded in L¹.
 
     The formalization was directed by one of the authors of the paper (J. Ortega-Cerdà). Errata,
     gaps and simplifications found in the source are recorded in NOTEBOOK.md.
@@ -71,7 +75,7 @@ sources:
       The printed version is the main source; the authors' TeX preprint (mathematically identical:
       a page-by-page comparison found no difference in formulas, hypotheses or arguments) was used
       for reading and as the base of a corrected version (only its PDF is in the repository).
-      Formalized at the divisor level (NOTEBOOK D-01–D-10). Errata, gaps and simplifications are
+      Formalized for divisors and, in §2, for general currents (NOTEBOOK D-01–D-10). Errata, gaps and simplifications are
       recorded in NOTEBOOK.md (50 entries).
     author_endorsement: "participated"
   - title: "Zero-sets in polydiscs"
@@ -90,7 +94,9 @@ sources:
     type: "article"
     location: "the Blaschke condition in Lemma 2"
     relationship: "background"
-    note: "Not used: Lemma 2 is formalized in the torus-mean form its proof establishes (NOTEBOOK D-05)."
+    note: >-
+      Not used: the Blaschke condition of Lemma 2 (`lemma2_blaschke`) is proved with Jensen's formula in one variable
+      on the slices (NOTEBOOK D-05).
     author_endorsement: "n/a"
   - title: "Solution formulas for the ∂∂̄-equation and weighted Nevanlinna classes in the polydisc"
     authors:
@@ -99,7 +105,7 @@ sources:
     type: "article"
     location: "the minimal-L² solution operator in the proof of Lemma 3"
     relationship: "background"
-    note: "Not used: at the divisor level Lemma 3 is proved by a Laurent-series argument (NOTEBOOK D-03)."
+    note: "Not used: Lemma 3 is proved by Laurent series for divisors and by Fourier series in general (NOTEBOOK D-02, D-03)."
     author_endorsement: "n/a"
 
 related_formalizations:
@@ -109,11 +115,17 @@ related_formalizations:
       Geoffrey Irving's `ray` library (Apache-2.0). Its proof of Osgood's lemma
       (Ray/Hartogs/Osgood.lean and the needed part of Ray/Misc/Multilinear.lean, commit 53f1708) is
       vendored, pruned and ported in CharpentierOrtegaCerda/Osgood/.
-  - id: "J. Ortega-Cerdà, thesis (MR2714969), Lean formalization, commit 0aead2f"
+  - id: "J. Ortega-Cerdà, thesis (MR2714969), Lean formalization, commits 0aead2f, d3f1e19 and a8dae74"
     relationship: "builds-on"
     note: >-
       The Cousin problems, the factorization without common factors, Rudin's theorem in Dⁿ, Amar's
-      function and the infinite-area example are adapted from it (VENDORED.md).
+      function and the infinite-area example are adapted from it; Theorem 1′ and Lemmas 3, 4 for general
+      currents (`Currents/`) and the Blaschke condition of Lemma 2 (`Blaschke/`) are copied from it (VENDORED.md).
+  - id: "https://github.com/joaquimortega/MR1611181"
+    relationship: "builds-on"
+    note: >-
+      Ortega-Cerdà (1998), Lean formalization, commit cb24cf6: 37 files of its library ZeroSetsBidisk
+      (currents, slices, the current of log|h|, Charpentier's theorem on solutions in L¹) are copied without changes (VENDORED.md).
   - id: "https://github.com/joaquimortega/AnalysisToolkit"
     relationship: "builds-on"
     note: "Dependency, v0.4.0; it brings Tau Ceti and Mathlib. Montel's theorem in ultrafilter form is used from it."
@@ -132,20 +144,22 @@ classification:
 
 status:
   scope: >-
-    The paper at the divisor level.
-      - Proved: Theorem 1; Lemma 1; Lemma 2 (identity (6) and the torus-mean bounds); Lemma 3 and
+    The paper: the results on divisors, and Theorem 1′ and Lemmas 3, 4 also for general currents.
+      - Proved: Theorem 1; Lemma 1; Lemma 2 (identity (6), the torus-mean bounds and the Blaschke condition
+        ∫ δ|θ| < ∞ in terms of the slices of the current); Lemma 3 and
         Lemma 4 (divisor form, regularized situation); Theorem 1′ (divisor form; (c) in torus-mean
         form) with the limit argument of §2.3; Remark 1 after Theorem 1 (Rudin's and Chee's theorems
         for n = 2); Proposition 2 and Rudin's theorem with a lower bound near Tⁿ for every n; Theorem 3
         (equal multiplicities on Δ_r); every divisor of D² is principal; the finite-area example
         (corrected form), the infinite-area example, the lens-area estimate and Amar's example.
-      - Not formalized: Theorem 1′ and Lemmas 3–4 for general currents; the Blaschke integral of
-        Lemma 2 ([Ch1]); Remark 1 after Theorem 3 (unproved in the paper for α > 0); for n ≥ 3, that
+      - Proved since 26 December 2026: Theorem 1′ and Lemmas 3, 4 for general closed positive currents
+        and closed real forms.
+      - Not formalized: Remark 1 after Theorem 3 (unproved in the paper for α > 0); for n ≥ 3, that
         every divisor of Dⁿ is principal.
-      - 13,249 lines in CharpentierOrtegaCerda/ (54 files, 623 declarations, including 831 lines
-        vendored from `ray`); no sorry, no axiom, no native_decide; warning-free build with
-        Lean v4.37.0-rc2 and the Mathlib standard linter set; every file is a Lean module (final
-        Tau Ceti quality pass, see README).
+      - 23,502 lines in CharpentierOrtegaCerda/ (86 files, including 831 lines
+        vendored from `ray`) and 10,110 in the library ZeroSetsBidisk/ (37 files); no sorry, no
+        axiom, no native_decide; warning-free build with Lean v4.37.0-rc2 and the Mathlib standard
+        linter set; every file is a Lean module (final Tau Ceti quality pass, see README).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -180,6 +194,12 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "COC.lemma2_blaschke"
+      file: "CharpentierOrtegaCerda/Blaschke/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "COC.lemma3"
       file: "CharpentierOrtegaCerda/Lemma3.lean"
       sorry_count: 0
@@ -188,6 +208,24 @@ status:
       literature_dependencies: []
     - declaration: "COC.lemma4"
       file: "CharpentierOrtegaCerda/Lemma4.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.theorem1'_current"
+      file: "CharpentierOrtegaCerda/Currents.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.lemma3_current"
+      file: "CharpentierOrtegaCerda/Currents.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "COC.lemma4_current"
+      file: "CharpentierOrtegaCerda/Currents.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -278,9 +316,9 @@ automation:
         modules with detailed proofs, Lean statements and dependencies; a git repository; review of
         the modules by independent agents; implementation by cheap agents; a notebook of errata and
         simplifications; a corrected TeX version (and a red-marked one) with only the clean PDF in the
-        private repository; linter warnings fixed without suppression; comparator; this file; and a
+        repository; linter warnings fixed without suppression; comparator; this file; and a
         final pass with the Tau Ceti quality filters. The scope (divisor level, no currents) was
-        decided with the author at the start.
+        decided with the author at the start. The general statements of §2 were added on 26 December 2026.
   spend_usd: "not tracked (subscription usage)"
   notes: >-
     Process. The coordinator checked the infrastructure risks (Osgood, logarithms on non-simply
@@ -296,16 +334,20 @@ automation:
     port to Lean v4.37.0-rc2, proofs adapted from the formalization of the thesis, new
     statements of Proposition 2, Theorem 3 and Amar's example, reviewed before and after.
 
+    Third version (26 December 2026, Claude Opus 5.6): Theorem 1′ and Lemmas 3, 4 for currents and forms,
+    copied from the formalization of the thesis; reviewed in rv9. The Blaschke condition of Lemma 2, from
+    the same source; reviewed in rv10.
+
 fidelity:
   divergences: >-
-    1. Divisor level (NOTEBOOK D-01): divisors of D² are given by holomorphic defining functions;
-       currents are not formalized. Theorem 1′, Lemma 3 and Lemma 4 are specialised to currents of
-       divisors (D-02); Lemma 3 is proved by a Laurent-series argument instead of Andersson's kernel
-       and Stokes' formula (D-03); Lemma 4's L¹ bound (ii) is replaced by the normalization of the
-       unit at the origin (D-04).
-    2. Lemma 2 concludes torus-mean bounds of log|h| (what its proof establishes); the Blaschke
-       integral (via [Ch1]) is not formalized, and hypothesis (c) of Theorem 1′ is the torus-mean
-       bound (D-05). Hypothesis (a) of Theorem 1′ is "h has no zeros on the tori" and (b) is required
+    1. Divisors of D² are given by holomorphic defining functions (NOTEBOOK D-01). Theorem 1′ and
+       Lemmas 3, 4 have a form for divisors (D-03, D-04) and one for general currents and forms
+       (D-02), with the slices of a current defined for almost every point and (c) stated with
+       θ₁₁ + θ₂₂. Neither proof of Lemma 3 uses Andersson's kernel and Stokes' formula: Laurent series
+       for divisors, Fourier series on T² in general; the sign of the Δ-term is corrected (N-30).
+    2. Lemma 2 concludes torus-mean bounds of log|h| (what its proof establishes) and, separately
+       (`lemma2_blaschke`), the Blaschke condition, proved with Jensen's formula on the slices instead
+       of [Ch1]; hypothesis (c) of Theorem 1′ for divisors is the torus-mean bound (D-05). Hypothesis (a) of Theorem 1′ is "h has no zeros on the tori" and (b) is required
        on the tori only (D-06).
     3. Section 3: divisors of Dⁿ are given by global functions (proved to be no restriction for
        n = 2 only); "X = Y on Δ_r" is read as equal multiplicities at the points of Δ_r; the proofs do
@@ -319,10 +361,12 @@ review:
   reviewers:
     - "Independent Claude agents (six referees on the blueprint and scaffold, against the page images): reviews/rv1–rv6"
     - "Independent Claude agents (statements of the second version, and the final state): reviews/rv7, rv8"
+    - "Independent Claude agent (general currents and forms, sign of the term over Δ): reviews/rv9"
+    - "Independent Claude agent (Blaschke condition of Lemma 2): reviews/rv10"
     - "Independent Claude agent (page-by-page comparison of the TeX preprint with the printed version)"
     - "Independent Claude agent (audit of the corrected paper against the notebook)"
   notes: >-
-    Full referee reports are in reviews/ (rv1–rv6: first version; rv7, rv8: second version; rv6 is the reconciliation audit of interfaces,
+    Full referee reports are in reviews/ (rv1–rv6: first version; rv7, rv8: second version; rv9, rv10: third version; rv6 is the reconciliation audit of interfaces,
     duplicates and imports). The errata of the paper are in NOTEBOOK.md, each with its confirmation
     status; a corrected version of the paper (and a version with the changes in red) was produced
     locally; only the clean PDF is in the repository.

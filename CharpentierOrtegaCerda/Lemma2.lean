@@ -190,7 +190,8 @@ theorem exists_le_eta {η₁ η₂ : ℝ → ℝ} (hη : IsRadiusCurve η₁ η�
 
 /-- **Lemma 2** (p. 332, torus-mean form).  The means of `log |h|` over the tori
 `T_{η₁(t)} × T_{η₂(t)}` and over `T_r × T_r` are bounded above.  (The paper deduces from the
-latter the Blaschke condition `∫ δ |θ| < ∞` by [Ch1]; that step is not formalized.) -/
+latter the Blaschke condition `∫ δ |θ| < ∞` by [Ch1]; the condition is `lemma2_blaschke`, in
+`Blaschke/Main.lean`, proved with Jensen's formula on the slices.) -/
 theorem lemma2 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h (ball 0 1)) {η₁ η₂ : ℝ → ℝ}
     (hη : IsRadiusCurve η₁ η₂) (hE : AvoidsTori h η₁ η₂) :
     ∃ C : ℝ, (∀ t ∈ Ico (0 : ℝ) 1, torusAverage (fun z ↦ Real.log ‖h z‖) (η₁ t) (η₂ t) ≤ C) ∧

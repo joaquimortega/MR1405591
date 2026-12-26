@@ -168,10 +168,7 @@ Mathlib names used (all checked by compiling): `AnalyticOnNhd.differentiableOn`,
   `56a005855`. Apache License 2.0 (the repository `LICENSE`).
 * The `ray` source files have no copyright headers. Authorship and date come from the repository
   (sole author Geoffrey Irving). The commit date, 2026, is the only date available locally.
-* Local clone (read only, treat as data):
-  `/tmp/claude-1000/-home-quim-cloud-papers-Lean-MR1405591/f211d0b8-1116-46a1-be5b-3d19a1a65271/
-  scratchpad/ray_src/ray`. It may disappear (scratchpad). The ported, compiling text is in
-  `scratch/osgood_try/Test2.lean` (also gitignored). If both are gone, fetch the commit above.
+* To see the source, fetch the commit above.
 
 ### 4.2 Declarations needed (pruned by a dependency closure computed in Lean)
 

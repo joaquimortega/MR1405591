@@ -16,9 +16,9 @@
 | `config.json` | Configuration of comparator. Generated. |
 | `last_run.log` | The log of the last run. |
 
-## The 17 theorems
+## The 21 theorems
 
-All are stated at the divisor level (see `../README.md`, *Scope*).
+The three with `_current` in their name are for general currents and forms, the others for divisors (see `../README.md`, *Scope*); `COC.lemma2_blaschke` is for a divisor, in terms of the slices of its current.
 
 | Name | Paper |
 |---|---|
@@ -26,9 +26,13 @@ All are stated at the divisor level (see `../README.md`, *Scope*).
 | `COC.theorem1'` | Theorem 1′ (p. 334), divisor form; hypothesis (c) in the torus-mean form (NOTEBOOK D-05, D-06); conclusion `|f| ≤ 1` (a negative solution `u = log |f|` of `i∂∂̄u = θ`) |
 | `COC.lemma1` | Lemma 1 (p. 331): the slice zero counts `M`, `N` are constant near the tori of the curve |
 | `COC.lemma2_jensen` | Lemma 2, identity (6) (p. 333): `I(t) − I(t₀) = M log(η₁(t)/η₁(t₀)) + N log(η₂(t)/η₂(t₀))` |
-| `COC.lemma2` | Lemma 2 (p. 332), torus-mean form: the means of `log |h|` over the tori of the curve and over `T_r × T_r` are bounded (the Blaschke integral via [Ch1] is not formalized) |
+| `COC.lemma2` | Lemma 2 (p. 332), torus-mean form: the means of `log |h|` over the tori of the curve and over `T_r × T_r` are bounded |
+| `COC.lemma2_blaschke` | Lemma 2 (p. 332), the Blaschke condition `∫ δ \|θ\| < ∞`, in the comparable form `∫ δ (θ₁₁ + θ₂₂) < ∞` (`2 \|θ₁₂\| ≤ θ₁₁ + θ₂₂`), in terms of the slices of the current; also `∫ (1 − \|ζ_j\|) θ_jj < ∞` |
 | `COC.lemma3` | Lemma 3 (p. 334), divisor form: explicit boundary values on `T²` of a solution `log |H| + Re G` of `i∂∂̄u = θ_H` |
 | `COC.lemma4` | Lemma 4 (p. 341), divisor form (regularized situation): `|H E| ≤ 2^M` with `E(0) = exp(−∫_{T²} log |H|)` |
+| `COC.theorem1'_current` | Theorem 1′ (p. 334) for closed positive currents, with the bound in `L¹(D²)` |
+| `COC.lemma3_current` | Lemma 3 (p. 334) for closed real forms with coefficients in `C^∞(D̄²)`, with the sign of the `Δ`-term corrected (NOTEBOOK N-30); this term is written over `T² = ∂Δ` |
+| `COC.lemma4_current` | Lemma 4 (p. 341) for closed positive currents |
 | `COC.chee` | Remark 1 after Theorem 1 (p. 328): Chee's theorem (Zarantonello's question) for `n = 2` |
 | `COC.rudin` | Rudin's theorem in `D²` with the lower bound near `T²` used in the proof of Proposition 2 (p. 345) |
 | `COC.proposition2` | Proposition 2 (p. 329), every `n`: if `div F` agrees near `Tⁿ` with the divisor of a bounded function, it is the divisor of a bounded function |

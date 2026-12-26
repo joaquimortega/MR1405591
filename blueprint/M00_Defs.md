@@ -101,8 +101,8 @@ holds literally only with this normalization.
 (TeX 324, 379) without the factor `1/π`, and uses "`∫θ_jj`" sometimes for `∫ iθ_jj dξ_j ∧ dξ̄_j`
 (`= 2∫θ_jj dλ`), sometimes for `∫ θ_jj dλ`: then `∫θ₂₂ = π n₁` (N4), the Jensen formula (2) lacks a
 factor `1/2π` (N5), and Lemma 4's chain switches conventions (N6). The constants are immaterial for
-the paper (only finiteness is used). **The formalization has no currents, so no constant can go
-wrong**: every slice mass is a `zeroCount` (an integer), every Jensen formula is stated with zero
+the paper (only finiteness is used). **The divisor forms have no currents, so no constant can go wrong there** (for `theorem1'_current` and
+`lemma4_current` the masses are taken with Lebesgue measure, NOTEBOOK D-02): every slice mass is a `zeroCount` (an integer), every Jensen formula is stated with zero
 counts (`circleAverage_log_norm_sub`: mean difference `= zeroCount · log(ρ'/ρ)`), and Lemma 3's
 `(1/π)∫ log|1 − ξ₁z̄₁| θ₁₁` is written as `Σ_a d(a) log|z₁ − a|`.
 
